@@ -275,4 +275,4 @@ comparison done in alphabetical order.
 
 ## License
 
-To be defined. The interface in `frontend/` is under the ISC License (JincocoDev).
+[MIT](LICENSE). The interface in `frontend/` is under the ISC License (JincocoDev), see [`NOTICE`](NOTICE) for other credits.
