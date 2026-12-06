@@ -7,7 +7,9 @@ except ImportError:
 import time
 import asyncio
 import shutil
+import builtins
 from config import nom_utilisateur
+from file_manager import resoudre_chemin
 
 # MODE BOULOT
 # ==========================================
@@ -461,6 +463,7 @@ _charger_custom_apps()
 async def mode_boulot():
     """Lance Spotify, ouvre Documents, Téléchargements, Chrome et Antigravity
     en disposition quadrants sur l'écran."""
+    parler = builtins.parler  # defini par main2.py (import circulaire sinon)
     try:
         import win32gui, win32con, win32api
     except ImportError:
@@ -469,7 +472,7 @@ async def mode_boulot():
     await parler("OK, je prépare ton espace de travail.")
 
     # ── 1. Spotify en fond (PRIORITE — lancé en premier) ────
-    spotify_lancer_playlist(SPOTIFY_MUSIQUE_URI)
+    builtins.spotify_lancer_playlist(builtins.SPOTIFY_MUSIQUE_URI)
     time.sleep(0.5)
 
     # ── 2. Ouverture des dossiers ────────────────────────────
