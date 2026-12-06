@@ -279,4 +279,4 @@ versiones por orden alfabético.
 
 ## Licencia
 
-Por definir. La interfaz de la carpeta `frontend/` está bajo licencia ISC (JincocoDev).
+[MIT](LICENSE). La interfaz de la carpeta `frontend/` está bajo licencia ISC (JincocoDev), ver [`NOTICE`](NOTICE) para los demás créditos.

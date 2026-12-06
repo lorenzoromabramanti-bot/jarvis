@@ -276,4 +276,4 @@ ordem alfabética.
 
 ## Licença
 
-A definir. A interface da pasta `frontend/` está sob a licença ISC (JincocoDev).
+[MIT](LICENSE). A interface da pasta `frontend/` está sob a licença ISC (JincocoDev), veja [`NOTICE`](NOTICE) para os outros créditos.

@@ -257,4 +257,4 @@ venv\Scripts\python.exe _test_machine.py
 
 ## लाइसेंस
 
-तय होना बाकी है। `frontend/` फ़ोल्डर का इंटरफ़ेस ISC लाइसेंस (JincocoDev) के तहत है।
+[MIT](LICENSE)। `frontend/` फ़ोल्डर का इंटरफ़ेस ISC लाइसेंस (JincocoDev) के तहत है, अन्य क्रेडिट के लिए [`NOTICE`](NOTICE) देखें।

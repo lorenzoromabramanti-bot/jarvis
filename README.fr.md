@@ -282,4 +282,4 @@ de versions par ordre alphabétique.
 
 ## Licence
 
-À définir. L'interface du dossier `frontend/` est sous licence ISC (JincocoDev).
+[MIT](LICENSE). L'interface du dossier `frontend/` est sous licence ISC (JincocoDev), voir [`NOTICE`](NOTICE) pour les autres crédits.
