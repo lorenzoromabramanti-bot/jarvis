@@ -13,6 +13,28 @@ import time
 from config import nom_utilisateur
 
 from config import api_windows
+
+# Categories de rangement (avant dans main2.py : NameError ici)
+EXTENSIONS = {
+    "Images"   : [".jpg", ".jpeg", ".png", ".gif", ".bmp",
+                  ".tiff", ".tif", ".webp", ".svg", ".ico",
+                  ".heic", ".raw", ".cr2", ".nef"],
+    "Videos"   : [".mp4", ".avi", ".mkv", ".mov", ".wmv",
+                  ".flv", ".webm", ".m4v", ".mpg", ".mpeg"],
+    "Musique"  : [".mp3", ".wav", ".flac", ".aac", ".ogg",
+                  ".wma", ".m4a", ".opus", ".aiff"],
+    "Documents": [".pdf", ".doc", ".docx", ".xls", ".xlsx",
+                  ".ppt", ".pptx", ".txt", ".odt", ".ods",
+                  ".odp", ".rtf", ".csv", ".epub"],
+    "Archives" : [".zip", ".rar", ".7z", ".tar", ".gz",
+                  ".bz2", ".xz", ".iso"],
+    "Code"     : [".py", ".js", ".html", ".css", ".java",
+                  ".cpp", ".c", ".h", ".cs", ".php",
+                  ".json", ".xml", ".yaml", ".yml",
+                  ".sh", ".bat", ".ps1", ".ts", ".jsx",
+                  ".tsx", ".vue", ".go", ".rs", ".rb"],
+    "Executables": [".exe", ".msi", ".apk", ".dmg", ".deb"],
+}
 user32 = api_windows("user32")   # substitut explicite hors Windows
 def resoudre_chemin(chemin):
     if not chemin:
