@@ -248,4 +248,4 @@ venv\Scripts\python.exe _test_machine.py
 
 ## 许可证
 
-待定。`frontend/` 文件夹中的界面采用 ISC 许可证（JincocoDev）。
+[MIT](LICENSE)。`frontend/` 文件夹中的界面采用 ISC 许可证（JincocoDev），其他致谢见 [`NOTICE`](NOTICE)。
