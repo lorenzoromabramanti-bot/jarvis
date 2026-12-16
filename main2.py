@@ -1018,6 +1018,12 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
         created_files.append(tmp_file)
 
         try:
+            # ── Voix Fish Audio (07/12) ; sans clé ou en panne, on tombe sur Edge plus bas ──
+            if voix_choisie == "fish":
+                import voix_fish
+                if await asyncio.to_thread(voix_fish.vers_fichier, phrase_tts, tmp_file):
+                    return tmp_file
+
             # ── Voix Gemini Live API (sans quota journalier) ──────────────────
             if voix_choisie in _GEMINI_LIVE_VOICE_MAP:
                 live_voice_name = _GEMINI_LIVE_VOICE_MAP[voix_choisie]
@@ -1085,7 +1091,7 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
 
     is_speaking = True
     oreille.signaler_parole(True, texte)  # ce que l'oreille entend maintenant, c'est sa voix
-    await send_web_state("speaking")
+    await send_web_state("thinking")  # la voix se fabrique encore : « speaking » part quand le son démarre
     speak_volume = 0.0
 
     try:
@@ -1108,6 +1114,7 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
                     print(f"[JARVIS] {texte}")
                     _texte_complet_imprime = True
 
+                await send_web_state("speaking")
                 await send_web_text(phrase)
                 await asyncio.sleep(max(1.5, len(phrase.split()) * 0.35))
                 # Préparation de l'itération suivante
@@ -1116,6 +1123,7 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
                 continue
 
             # 1. Envoyer le texte de la phrase en cours (affichage immédiat synchronisé)
+            await send_web_state("speaking")
             await send_web_text(phrase)
 
             # Impression synchronisée dans le terminal au moment exact où l'audio va se jouer
@@ -2247,7 +2255,7 @@ from ha_config import (
     COULEURS_MAP, CODES_METEO,
     ha_appeler_service, ha_get_etat, ha_get_calendrier, ha_entite_existe,
     ha_lumiere, ha_interrupteur, ha_thermostat, ha_scene, ha_verrou,
-    geocoder_ville, get_meteo_actuelle, get_meteo_ha, get_alertes_meteo,
+    geocoder_ville, jour_demande, get_meteo_actuelle,get_meteo_ha, get_alertes_meteo,
     get_meteo_structuree,
 )
 
@@ -2256,9 +2264,13 @@ omniroute_client = None
 # Route Omniroute dédiée à JARVIS (gemini-2.5-pro → llama-3.3-70b → grok-3 …),
 # vérifiée fonctionnelle. Surchargeable via EXTRA_LLM_1_MODEL dans .env.
 OMNIROUTE_MODEL = "jarvis-auto-fallback"
-# Dernier recours si la route dédiée disparaît (les modèles auto/* d'Omniroute
-# répondent même quand une route nommée est absente ou en panne).
-OMNIROUTE_FALLBACK = "auto/best-chat"
+# Dernier recours si la route dédiée disparaît : une route PRÉCISE qui répond bien en chat. 14/11/2026 : « auto/best-chat »
+# choisissait au hasard, parfois schematron-v2-turbo (extraction JSON : réponses {"message": …} absurdes, JARVIS muet).
+# Pas « gemini/… » : la route Gemini d'Omniroute passe par cliproxy (127.0.0.1:8317), un binaire Linux qui ne peut pas tourner ici
+# (ECONNREFUSED, 5 relances = 25 s perdues à chaque question).
+# 03/12 : « groq/openai/gpt-oss-120b » d'Omniroute passe aussi par 127.0.0.1:8317 (mort). auto/best-coding-fast répond (3,3 s) ;
+# une réponse en pur JSON d'un modèle d'extraction est déjà écartée par json_message_seul.
+OMNIROUTE_FALLBACK = "auto/best-coding-fast"
 _ROUTE_OMNI_EN_PANNE_JUSQUA = 0.0  # demander_omniroute saute la route dédiée jusqu'à cet instant après une panne
 client = None
 grok_client = None
@@ -3717,24 +3729,30 @@ async def ws_handler(websocket):
                 # sait pas envoyer d'e-mail, et le jour ou il saura, ce sera
                 # derriere une validation explicite.
                 elif data.get("type") == "get_courrier":
-                    try:
-                        import email_hub, mail_tri
-                        _lim = int(data.get("limite") or 10)
+                    # En tâche de fond (08/12) : relever trois comptes prend près d'une minute, et ce gestionnaire traite
+                    # les messages d'une connexion un par un : get_settings, la météo… attendaient derrière et expiraient.
+                    async def _courrier_fond(_lim=int(data.get("limite") or 10), _ws=websocket):
+                        try:
+                            import email_hub, mail_tri
 
-                        def _relever_et_classer():
-                            d = email_hub.boite_unifiee(_lim)
-                            msgs = mail_tri.classer(d.get("messages", []))
-                            return {"comptes": d.get("accounts", []),
-                                    "groupes": mail_tri.par_categorie(msgs),
-                                    "total": len(msgs),
-                                    "configure": d.get("configured", True)}
-                        # to_thread : IMAP sur trois comptes + un appel modele.
-                        _c = await asyncio.to_thread(_relever_et_classer)
-                        await websocket.send(json.dumps({"type": "courrier", **_c}))
-                    except Exception as _e_c:
-                        await websocket.send(json.dumps({
-                            "type": "courrier", "groupes": {}, "comptes": [],
-                            "total": 0, "erreur": repr(_e_c)}))
+                            def _relever_et_classer():
+                                d = email_hub.boite_unifiee(_lim)
+                                msgs = mail_tri.classer(d.get("messages", []))
+                                return {"comptes": d.get("accounts", []),
+                                        "groupes": mail_tri.par_categorie(msgs),
+                                        "total": len(msgs),
+                                        "configure": d.get("configured", True)}
+                            # to_thread : IMAP sur trois comptes + un appel modele.
+                            _c = await asyncio.to_thread(_relever_et_classer)
+                            await _ws.send(json.dumps({"type": "courrier", **_c}))
+                        except Exception as _e_c:
+                            try:
+                                await _ws.send(json.dumps({
+                                    "type": "courrier", "groupes": {}, "comptes": [],
+                                    "total": 0, "erreur": repr(_e_c)}))
+                            except Exception:
+                                pass
+                    lancer_tache_arriere_plan(_courrier_fond())
 
                 elif data.get("type") == "lire_mail":
                     try:
@@ -5631,6 +5649,9 @@ def construire_system_prompt(use_search=False):
     if PIECES_CAPTEURS:
         ha_details += f"- Capteurs/Températures configurés : {', '.join(PIECES_CAPTEURS.keys())}\n"
     base += ha_details
+
+    base += ("\nMODE MAINS : « mode mains » ouvre dans l'Orbe de verre un écran piloté à la webcam avec les mains (traité avant toi) ; "
+             "« ferme le mode mains » le ferme.\n")
 
     # Capacités ajoutées le 31/08/2026, gérées par mots-clés dans
     # resoudre_commandes_locales() — donc invisibles au modèle tant qu'elles
@@ -7729,7 +7750,8 @@ async def demander_ia(texte):
         # voix haute « Voici ce que j'ai trouvé sur le web pour non Jarvis [Note système : … ».
         _requete = texte.split("\n\n[Note système")[0].strip()
         _est_question = "?" in _requete or re.search(r"\b(?:qui|que|quoi|quel|quelle|quels|quelles|combien|comment|pourquoi|où|quand|cherche|recherche)\b", _requete.lower())
-        if _est_question and len(_requete.split()) > 2:
+        _a_jarvis = re.search(r"\b(?:tu|toi|te|je|moi)\b|\b[tj]['’]", _requete.lower())
+        if _est_question and not _a_jarvis and len(_requete.split()) > 2:
             res_serp = recherche_web_serpapi(_requete)
             if res_serp and "VOTRE_CLE" not in res_serp and "rien trouvé" not in res_serp and "erreur" not in res_serp.lower():
                 return "Voici ce que j'ai trouvé sur le web : " + res_serp
@@ -8435,12 +8457,15 @@ async def demander_groq(texte):
 
         messages.append({"role": "user", "content": texte})
 
-        completion = await asyncio.to_thread(
-            groq_client.chat.completions.create,
-            model=CHOSEN_MODELS.get("Groq", "llama-3.3-70b-versatile"),
-            messages=messages,
-            temperature=0.7,
-        )
+        _modeles_groq = list(dict.fromkeys([CHOSEN_MODELS.get("Groq", "openai/gpt-oss-120b"), "openai/gpt-oss-20b"]))
+        for _m in _modeles_groq:
+            try:
+                completion = await asyncio.to_thread(
+                    groq_client.chat.completions.create, model=_m, messages=messages, temperature=0.7)
+                break
+            except Exception as e_groq:
+                if _m == _modeles_groq[-1] or not _quota_mgr.is_quota_error(e_groq):
+                    raise
 
         rep = completion.choices[0].message.content
 
@@ -8555,6 +8580,12 @@ async def resoudre_commandes_locales(texte):
     """Détecte et exécute les commandes locales (Spotify, dossiers, apps) sans IA."""
     global attente_nom_dossier, attente_nom_app, attente_age, attente_confirmation_age, _age_temp, USER_AGE
     t = texte.lower().strip()
+
+    # « Je ferai mes maths ce soir » devient un rappel « tu avais dit… » ; « oublie ça » l'enlève (promesses.py)
+    import promesses as _prom_cmd
+    _note = _prom_cmd.repondre(texte, datetime.now(), _charger_config, _sauvegarder_config)
+    if _note:
+        return _note
 
     # ── SYSTEME DE PLUGINS DE COMPETENCES AUTONOMES ────────────────────────────
     # 1. Création / Apprentissage de compétence
@@ -8815,14 +8846,15 @@ async def resoudre_commandes_locales(texte):
             "met la météo", "met la meteo", "donne la météo", "donne la meteo",
             "quelle est la météo", "quelle est la meteo", "quel temps fait-il",
             "quel temps il fait", "il fait quel temps", "météo de", "meteo de",
-            "météo à", "meteo à", "météo pour", "meteo pour"
+            "météo à", "meteo à", "météo pour", "meteo pour", "quel temps fera", "quel temps il fera"
         ]
-        if any(m in t for m in _mots_declencheurs_meteo) or t == "météo" or t == "meteo":
+        jour, tm = jour_demande(t)
+        if any(m in tm for m in _mots_declencheurs_meteo) or tm == "météo" or tm == "meteo":
             ville = None
             for prep in [" de ", " à ", " a ", " pour "]:
-                if prep in t:
-                    idx = t.find(prep)
-                    potentiel_ville = t[idx + len(prep):].strip()
+                if prep in tm:
+                    idx = tm.find(prep)
+                    potentiel_ville = tm[idx + len(prep):].strip()
                     potentiel_ville = potentiel_ville.replace("?", "").replace("!", "").strip()
                     if potentiel_ville:
                         ville = potentiel_ville.title()
@@ -8833,7 +8865,7 @@ async def resoudre_commandes_locales(texte):
             meteo_data = await asyncio.to_thread(get_meteo_structuree, nom_ville)
             if meteo_data:
                 await send_web_meteo(meteo_data)
-            result = await asyncio.to_thread(get_meteo_actuelle, nom_ville)
+            result = await asyncio.to_thread(get_meteo_actuelle, nom_ville, jour)
             return result
 
         # Interception des commandes incompletes
@@ -8996,13 +9028,41 @@ async def resoudre_commandes_locales(texte):
         "info système":            "msinfo32",
         "info systeme":            "msinfo32",
     }
+    # Réglages de JARVIS AVANT la liste des programmes : « ouvre les réglages » y devenait « ouvre réglages »
+    # → ms-settings:, que Popen ne sait pas lancer (« je n'ai pas réussi à lancer réglages », 07/12).
+    import hud_commandes as _hud_reg
+    _cmd_reg = _hud_reg.analyser(texte)
+    _vers_orbe = bool(_cmd_reg) and bool(CONNECTED_CLIENTS) and _charger_config().get("interface_page", "orbe.html") == "orbe.html"
+    # Panneaux de l'orbe (musique, PC…) : même chemin que les réglages ; sans l'orbe, la phrase suit son cours.
+    if _cmd_reg == ("reglages", None) or (_vers_orbe and _cmd_reg and _cmd_reg[0] == "panneau"):
+        if _vers_orbe:
+            _msg_reg = json.dumps({"action": "open_panel", "panel": _cmd_reg[1] or "reglages", "sub": ""})
+            await asyncio.gather(*[ws.send(_msg_reg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
+            if _WEBVIEW_WINDOW:  # fenêtre fermée = seulement cachée : sans ça le panneau s'ouvre sans être vu
+                try:
+                    _WEBVIEW_WINDOW.show()
+                    _WEBVIEW_WINDOW.restore()
+                    import ctypes as _ct_reg  # alias : un « import ctypes » ici le rendrait local à toute la fonction
+                    from tools.pc_controle import _premier_plan
+                    await asyncio.to_thread(_premier_plan, _ct_reg.windll.user32.FindWindowW(None, "J.A.R.V.I.S"))
+                except Exception as _e_fen:
+                    print(f"[JARVIS] fenetre non rouverte : {_e_fen!r}")
+        else:
+            _ouvrir_url(f"http://localhost:{os.environ.get('JARVIS_INTERFACE_PORT', '8001')}/index.html?onglet=settings", new=2)
+        if _cmd_reg[0] == "panneau":
+            return f"Voilà, {nom_utilisateur()}."
+        return f"Voilà, {nom_utilisateur()}, j'ouvre mes réglages."
+
     # « ouvre LA calculatrice », « lance le bloc note » : l'article cassait la
     # correspondance exacte « ouvre calculatrice ».
     _t_apps = re.sub(r"\b(ouvre|lance|démarre|demarre)\s+(?:moi\s+)?(?:l'|le |la |les |mon |ma |mes )", r"\1 ", t)
     for nom, cmd in apps_standard.items():
         if any(f"{v} {nom}" in _t_apps for v in ("ouvre", "lance", "démarre", "demarre")):
             try:
-                subprocess.Popen(cmd)
+                if cmd.endswith(":"):          # « ms-settings: » est une adresse Windows, pas un programme
+                    os.startfile(cmd)
+                else:
+                    subprocess.Popen(cmd)
                 return f"J'ouvre {nom}, {nom_utilisateur()}."
             except Exception:
                 return f"Désolé {nom_utilisateur()}, je n'ai pas réussi à lancer {nom}."
@@ -9253,6 +9313,14 @@ async def resoudre_commandes_locales(texte):
             await asyncio.gather(*[ws.send(_msg_ouvrir) for ws in CONNECTED_CLIENTS], return_exceptions=True)
         return f"Voilà, {nom_utilisateur()}."
 
+    # ── Mode mains de l'Orbe de verre (03/12) : poussé au HUD comme les panneaux (voix ou clavier)
+    if re.search(r"\bmode\s+(?:des\s+|à\s+la\s+)?mains?\b", t):
+        _fermer = bool(re.search(r"ferme|quitte|arr[êe]te|coupe|d[ée]sactive|sors", t))
+        _msg_mains = json.dumps({"action": "open_panel", "panel": "mains", "sub": "fermer" if _fermer else "ouvrir"})
+        if CONNECTED_CLIENTS:
+            await asyncio.gather(*[ws.send(_msg_mains) for ws in CONNECTED_CLIENTS], return_exceptions=True)
+        return "Mode mains fermé." if _fermer else "Mode mains. Pincez les doigts pour attraper un panneau."
+
     # ── Thème du HUD et réglages ─────────────────────────────────────────
     # Avant le filet « ouvre X inconnu » plus bas (le spécifique avant le général). Sans ça le modèle
     # inventait des explications (« c'est l'application qui doit l'appliquer »).
@@ -9264,10 +9332,6 @@ async def resoudre_commandes_locales(texte):
         _msg_theme = json.dumps({"action": "set_theme", "theme": _cmd_hud[1]})
         await asyncio.gather(*[ws.send(_msg_theme) for ws in CONNECTED_CLIENTS], return_exceptions=True)
         return _hud.PHRASES_THEME[_cmd_hud[1]]
-    if _cmd_hud and _cmd_hud[0] == "reglages":
-        _ouvrir_url(f"http://localhost:{os.environ.get('JARVIS_INTERFACE_PORT', '8001')}/index.html?onglet=settings", new=2)
-        return f"Voilà, {nom_utilisateur()}, j'ouvre mes réglages."
-
     raccourcis_dossiers = {
         "bureau": "bureau",
         "documents": "documents", "document": "documents",
@@ -9411,7 +9475,7 @@ async def generer_prompt_special(sujet: str):
             resp = await asyncio.to_thread(client.models.generate_content, model=exact_model, contents=texte_pour_ia)
             prompt_result = resp.text
         elif groq_client:
-            exact_model_groq = CHOSEN_MODELS.get("Groq", "llama-3.3-70b-versatile")
+            exact_model_groq = CHOSEN_MODELS.get("Groq", "openai/gpt-oss-120b")
             resp = await asyncio.to_thread(groq_client.chat.completions.create, model=exact_model_groq, messages=[{"role": "user", "content": texte_pour_ia}])
             prompt_result = resp.choices[0].message.content
     except Exception as e:
@@ -9438,7 +9502,7 @@ async def generer_site_web(prompt: str, model: str, image_model: str = "gemini")
     defaults = {
         "Gemini": "gemini-2.5-flash",
         "Claude": "claude-3-5-sonnet-latest",
-        "Groq": "llama-3.3-70b-versatile",
+        "Groq": "openai/gpt-oss-120b",
         "Mistral": "mistral-large-latest",
         "Grok": "grok-4.5",
         "ChatGPT": "gpt-5.6-sol"
@@ -9822,6 +9886,10 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
 
     # Reset du flag audio au début de chaque commande
     _skip_pc_audio = False
+
+    # L'orbe anime chaque demande (micro, clavier, mode direct) : tout passe ici.
+    if CONNECTED_CLIENTS and _charger_config().get("interface_page", "orbe.html") == "orbe.html":
+        send_web_broadcast_sync({"action": "open_panel", "panel": "demande", "sub": str(texte_utilisateur)[:200]})
 
     # « garder_phrases »: true dans jarvis_config.json : chaque phrase est gardée dans jarvis_phrases.jsonl
     # (pour entraîner un classifieur). Désactivé par défaut : rien de ce que tu dis n'est écrit sur le disque.
@@ -11824,7 +11892,8 @@ async def boucle_rappels():
                             if CONNECTED_CLIENTS:
                                 asyncio.ensure_future(asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True))
 
-                            asyncio.create_task(parler(f"Rappel, {nom_utilisateur()}. C'est l'heure de : {r['text']}."))
+                            import promesses as _prom
+                            asyncio.create_task(parler(_prom.phrase_rappel(r, nom_utilisateur())))
 
             if modifie:
                 _sauvegarder_config({"reminders": reminders})
@@ -13285,7 +13354,7 @@ def main():
     FRONTEND_URL = f"http://localhost:{INTERFACE_PORT}"
     # 1.5 : la page qu'ouvre la fenêtre. « interface_page » (jarvis_config.json) ou JARVIS_INTERFACE_PAGE :
     # "verre.html" = l'Orbe de verre ; vide = le tableau de bord complet (index.html), comme avant.
-    _page = str(os.environ.get("JARVIS_INTERFACE_PAGE") or _charger_config().get("interface_page") or "")
+    _page = str(os.environ.get("JARVIS_INTERFACE_PAGE") or _charger_config().get("interface_page") or "orbe.html")
     PAGE_ACCUEIL = f"{FRONTEND_URL}/{_page.strip().lstrip('/')}" if _page.strip() else FRONTEND_URL
 
     def _port_ecoute(port, timeout=4.0):

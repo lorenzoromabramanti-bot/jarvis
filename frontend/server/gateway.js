@@ -21,7 +21,6 @@
 //            {type:'stop_audio'} {type:'get_agent_models'} ...
 
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 import { broadcastEvent } from './sse.js';
 
@@ -30,7 +29,7 @@ import { broadcastEvent } from './sse.js';
 // On lit le jeton depuis le .env de JARVIS plutot que de le recopier ici :
 // une seule source pour le secret, rien a resynchroniser, rien a fuiter.
 const CHEMIN_ENV_JARVIS = process.env.JARVIS_ENV_PATH
-  || fileURLToPath(new URL('../../.env', import.meta.url));   // frontend/server -> dossier de JARVIS
+  || 'C:/Program Files/JARVIS/.env';
 
 function lireJeton() {
   if (process.env.JARVIS_ACCESS_TOKEN) return process.env.JARVIS_ACCESS_TOKEN.trim();
@@ -90,7 +89,7 @@ const MESSAGES_AUTORISES = {
   toggle_nemotron_asr: { niveau: 3, reponse: 'nemotron_asr_state', champs: ['enabled'], timeout: 60000 },
   clear_cache: { niveau: 3, reponse: 'cache_cleared' },
   toggle_fullscreen: { niveau: 3, reponse: null },   // agit sur la fenetre pywebview
-  get_settings: { niveau: 1, reponse: 'settings_data' },
+  get_settings: { niveau: 1, reponse: 'settings_data', timeout: 30000 },   // l'inventaire des micros peut depasser le delai par defaut
 
   // Lot 2 — reglages, cles API, modeles par agent
   // update_settings ne renvoie pas d'accuse : main2.py ecrit la config et

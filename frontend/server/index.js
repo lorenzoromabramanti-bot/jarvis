@@ -26,8 +26,6 @@ import captureRoutes from './routes/capture.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
-// .env de l'interface : facultatif (le jeton de JARVIS est lu dans le .env de JARVIS par gateway.js)
-try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* absent ou Node trop ancien */ }
 
 // ── 讀取設定 ──
 let config;
@@ -39,6 +37,7 @@ try {
 
 const GATEWAY_URL = process.env.GATEWAY_URL || config.server.gatewayUrl;
 const GATEWAY_TOKEN = process.env.GATEWAY_TOKEN;
+if (!GATEWAY_TOKEN) { console.error('[JARVIS] GATEWAY_TOKEN env is required'); process.exit(1); }
 const PORT = process.env.PORT || config.server.port;
 const SERVE_STATIC = process.env.SERVE_STATIC !== 'false';
 const SESSION_KEY = config.agent.sessionKey;

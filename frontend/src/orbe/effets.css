@@ -1,0 +1,40 @@
+/* Effets des demandes : tous ont une fin. Rien ne reste animé au repos. */
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#fx i{position:absolute;display:block;font-style:normal;animation-fill-mode:both;animation-delay:var(--d,0s)}
+#fx .onde{left:50%;top:45%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 30px var(--c);animation-name:onde;animation-duration:1.4s;animation-timing-function:var(--courbe)}
+@keyframes onde{from{transform:scale(.3);opacity:.9}to{transform:scale(3.4);opacity:0}}
+#fx .voile{inset:0;background:radial-gradient(circle at 50% 45%,transparent 12%,var(--c) 130%);animation-name:voile;animation-duration:1.8s}
+@keyframes voile{0%{opacity:0}30%{opacity:.75}to{opacity:0}}
+#fx .nuit{inset:0;background:#000;animation-name:voile;animation-duration:1.6s}
+#fx .monte{left:var(--x);bottom:-6vh;color:var(--c);font-size:clamp(1.2rem,3vw,2.4rem);text-shadow:0 0 18px var(--c);animation-name:monte;animation-duration:2.6s;animation-timing-function:ease-out}
+@keyframes monte{from{opacity:0;transform:translate(0,0)}15%{opacity:1}to{opacity:0;transform:translate(var(--t),-75vh) rotate(25deg)}}
+#fx .confetti{left:var(--x);top:-4vh;width:9px;height:15px;border-radius:3px;background:var(--c);animation-name:tombe;animation-duration:2.4s;animation-timing-function:cubic-bezier(.3,.3,.7,1)}
+@keyframes tombe{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--t),108vh) rotate(720deg)}}
+#fx .bulle{left:50%;bottom:17vh;translate:-50% 0;padding:12px 26px;border-radius:99px;background:var(--deg);color:#fff;font-weight:650;font-size:1.2rem;white-space:nowrap;animation-name:bulle;animation-duration:2.6s}
+#fx .jauge-v{background:linear-gradient(90deg,var(--r) var(--p),#2a2336 var(--p));min-width:min(360px,80vw);text-align:center}
+@keyframes bulle{0%{opacity:0;transform:translateY(30px) scale(.8)}15%,75%{opacity:1;transform:none}to{opacity:0;transform:translateY(-24px)}}
+
+#fx .etoile{left:var(--x);top:calc(var(--t) * 2 + 40vh);color:var(--c);font-size:1.4rem;text-shadow:0 0 12px var(--c);animation-name:scintille;animation-duration:2.4s}
+@keyframes scintille{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.3) rotate(90deg)}}
+#fx .radar{left:50%;top:45%;width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;border-radius:50%;background:conic-gradient(rgba(255,45,120,.55),transparent 28%);animation-name:radar;animation-duration:2.2s;animation-timing-function:linear}
+@keyframes radar{0%{opacity:0;transform:rotate(0)}15%,80%{opacity:1}to{opacity:0;transform:rotate(720deg)}}
+#fx .fusee{left:46%;bottom:-12vh;font-size:clamp(3rem,8vw,6rem);animation-name:fusee;animation-duration:1.9s;animation-timing-function:cubic-bezier(.5,0,.8,.4)}
+@keyframes fusee{from{transform:translate(-10vw,0)}to{transform:translate(25vw,-125vh)}}
+
+/* horloge et rails */
+.horloge .deux{align-self:flex-start;animation:clin 1s steps(2,start) 14}
+@keyframes clin{to{opacity:.25}}
+.horloge .unite{min-width:1.6em;text-align:left;font-variant-numeric:tabular-nums}
+.fin-rail{width:min(420px,80%);margin:14px auto 0}
+
+/* le ciel de la météo : quelques secondes, puis il s'arrête */
+/* #scene est décalé (transform) : « fixed » s'y enfermerait. On déborde à la main jusqu'aux bords de l'écran. */
+#scene>.ciel{position:absolute;left:calc(50% - 50vw);top:-21vh;width:100vw;height:100vh;overflow:hidden;pointer-events:none;z-index:-1}
+.ciel i{position:absolute;left:calc(var(--h) * 100%);top:-8vh;opacity:0}
+.ciel.pluie i{width:2px;height:22px;border-radius:2px;background:linear-gradient(transparent,#6ab8ff);animation:goutte 1.1s calc(var(--i) * .06s) linear 5}
+.ciel.neige i{width:7px;height:7px;border-radius:50%;background:#fff;animation:goutte 3.6s calc(var(--i) * .11s) linear 2}
+@keyframes goutte{from{opacity:.85;transform:translateY(0)}to{opacity:.2;transform:translateY(112vh)}}
+.ciel.soleil i{left:50%;top:11vh;width:3px;height:70px;margin-top:-35px;border-radius:3px;background:linear-gradient(#ffd62d,transparent);rotate:calc(var(--i) * 30deg);transform-origin:50% 35px;animation:rayon 2s calc(var(--i) * .05s) ease-in-out 4}
+@keyframes rayon{0%,100%{opacity:0;translate:0 0;scale:.7}50%{opacity:.7;scale:2.6}}
+.ciel.nuage i{top:calc(var(--i) * 7vh);left:-40vw;width:40vw;height:18vh;background:radial-gradient(closest-side,#8d829c,transparent);animation:vogue 9s calc(var(--i) * .5s) ease-in-out 1}
+@keyframes vogue{0%{opacity:0;transform:translateX(0)}30%,70%{opacity:.22}to{opacity:0;transform:translateX(130vw)}}

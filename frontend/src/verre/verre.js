@@ -11,6 +11,8 @@
 // Les données externes passent toujours par textContent, jamais innerHTML.
 
 import { appelerJarvis } from '../components/appel-jarvis.js';
+import { creerSommeil, creerSons, delaiSommeilMs, sonPourTransition, peutJouer } from './sommeil-sons.js';
+import { ouvrirMains, fermerMains, direMains, systemeMains } from './mains.js';
 
 const $ = (id) => document.getElementById(id);
 const racine = document.documentElement;
@@ -48,12 +50,68 @@ setInterval(horloge, 15000);
 const TEXTES_ETAT = {
   idle: 'Jarvis t\'écoute', listening: 'Jarvis t\'écoute', thinking: 'Jarvis réfléchit…',
   responding: 'Jarvis parle', hors: 'Connexion à Jarvis…', ecoute: 'Parle, je t\'écoute…',
+  sommeil: 'Jarvis dort · dis « Jarvis »',
 };
-function etat(e) {
-  const connu = TEXTES_ETAT[e] ? e : 'idle';
-  racine.dataset.etat = connu;
-  $('ile-texte').textContent = TEXTES_ETAT[connu];
+// Ce que la page montre. « sommeil » n'existe qu'ici : JARVIS ne l'envoie jamais.
+function afficher(e) {
+  racine.dataset.etat = e;
+  $('ile-texte').textContent = TEXTES_ETAT[e];
 }
+
+// ── Sommeil et petits sons ────────────────────────────────────────────────
+// La logique est dans sommeil-sons.js (test : node test-sommeil-sons.mjs). Idée reprise de Capri, réécrite.
+// Après 10 min au repos sans rien, l'orbe s'endort ; la moindre activité la réveille.
+// Réglage « verre-sommeil-min » (minutes, 0 = jamais) ; ?sommeil=<secondes> pour essayer.
+const sommeil = creerSommeil({
+  delaiMs: delaiSommeilMs(location.search, lire('verre-sommeil-min')),
+  surChangement: (dort) => afficher(dort ? 'sommeil' : sommeil.etatHud()),
+});
+sommeil.demarrer();
+for (const t of ['pointerdown', 'pointermove', 'keydown', 'input', 'touchstart', 'wheel']) {
+  document.addEventListener(t, sommeil.activite, { passive: true, capture: true });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sommeil.activite(); });
+
+// Trois petits sons synthétisés (aucun fichier), volume bas : écoute, compris, erreur.
+// Le bouton « Sons » les coupe (réglage « verre-sons »). Le navigateur les interdit avant un premier geste : silence d'ici là.
+const sons = creerSons();
+const derniersSons = {};
+const boutonSons = $('sons');
+let sonsCoupes = lire('verre-sons') === 'off';
+function jouerSon(nom) {
+  if (!peutJouer(nom, { muet: sonsCoupes, derniers: derniersSons })) return;
+  if (sons.jouer(nom)) derniersSons[nom] = Date.now();
+}
+function appliquerSons() {
+  racine.dataset.sons = sonsCoupes ? 'off' : 'on';
+  if (!boutonSons) return;
+  const texte = sonsCoupes ? 'Sons : coupés' : 'Sons : activés';
+  boutonSons.setAttribute('aria-pressed', String(!sonsCoupes));
+  boutonSons.setAttribute('aria-label', texte);
+  boutonSons.title = texte;
+}
+appliquerSons();
+boutonSons?.addEventListener('click', () => {
+  sonsCoupes = !sonsCoupes;
+  ecrire('verre-sons', sonsCoupes ? 'off' : 'on');
+  appliquerSons();
+  if (!sonsCoupes) { sons.reprendre(); jouerSon('compris'); }   // un petit son pour montrer qu'ils marchent
+});
+for (const t of ['pointerdown', 'keydown']) {
+  document.addEventListener(t, () => sons.reprendre(), { once: true, capture: true });
+}
+
+function etat(e) {
+  const connu = TEXTES_ETAT[e] && e !== 'sommeil' ? e : 'idle';
+  const avant = racine.dataset.etat;
+  const dormait = sommeil.endormi();
+  sommeil.etat(connu);                       // tout sauf « idle » réveille, et réaffiche l'état de JARVIS
+  if (dormait && sommeil.endormi()) return;  // toujours endormie : un « idle » du flux ne la réveille pas
+  afficher(connu);
+  jouerSon(sonPourTransition(avant, connu));
+}
+// Pour les essais (?sommeil=…) : jouer le rôle de JARVIS sans lui.
+if (new URLSearchParams(location.search).has('sommeil')) window.__verre = { etat, sommeil };
 
 // ── Onde vocale : 31 points, plus hauts au milieu ; le CSS les anime selon l'état ──
 $('onde').append(...Array.from({ length: 31 }, (_, i) => {
@@ -68,6 +126,7 @@ const SUJET_ECOLE = /devoir|[ée]valuation|contr[ôo]le|pronote|r[ée]vis|interr
 let derniereQuestion = '';
 
 function repondre(texte) {
+  direMains(texte);
   $('reponse').textContent = texte;
   $('reponse').classList.toggle('long', texte.length > 140);
   const sujet = `${derniereQuestion} ${texte}`;
@@ -98,6 +157,7 @@ $('saisie').addEventListener('submit', async (ev) => {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
   } catch (e) {
     $('reponse').textContent = `Je n'ai pas pu envoyer ta question (${e.message}).`;
+    jouerSon('erreur');
     etat('idle');
   }
 });
@@ -111,7 +171,8 @@ function connecter() {
     let d;
     try { d = JSON.parse(message.data); } catch { return; }
     if (d.type === 'connected') { etat('idle'); return; }
-    if (d.type === 'heartbeat' || d.type === 'system') return;
+    if (d.type === 'system') { systemeMains(d); return; }
+    if (d.type === 'heartbeat') return;
     if (typeof d.type === 'string' && d.type.startsWith('agent-state:')) {
       const e = d.type.slice('agent-state:'.length);
       // Le micro de JARVIS repasse par « idle » entre deux bouts de son : ça ne doit pas effacer « Parle… »
@@ -120,11 +181,13 @@ function connecter() {
       return;
     }
     if (d.type === 'open-panel') {
+      sommeil.activite();
+      if (d.panel === 'mains') { if (d.sub === 'fermer') fermerMains(); else ouvrirMains({ parler: micro }); return; }
       if (/scolaire|quotidien|pronote/i.test(`${d.panel || ''} ${d.sub || ''}`)) montrerPronote();
       return;
     }
     if (d.type === 'set-theme') {               // « mets le mode sombre » dit à la voix ou au clavier
-      if (THEMES.includes(d.theme)) { choixTheme = d.theme; ecrire('verre-theme', choixTheme); appliquerTheme(); }
+      if (THEMES.includes(d.theme)) { sommeil.activite(); choixTheme = d.theme; ecrire('verre-theme', choixTheme); appliquerTheme(); }
       return;
     }
     if (d.type === 'jarvis-event') {
@@ -132,6 +195,7 @@ function connecter() {
       return;
     }
     if (typeof d.text === 'string' && d.text) {
+      sommeil.activite();
       if (d.role === 'user') phraseUtilisateur(d.text); else repondre(d.text);
     }
   };
@@ -156,6 +220,7 @@ async function micro() {
       minuteurEcoute = setTimeout(() => { if (racine.dataset.etat === 'ecoute') etat('idle'); }, 30000);
     } catch (e) {
       $('reponse').textContent = `Je n'arrive pas à t'écouter (${e.message}).`;
+      jouerSon('erreur');
     }
     return;
   }
@@ -176,6 +241,8 @@ async function micro() {
   dictee.start();
 }
 $('micro').addEventListener('click', micro);
+$('mains').addEventListener('click', () => ouvrirMains({ parler: micro }));
+if (new URLSearchParams(location.search).has('mains')) ouvrirMains({ parler: micro });
 
 // ── Météo ─────────────────────────────────────────────────────────────────
 let donneesMeteo = null;   // la dernière météo reçue : en-tête et carte lisent la même

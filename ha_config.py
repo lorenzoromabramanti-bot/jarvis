@@ -6,6 +6,7 @@
 
 import os
 import json
+import re
 import requests
 import asyncio
 from datetime import datetime
@@ -418,7 +419,14 @@ def get_meteo_structuree(ville=None):
         print(f"[METEO_DATA] Erreur : {e}")
         return None
 
-def get_meteo_actuelle(ville=None):
+def jour_demande(texte):
+    """(0 aujourd'hui, 1 demain, 2 après-demain ; le texte sans ces mots, pour ne pas les prendre pour une ville)."""
+    jour = 2 if re.search(r"apr[èe]s[- ]?demain", texte) else 1 if "demain" in texte else 0
+    reste = re.sub(r"\s*\b(?:(?:pour|de) )?(?:apr[èe]s[- ]?)?demain(?: matin| soir| apr[èe]s[- ]midi)?\b", "", texte)
+    return jour, reste.strip(" ?!.")
+
+
+def get_meteo_actuelle(ville=None, jour=0):
     try:
         nom_ville = ville or VILLE_PAR_DEFAUT
         lat, lon, nom_affiche, pays = geocoder_ville(nom_ville)

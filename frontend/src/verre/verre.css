@@ -94,6 +94,22 @@ button { cursor: pointer; }
 :root[data-etat="thinking"] .orbe { animation: reflechit 1.4s ease-in-out infinite; }
 :root[data-etat="responding"] .orbe { animation: parle 0.8s ease-in-out infinite; }
 :root[data-etat="hors"] .orbe { filter: grayscale(0.7); opacity: 0.7; }
+
+/* Sommeil : après un moment sans rien, l'orbe se tamise et respire très lentement, avec un petit « z » qui monte.
+   Le réveil est vif (0,35 s), l'endormissement lent (1,2 s) : c'est la transition de l'état d'arrivée qui compte. */
+.orbe { transition: opacity 0.35s ease, filter 0.35s ease; }
+:root[data-etat="sommeil"] .orbe {
+  animation: dort 9s ease-in-out infinite; filter: saturate(0.5) brightness(0.82); opacity: 0.78;
+  transition: opacity 1.2s ease, filter 1.2s ease;
+}
+:root[data-etat="sommeil"] .halo { opacity: 0.22; transform: scale(0.94); }
+:root[data-etat="sommeil"] .onde i { opacity: 0.25; }
+:root[data-etat="sommeil"] .point { background: var(--eteint); animation-duration: 4s; }
+.orbe-zone::after {
+  content: "z"; position: absolute; top: -2%; right: 3%; z-index: 2; font-size: 26px; font-weight: 300; color: var(--doux);
+  opacity: 0; pointer-events: none;
+}
+:root[data-etat="sommeil"] .orbe-zone::after { opacity: 0.7; animation: zzz 5s ease-in-out infinite; }
 .reponse { margin: 0; max-width: 640px; text-align: center; font-size: clamp(19px, 2.1vw, 26px); font-weight: 300; line-height: 1.4; }
 .reponse.long { font-size: clamp(16px, 1.5vw, 19px); line-height: 1.5; }
 .detail { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -203,6 +219,9 @@ button { cursor: pointer; }
   width: 46px; height: 46px; border-radius: 50%; background: var(--carte); border: 1px solid var(--bord); color: var(--texte);
   display: flex; align-items: center; justify-content: center;
 }
+.i-son-off { display: none; }
+:root[data-sons="off"] .i-son-on { display: none; }
+:root[data-sons="off"] .i-son-off { display: block; }
 
 /* Téléphone : tout en colonne, la maison en grille de deux */
 @media (max-width: 700px) {
@@ -231,4 +250,43 @@ button { cursor: pointer; }
 @keyframes barre { 50% { transform: scaleY(1); } }
 @keyframes onde { 50% { transform: scaleY(var(--haut, 6)); } }
 @keyframes entre { from { opacity: 0; transform: translateY(12px); } }
-@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+@keyframes dort { 50% { transform: scale(1.018); } }
+@keyframes zzz { 0% { opacity: 0; transform: translate(0, 10px) scale(0.8); } 30% { opacity: 0.7; } 100% { opacity: 0; transform: translate(10px, -22px) scale(1.15); } }
+/* ── Orbe liquide (04/12, d'après sa vidéo TikTok) : elle naît d'un point, ses couleurs tournent à l'intérieur,
+   son contour se déforme quand Jarvis écoute, réfléchit ou parle, et elle se serre quand un panneau s'ouvre.
+   Les couleurs restent celles du thème. */
+.orbe-zone { animation: naissance 1.2s cubic-bezier(0.2, 1.3, 0.4, 1) both; transition: width 0.6s ease; }
+.orbe { overflow: hidden; animation: respire 6s ease-in-out infinite, liquide 14s ease-in-out infinite; }
+.orbe::before {
+  content: ""; position: absolute; inset: -18%; pointer-events: none; opacity: 0.85;
+  background: radial-gradient(circle at 30% 32%, var(--halo) 0%, transparent 38%),
+              radial-gradient(circle at 74% 44%, var(--halo2) 0%, transparent 36%),
+              radial-gradient(circle at 46% 78%, var(--accent) 0%, transparent 30%);
+  animation: tourbillon 16s linear infinite;
+}
+:root[data-etat="ecoute"] .orbe { animation: parle 1.2s ease-in-out infinite, liquide 3.2s ease-in-out infinite; }
+:root[data-etat="thinking"] .orbe { animation: reflechit 1.4s ease-in-out infinite, liquide 4s ease-in-out infinite; }
+:root[data-etat="responding"] .orbe { animation: liquide-voix 1.15s ease-in-out infinite; }
+:root[data-etat="ecoute"] .orbe::before { animation-duration: 6s; }
+:root[data-etat="thinking"] .orbe::before { animation-duration: 2.6s; }
+:root[data-etat="responding"] .orbe::before { animation-duration: 3.4s; opacity: 1; }
+:root[data-etat="responding"] .halo { animation: halo-voix 1.15s ease-in-out infinite; }
+:root[data-etat="sommeil"] .orbe::before, :root[data-etat="hors"] .orbe::before { animation: none; opacity: 0.4; }
+.centre:has(.panneau:not([hidden])) .orbe-zone { width: min(250px, 52vw); }
+@keyframes naissance { from { transform: scale(0.05); opacity: 0; } }
+@keyframes tourbillon { to { transform: rotate(360deg); } }
+@keyframes liquide {
+  0%, 100% { border-radius: 50%; }
+  25% { border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; }
+  50% { border-radius: 52% 48% 45% 55% / 47% 54% 46% 53%; }
+  75% { border-radius: 49% 51% 55% 45% / 53% 46% 54% 47%; }
+}
+@keyframes liquide-voix {
+  0%, 100% { border-radius: 50%; transform: scale(1.02); }
+  20% { border-radius: 40% 60% 54% 46% / 55% 43% 57% 45%; transform: scale(1.11) rotate(5deg); }
+  40% { border-radius: 58% 42% 41% 59% / 46% 57% 43% 54%; transform: scale(1.04) rotate(-3deg); }
+  60% { border-radius: 45% 55% 61% 39% / 40% 52% 48% 60%; transform: scale(1.14) rotate(-6deg); }
+  80% { border-radius: 55% 45% 47% 53% / 59% 41% 59% 41%; transform: scale(1.06) rotate(3deg); }
+}
+@keyframes halo-voix { 0%, 100% { transform: scale(1.08); opacity: 0.85; } 40% { transform: scale(1.24); opacity: 1; } 70% { transform: scale(1.14); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
