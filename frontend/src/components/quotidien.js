@@ -488,7 +488,7 @@ function initScolaire(zone) {
         <div style="${S.entete}">
           <div>
             <div style="${S.surtitre}">SCOLAIRE // PRONOTE</div>
-            <div style="${S.titre}" id="sc-eleve">ÉLÈVE</div>
+            <div style="${S.titre}" id="sc-eleve">LORENZO</div>
           </div>
           <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end;">
             <div style="${S.pastille}" id="sc-pastille"></div>

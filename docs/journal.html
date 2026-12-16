@@ -546,7 +546,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
   <div class="partie">
     <div class="kicker">partie 2 · les versions</div>
     <h2>Ce qui a été publié depuis</h2>
-    <p>De la 1.2.0 à la 1.6.0 : des résumés de version écrits après coup, pas des commits.</p>
+    <p>De la 1.2.0 à la 1.7.0 : des résumés de version écrits après coup, pas des commits.</p>
   </div>
 
   <!-- VERSION 1.2.0 -->
@@ -718,6 +718,34 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
       </ul>
     </div>
   </article>
+  <!-- VERSION 1.7.0 -->
+  <article class="commit" id="version-1-7-0">
+    <div class="commit-meta">
+      <span class="idx tnum">version 1.7.0</span>
+      <button class="hashbtn" data-hash="v1.7.0">v1.7.0</button>
+      <span class="date tnum">2026-12-16</span>
+      <span class="author">résumé de version, pas un commit</span>
+    </div>
+    <h2 class="commit-title">1.7.0 : l'orbe Néa, une île en haut de l'écran, la voix Fish</h2>
+    <div class="commit-body">
+      <p>JARVIS s'ouvre sur l'<b>orbe Néa</b> : rien à l'écran tant qu'on ne demande rien. Les panneaux (musique, appareils, PC, courses, agenda, mails) s'ouvrent à la voix, avec un mode clair, des réglages, des animations et un « mode mains » à la webcam. L'Orbe de verre reste disponible.</p>
+      <p>Une <b>île en haut de l'écran</b> remplace la petite orbe. La voix <b>Fish Audio</b> arrive, avec sa propre clé. « Je ferai mes maths ce soir » devient un rappel.</p>
+      <p>Corrigés : la lecture des mails bloquait les autres demandes, un modèle Groq retiré et un secours OmniRoute rendaient JARVIS muet.</p>
+    </div>
+    <div class="box diffstat texte">
+      <div class="box-head">ce que la version change</div>
+      <ul>
+        <li><span class="file">interface : orbe Néa, panneaux, mode clair, réglages</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">île en haut de l'écran</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">voix Fish Audio (clé personnelle)</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">promesses transformées en rappels</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">météo de demain</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">mails : ne bloquent plus le reste</span><span class="cnt"><span class="a">corrigé</span></span></li>
+        <li><span class="file">modèle Groq retiré, secours OmniRoute</span><span class="cnt"><span class="a">corrigé</span></span></li>
+      </ul>
+    </div>
+  </article>
+
 
 </div>
 </main>
@@ -741,7 +769,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
       <div class="pied-cote">
         <div class="note">
           <p>Cette page est une lecture du journal. Aucun texte de commit n'a été retouché, sauf les noms d'appareils de la maison, remplacés par des noms génériques.</p>
-          <p>Les versions 1.2.0 à 1.6.0 ne sont pas des commits : ce sont des résumés de version, écrits après coup.</p>
+          <p>Les versions 1.2.0 à 1.7.0 ne sont pas des commits : ce sont des résumés de version, écrits après coup.</p>
           <p class="tnum">5 commits · 12–13 août 2026 · 2049 lignes changées · auteur : JARVIS &lt;jarvis@local&gt;</p>
         </div>
         <a class="ghlink" href="https://github.com/lorenzoromabramanti-bot/jarvis" target="_blank" rel="noopener noreferrer">
@@ -753,7 +781,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
 
     <div class="pied-bas tnum">
       <span>git log — écrit par la machine</span>
-      <span>v1.6.0 · fin du journal</span>
+      <span>v1.7.0 · fin du journal</span>
     </div>
   </div>
 </footer>
@@ -829,6 +857,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
     "v1.5.0 — l'Orbe de verre",
     "v1.5.1 — les faux appels d'outil ne sont plus jamais dits",
     "v1.6.0 — choisir son cerveau à l'installation, barre rapide complète",
+    "v1.7.0 — l'orbe Néa",
     "NE JAMAIS DEVINER"
   ];
   var ligne = ITEMS.map(function (t) { return t + "  ·  "; }).join("");

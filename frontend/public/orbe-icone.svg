@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 200 200">
+<defs>
+ <radialGradient id="halo"><stop offset=".45" stop-color="#9b2cff" stop-opacity=".75"/><stop offset="1" stop-color="#9b2cff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="o" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ff5aa8"/><stop offset=".55" stop-color="#ff2d8f"/><stop offset="1" stop-color="#b31fd6"/></radialGradient>
+ <radialGradient id="orange" cx=".72" cy=".82" r=".45"><stop offset="0" stop-color="#ffa01f"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
+ <radialGradient id="rouge" cx=".08" cy=".6" r=".5"><stop offset="0" stop-color="#f51245"/><stop offset="1" stop-color="#f51245" stop-opacity="0"/></radialGradient>
+ <clipPath id="c"><circle cx="100" cy="100" r="62"/></clipPath>
+</defs>
+<rect width="200" height="200" rx="44" fill="#08060c"/>
+<circle cx="100" cy="100" r="92" fill="url(#halo)"/>
+<g clip-path="url(#c)">
+ <circle cx="100" cy="100" r="62" fill="url(#o)"/>
+ <circle cx="100" cy="100" r="62" fill="url(#rouge)"/>
+ <circle cx="100" cy="100" r="62" fill="url(#orange)"/>
+</g>
+</svg>

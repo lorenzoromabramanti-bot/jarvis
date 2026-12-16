@@ -81,6 +81,15 @@ verifier("message de l'utilisateur ignoré", o.lire_evenement('data: {"role": "u
 verifier("ligne illisible ignorée", o.lire_evenement("data: {pas du json") is None and o.lire_evenement(": ping") is None)
 
 print()
+# L'île en haut (07/12) : collée au bord, transparente autour, plus large quand JARVIS parle, sans l'heure.
+for etat, large in (("idle", 84), ("responding", 240)):
+    ile = o.rendu_ile(1.0, large, etat, 1.0)
+    verifier("île %s : taille de fenêtre" % etat, ile.size == o.ILE_FENETRE)
+    verifier("île %s : coins transparents" % etat, ile.getpixel((0, 0))[3] == 0 and ile.getpixel((299, 55))[3] == 0)
+    verifier("île %s : collée au bord haut" % etat, ile.getpixel((150, 0))[3] == 255)
+    verifier("île %s : largeur respectée" % etat, ile.getpixel((150 - large // 2 + 3, 12))[3] > 0 and ile.getpixel((150 - large // 2 - 14, 12))[3] == 0)
+verifier("île au repos : rien d'écrit (pas d'heure)", o.rendu_ile(1.0, 84, "idle", 1.0).tobytes() == o.rendu_ile(1.0, 84, "idle", 99.0).tobytes())
+
 if echecs:
     print("ÉCHECS : %d" % len(echecs))
     raise SystemExit(1)

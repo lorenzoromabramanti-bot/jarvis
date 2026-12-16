@@ -130,6 +130,84 @@ def rendu(taille, t, intensite, teinte=TEINTE, theme=None):
     return img
 
 
+# ── Île en haut de l'écran (07/12, façon Dynamic Island) ──
+# Par défaut ; JARVIS_ORBE_FORME=orbe rend l'ancienne orbe en bas à droite.
+ILE_FENETRE = (300, 56)                     # pixels logiques ; la pilule dessinée dedans est plus petite
+ILE_LARGEURS = {"idle": 84, "listening": 220, "thinking": 220, "searching": 220, "responding": 240}
+ILE_TEXTES = {"listening": "Je t'écoute", "thinking": "Je réfléchis", "searching": "Je cherche", "responding": "JARVIS"}
+_ile = {"largeur": float(ILE_LARGEURS["idle"]), "vu": None}
+
+
+def forme():
+    return "orbe" if os.environ.get("JARVIS_ORBE_FORME") == "orbe" else "ile"
+
+
+@functools.lru_cache(maxsize=8)
+def _pastille(diametre):
+    """La petite bille violet → rose → orange de l'île (mêmes couleurs que la page orbe)."""
+    import numpy as np
+    from PIL import Image
+
+    y, x = np.mgrid[0:diametre, 0:diametre].astype(np.float32) + 0.5
+    r = diametre / 2
+    dx, dy = (x - r) / r, (y - r) / r
+    angle = (np.arctan2(dy, dx) / (2 * math.pi)) % 1
+    reperes = (0.0, 0.33, 0.66, 1.0)
+    couleurs = ((155, 44, 255), (255, 45, 120), (255, 138, 31), (155, 44, 255))
+    rgb = np.stack([np.interp(angle, reperes, [c[i] for c in couleurs]) for i in range(3)], axis=-1)
+    alpha = np.clip((1 - np.sqrt(dx * dx + dy * dy)) * r, 0, 1)
+    return Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), "RGBA")
+
+
+@functools.lru_cache(maxsize=4)
+def _police(corps):
+    from PIL import ImageFont
+
+    try:
+        return ImageFont.truetype("segoeui.ttf", corps)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def rendu_ile(echelle, largeur, etat, t):
+    """
+    L'île collée au bord haut, en « goutte » comme chez Eric : dessus plat, bas arrondi, deux petits
+    raccords courbes contre le bord. Au repos, la bille seule ; active, elle descend et s'élargit.
+    `largeur` en pixels logiques.
+    """
+    from PIL import Image, ImageDraw
+
+    s = echelle * 2                                    # dessinée en double puis réduite : bords lisses
+    w, h = round(ILE_FENETRE[0] * echelle) * 2, round(ILE_FENETRE[1] * echelle) * 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    repos = ILE_LARGEURS["idle"]
+    ouverture = max(0.0, min(1.0, (largeur - repos) / (ILE_LARGEURS["listening"] - repos)))
+    large, haut = largeur * s, (28 + 12 * ouverture) * s
+    g, bas = (w - large) / 2, haut
+    noir, raccord = (0, 0, 0, 255), 10 * s
+    d.rounded_rectangle((g, -haut, g + large, bas), radius=18 * s, fill=noir)       # le haut dépasse : dessus plat
+    for cote, x in ((-1, g), (1, g + large)):                                         # raccords courbes
+        d.rectangle((min(x, x + cote * raccord), 0, max(x, x + cote * raccord), raccord), fill=noir)
+        d.ellipse((x + cote * raccord - raccord, 0, x + cote * raccord + raccord, 2 * raccord), fill=(0, 0, 0, 0))
+    actif = etat in ILE_TEXTES
+    milieu = haut / 2
+    diametre = round((16 + 4 * ouverture) * s * (1 + (0.12 * math.sin(t * 9) if etat == "responding" else 0)))
+    bille = _pastille(diametre)
+    if actif:
+        bille = bille.rotate(-(t * 220) % 360, resample=Image.BICUBIC)
+    centre = w / 2 + (g + 22 * s - w / 2) * ouverture   # au milieu au repos, glisse à gauche en s'ouvrant
+    img.alpha_composite(bille, (round(centre - diametre / 2), round(milieu - diametre / 2)))
+    if actif and ouverture > 0.7:
+        d.text((g + 40 * s, milieu), ILE_TEXTES[etat], font=_police(round(13 * s)), fill=(217, 207, 230, 255), anchor="lm")
+        amplitude = {"responding": 14, "listening": 10}.get(etat, 4)
+        for i in range(4):                             # petites barres de voix à droite
+            hb = (3 + amplitude * abs(math.sin(t * 7 + i * 1.3))) * s
+            x = g + large - (36 - i * 6) * s
+            d.rounded_rectangle((x, milieu - hb / 2, x + 3 * s, milieu + hb / 2), radius=1.5 * s, fill=(255, 45, 120, 255))
+    return img.resize((w // 2, h // 2), Image.LANCZOS)
+
+
 def _octets_bgra(img):
     """BGRA prémultiplié, ce qu'attend UpdateLayeredWindow. Non prémultiplié, un bord adouci devenait un
     liseré clair : c'est le « voile » du 15/10, et la raison pour laquelle l'orbe n'avait que des pixels opaques."""
@@ -245,6 +323,8 @@ def _position(taille, echelle):
     """En bas à droite de la zone de travail (barre des tâches exclue), en pixels physiques."""
     zone = wintypes.RECT()
     user32.SystemParametersInfoW(SPI_GETWORKAREA, 0, ctypes.byref(zone), 0)
+    if forme() == "ile":                      # en haut, au milieu
+        return (user32.GetSystemMetrics(0) - round(ILE_FENETRE[0] * echelle)) // 2, 0   # tout en haut, même devant une barre
     m = round(MARGE * echelle)
     return zone.right - taille - m, zone.bottom - taille - m
 
@@ -305,7 +385,8 @@ def _boucle_fenetre():
                        lpszClassName="JarvisOrbe")
     user32.RegisterClassW(ctypes.byref(classe))
     _hwnd = user32.CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-                                   "JarvisOrbe", "JARVIS orbe", WS_POPUP, x0, y0, taille, taille,
+                                   "JarvisOrbe", "JARVIS orbe", WS_POPUP, x0, y0,
+                                   *([round(v * echelle) for v in ILE_FENETRE] if forme() == "ile" else [taille, taille]),
                                    None, None, hinst, None)
     _dessiner(_hwnd, taille)
     if not _cachee_plein_ecran:
@@ -326,6 +407,19 @@ def _dessiner(hwnd, taille):
     nom = _etat["nom"]
     if nom != "idle" and time.time() - _etat["depuis"] > 60:
         _changer_etat("idle")   # un état jamais clos (flux coupé) ne doit pas l'agiter pour toujours
+    if forme() == "ile":
+        nom, t = _etat["nom"], time.time()
+        cible_l = ILE_LARGEURS.get(nom, ILE_LARGEURS["idle"])
+        _ile["largeur"] += (cible_l - _ile["largeur"]) * .28
+        vu = (round(_ile["largeur"]), nom, int(t * 20) if nom in ILE_TEXTES else 0)
+        if vu != _ile["vu"]:                   # rien n'a changé : on ne redessine pas (GD tourne à côté)
+            _ile["vu"] = vu
+            try:
+                echelle = user32.GetDpiForSystem() / 96
+            except Exception:
+                echelle = 1
+            _poser_image(hwnd, rendu_ile(echelle, _ile["largeur"], nom, t))
+        return
     cible = {"responding": 1.0, "thinking": .65}.get(_etat["nom"], 0.0)
     _intensite[0] += (cible - _intensite[0]) * .12
     try:

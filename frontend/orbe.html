@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS</title>
+<link rel="icon" type="image/svg+xml" href="/orbe-icone.svg">
+<link rel="stylesheet" href="/src/orbe/orbe.css">
+<link rel="stylesheet" href="/src/orbe/effets.css">
+</head>
+<body>
+<canvas id="gl" role="button" tabindex="0" aria-label="Parler à JARVIS"></canvas>
+<canvas id="net" aria-hidden="true"></canvas>
+<header id="titre"><p id="jour"></p><h1>Rapport <em>du jour</em></h1></header>
+<div id="scene"></div>
+<form id="reglages" hidden autocomplete="off">
+  <h2>Réglages</h2>
+  <details name="rg" open><summary>Voix et cerveau</summary>
+    <label>Cerveau<select name="preferred_brain"><option value="gemini">Gemini</option><option value="groq">Groq</option><option value="omniroute">Nemotron</option></select></label>
+    <label>Voix<select id="rg-voix" name="voice"><option value="fish">Fish (avec ta clé)</option><option value="male">Homme (Edge)</option><option value="female">Femme (Edge)</option></select></label>
+    <label>Clé Fish<input id="rg-cle" type="password" spellcheck="false" autocomplete="new-password" placeholder="colle ta clé ici"></label>
+  </details>
+  <details name="rg"><summary>Micro et oreille</summary>
+    <label>Micro<button type="button" id="rg-micro">Couper ou réactiver</button></label>
+    <label>Quel micro<select id="rg-mic" name="mic_device_index"></select></label>
+    <label>Sensibilité<input type="range" name="mic_sensitivity" min="0" max="100"></label>
+    <label>Sensibilité automatique<input type="checkbox" name="mic_dynamic_sensitivity"></label>
+    <label>Mot d’éveil<input name="wake_word"></label>
+    <label>M’écouter pendant les jeux<input type="checkbox" name="oreille_en_jeu"></label>
+  </details>
+  <details name="rg"><summary>Moi et la maison</summary>
+    <label>Ville<input name="user_city"></label>
+    <label>Lien de ma musique<input name="musique_lien"></label>
+    <label>Résumé au démarrage<input type="checkbox" name="startup_briefing"></label>
+    <label>Démarrer avec Windows<input type="checkbox" name="launch_on_startup"></label>
+  </details>
+  <details name="rg"><summary>Alertes et extras</summary>
+    <label>Prévenir des avions<input type="checkbox" name="sky_watch"></label>
+    <label>Prévenir des fusées<input type="checkbox" name="rocket_watch"></label>
+    <label>Le juge<input type="checkbox" name="juge_actif"></label>
+  </details>
+  <p id="rg-etat" aria-live="polite"></p>
+  <div class="actions"><button type="button" id="rg-fermer">Fermer</button><button type="submit" class="fort">Enregistrer</button></div>
+</form>
+<p id="sub" aria-live="polite">Espace, puis parle à JARVIS.</p>
+<script type="module" src="/src/orbe/orbe.js"></script>
+</body>
+</html>

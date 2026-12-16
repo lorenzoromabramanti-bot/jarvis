@@ -14,6 +14,19 @@ OUI = {
     "ouvre les paramètres de Jarvis": ("reglages", None),
     "montre-moi tes paramètres": ("reglages", None),
     "va dans tes réglages": ("reglages", None),
+    "ouvre les réglages": ("reglages", None),
+    "Jarvis, ouvre les paramètres s'il te plaît": ("reglages", None),
+    "tu peux ouvrir les réglages": ("reglages", None),
+    "Ouvre réglages.": ("reglages", None),
+    "Tu peux ouvrir les réglages ?": ("reglages", None),
+    "Est-ce que tu peux ouvrir les réglages ?": ("reglages", None),
+    "ouvre le réglage": ("reglages", None),
+    "tu peux me montrer les réglages": ("reglages", None),
+    "montre la musique": ("panneau", "musique"),
+    "Jarvis, montre-moi ce qui joue": ("panneau", "musique"),
+    "Tu peux me montrer les appareils allumés ?": ("panneau", "appareils"),
+    "affiche mon PC": ("panneau", "pc"),
+    "montre-moi ma liste de courses": ("panneau", "courses"),
 }
 NON = [
     "c'est quoi le mode sombre ?",
@@ -27,6 +40,12 @@ NON = [
     "mets le mode sombre sur le pc",
     "quel temps fait-il",
     "ouvre le dossier documents",
+    "ouvre la musique",
+    "mets de la musique",
+    "montre-moi des photos de mon pc",
+    "montre le bureau",
+    "ajoute du lait à la liste de courses",
+    "éteins le pc",
 ]
 
 for phrase, attendu in OUI.items():
