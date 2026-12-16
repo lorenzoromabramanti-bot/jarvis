@@ -95,13 +95,13 @@ solo aparecen en modo avanzado. Cada ajuste se describe en `.env.example`.
 
 ## La interfaz
 
-<p align="center"><img src="docs/images/orbe.webp" alt="La Esfera de cristal, en movimiento" width="340"></p>
+<p align="center"><img src="docs/images/orbe.webp" alt="El orbe Néa, en movimiento" width="340"></p>
 
-<img src="docs/images/hud-mobile.jpg" alt="La Esfera de cristal en un teléfono" width="260" align="right">
+<img src="docs/images/hud-mobile.jpg" alt="El orbe Néa en un teléfono" width="260" align="right">
 
-**La Esfera de cristal** (`frontend/verre.html`) es la interfaz de todos los días: la esfera en el centro, lo que dijiste encima, su respuesta debajo. Clara de día, oscura de noche, en el ordenador o en el teléfono (desde el navegador). Aparecen tarjetas de cristal alrededor de la esfera cuando hablas de ellas: el tiempo (próximas horas, viento, lluvia, mínima y máxima), la música (lo que suena en tus reproductores de Home Assistant, con controles), los dispositivos y tus deberes de Pronote. Un botón de micrófono permite hablar sin decir «Jarvis».
+**El orbe Néa** (`frontend/orbe.html`) es la interfaz de todos los días: una pantalla tranquila, solo con el orbe, hasta que pides algo. Di «montre ma musique», «montre mon agenda» o «montre les appareils» (las órdenes de voz son en francés) y aparece el panel. Modo claro y oscuro, sus propios ajustes, pequeñas animaciones y un «modo manos» con la cámara.
 
-Para abrirla por defecto, pon `"interface_page": "verre.html"` en `jarvis_config.json`.
+La **Esfera de cristal** (`frontend/verre.html`) sigue disponible: para abrirla por defecto, pon `"interface_page": "verre.html"` en `jarvis_config.json`.
 
 El **panel completo** está a un clic (el botón de cuadrícula, en la esquina): un *Data center* con pestañas: tareas, habilidades, memoria, agenda, multimedia, día a día, casa, seguridad, ajustes, controles, agentes y sistema. La pestaña **Agents** lista las herramientas de IA encontradas en el equipo (asistentes de código, servidores MCP, motores de modelos) y cuáles están en marcha.
 

@@ -94,13 +94,13 @@ só aparecem no modo avançado. Cada configuração está descrita no `.env.exam
 
 ## A interface
 
-<p align="center"><img src="docs/images/orbe.webp" alt="A Esfera de vidro, em movimento" width="340"></p>
+<p align="center"><img src="docs/images/orbe.webp" alt="A esfera Néa, em movimento" width="340"></p>
 
-<img src="docs/images/hud-mobile.jpg" alt="A Esfera de vidro em um celular" width="260" align="right">
+<img src="docs/images/hud-mobile.jpg" alt="A esfera Néa em um celular" width="260" align="right">
 
-**A Esfera de vidro** (`frontend/verre.html`) é a interface do dia a dia: a esfera no meio, o que você disse acima, a resposta abaixo. Clara de dia, escura à noite, no computador ou no celular (pelo navegador). Cartões de vidro aparecem em volta da esfera quando você fala deles: o tempo (próximas horas, vento, chuva, mínima e máxima), a música (o que toca nos seus players do Home Assistant, com controles), os dispositivos e suas lições do Pronote. Um botão de microfone permite falar sem dizer "Jarvis".
+**A esfera Néa** (`frontend/orbe.html`) é a interface do dia a dia: uma tela calma, só com a esfera, até você pedir algo. Diga “montre ma musique”, “montre mon agenda” ou “montre les appareils” (os comandos de voz são em francês) e o painel aparece. Modo claro e escuro, ajustes próprios, pequenas animações e um “modo mãos” com a câmera.
 
-Para abri-la por padrão, coloque `"interface_page": "verre.html"` em `jarvis_config.json`.
+A **Esfera de vidro** (`frontend/verre.html`) continua disponível: para abri-la por padrão, coloque `"interface_page": "verre.html"` em `jarvis_config.json`.
 
 O **painel completo** está a um clique (o botão de grade, no canto): um *Data center* com abas: tarefas, habilidades, memória, agenda, mídia, dia a dia, casa, segurança, configurações, controles, agentes e sistema. A aba **Agents** lista as ferramentas de IA encontradas na máquina (assistentes de código, servidores MCP, motores de modelos) e quais estão rodando.
 
