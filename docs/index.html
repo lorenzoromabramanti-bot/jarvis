@@ -9,141 +9,86 @@
 <meta property="og:title" content="J.A.R.V.I.S">
 <meta property="og:description" content="A desktop voice assistant that answers, acts, and stays quiet when it doesn't know.">
 <meta property="og:image" content="images/hud-desktop.jpg">
-<meta name="theme-color" content="#EEF2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f2fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08060d" media="(prefers-color-scheme: dark)">
 <style>
-:root{
-  color-scheme:light dark;
-  --fond:#EEF2F7; --degrade:radial-gradient(ellipse at 50% 18%,#FFFFFF 0%,#EEF2F7 62%);
-  --texte:#0E1726; --doux:#4A5A70; --carte:rgba(255,255,255,.72); --bord:#FFFFFF; --ombre:0 18px 44px rgba(14,23,38,.08);
-  --accent:#1F6FC4; --sur-accent:#FFFFFF; --pastille:#EAF2FB; --ligne:rgba(31,111,196,.22);
-  --halo:rgba(45,212,191,.24); --halo2:rgba(139,92,246,.14);
-  --orbe:radial-gradient(circle at 34% 28%,#FFFFFF 0%,#E4EFFB 30%,#BCD5F0 66%,#8FB4E0 100%);
-  --orbe-ombre:0 40px 80px rgba(31,111,196,.20),inset 0 -24px 50px rgba(31,111,196,.22),inset 0 10px 30px rgba(255,255,255,.9);
-  --orbe-bord:#FFFFFF; --reflet:rgba(255,255,255,.9); --photo-ombre:0 30px 80px rgba(14,23,38,.18);
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --fond:#0B0D12; --degrade:radial-gradient(ellipse at 50% 18%,#151B28 0%,#0B0D12 62%);
-    --texte:#E8EDF5; --doux:#9AA7BA; --carte:rgba(255,255,255,.07); --bord:rgba(255,255,255,.14); --ombre:none;
-    --accent:#7FB8F5; --sur-accent:#0B0D12; --pastille:rgba(127,184,245,.16); --ligne:rgba(127,184,245,.25);
-    --halo:rgba(45,212,191,.36); --halo2:rgba(139,92,246,.28);
-    --orbe:radial-gradient(circle at 34% 28%,#C9E0FA 0%,#5E8DC4 28%,#233E66 66%,#101B2E 100%);
-    --orbe-ombre:0 40px 90px rgba(127,184,245,.18),inset 0 -24px 50px rgba(0,0,0,.45),inset 0 10px 30px rgba(255,255,255,.25);
-    --orbe-bord:rgba(255,255,255,.25); --reflet:rgba(255,255,255,.55); --photo-ombre:0 30px 90px rgba(0,0,0,.6);
-  }
-}
+/* Style de l'orbe Néa : un écran calme, l'orbe en haut, tout au centre, aucune boîte. */
+:root{color-scheme:light dark;
+  --fond:#f5f2fa; --texte:#191422; --doux:#6b6478; --carte:#ffffff; --trait:rgba(25,20,34,.12);
+  --rose:#ff2d7a; --violet:#8b2cf5; --orange:#ff8a1e; --lueur:rgba(255,45,122,.16);
+  --degrade:linear-gradient(90deg,var(--violet),var(--rose) 55%,var(--orange));}
+@media (prefers-color-scheme:dark){:root{
+  --fond:#08060d; --texte:#f3eefb; --doux:#918a9f; --carte:#15121c; --trait:rgba(255,255,255,.12); --lueur:rgba(139,44,245,.20);}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--degrade) fixed,var(--fond);color:var(--texte);
-  font:16px/1.6 Inter,"Segoe UI",system-ui,-apple-system,"Noto Sans","Noto Sans Devanagari","Noto Sans SC",sans-serif;overflow-x:hidden}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body{background:var(--fond);color:var(--texte);
+  font:16px/1.6 "Figtree",Inter,"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Noto Sans","Noto Sans Devanagari","Noto Sans SC",sans-serif;overflow-x:hidden}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
 
-/* L'orbe de verre : la même que dans l'interface de JARVIS. Elle reste à l'écran, change de place et d'état à chaque section. */
-#orbe-site{position:fixed;left:50%;top:50%;width:min(420px,52vmin);z-index:0;pointer-events:none;opacity:var(--o,1);
-  transform:translate(-50%,-50%) translate(var(--x,0vw),var(--y,0vh)) scale(var(--s,1));
-  transition:transform 1.3s cubic-bezier(.2,.7,.2,1),opacity 1s ease}
-.orbe-zone{position:relative}
-.halo{position:absolute;inset:-36%;pointer-events:none;opacity:.8;
-  background:radial-gradient(closest-side at 54% 58%,var(--halo) 0%,transparent 100%),radial-gradient(closest-side at 40% 62%,var(--halo2) 0%,transparent 100%);
-  transition:opacity .5s ease,transform .5s ease}
-:root[data-etat="ecoute"] .halo,:root[data-etat="responding"] .halo{opacity:1;transform:scale(1.1)}
-:root[data-etat="thinking"] .halo{opacity:.95;transform:scale(1.04)}
-.orbe{position:relative;z-index:1;width:100%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 80% 86%,var(--halo) 0%,transparent 46%),radial-gradient(circle at 16% 84%,var(--halo2) 0%,transparent 40%),var(--orbe);
-  box-shadow:var(--orbe-ombre);border:1px solid var(--orbe-bord);animation:respire 6s ease-in-out infinite}
-.reflet{position:absolute;left:21%;top:14%;width:27%;height:12%;border-radius:50%;background:var(--reflet)}
-.reflet.petit{left:auto;top:auto;right:18%;bottom:16%;width:9%;height:4%;opacity:.6}
-:root[data-etat="thinking"] .orbe{animation:reflechit 1.4s ease-in-out infinite}
-:root[data-etat="responding"] .orbe{animation:parle .8s ease-in-out infinite}
-:root[data-etat="ecoute"] .orbe{animation:parle 1.2s ease-in-out infinite}
-.onde{display:flex;align-items:center;justify-content:center;gap:4px;height:32px;margin-top:14px}
-.onde i{width:3px;height:3px;border-radius:2px;background:var(--accent);opacity:.4;transition:opacity .3s}
-:root[data-etat="ecoute"] .onde i,:root[data-etat="responding"] .onde i{opacity:.95;animation:onde 1s ease-in-out infinite;animation-delay:calc(var(--i)*-.09s)}
-:root[data-etat="thinking"] .onde i{opacity:.7;animation:onde 1.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.14s)}
-@keyframes respire{50%{transform:scale(1.035)}}
-@keyframes reflechit{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(.97) rotate(8deg)}}
-@keyframes parle{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@keyframes onde{50%{transform:scaleY(var(--haut,6))}}
+/* l'orbe */
+#orbe-site{position:fixed;left:50%;top:50%;width:min(230px,30vmin);z-index:1;pointer-events:none;opacity:var(--o,1);
+  transform:translate(-50%,-50%) translateY(var(--y,0vh)) scale(var(--s,1));transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
+.orbe{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--rose);
+  box-shadow:0 0 30px 4px rgba(255,45,122,.55),0 0 90px 24px rgba(139,44,245,.35);animation:respire 7s ease-in-out infinite}
+.orbe i{position:absolute;inset:-25%;filter:blur(14px);
+  background:radial-gradient(circle at 30% 30%,var(--violet) 0 14%,transparent 34%),radial-gradient(circle at 70% 24%,var(--orange) 0 10%,transparent 30%),
+    radial-gradient(circle at 66% 70%,#ff1440 0 18%,transparent 38%),radial-gradient(circle at 28% 74%,#ff5fb0 0 14%,transparent 34%);
+  animation:coule 11s linear infinite}
+.orbe i+i{animation-duration:17s;animation-direction:reverse;opacity:.6}
+@keyframes coule{to{transform:rotate(360deg)}}
+@keyframes respire{0%,100%{border-radius:50%}33%{border-radius:47% 53% 50% 50%/52% 48% 52% 48%}66%{border-radius:52% 48% 46% 54%/47% 53% 47% 53%}}
+:root[data-etat="responding"] .orbe,:root[data-etat="ecoute"] .orbe{animation-duration:1.6s}
+:root[data-etat="thinking"] .orbe i{animation-duration:3s}
 
-/* barre du haut */
-header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
-  padding:18px clamp(16px,4vw,48px);pointer-events:none}
-header > *{pointer-events:auto}
-.marque{font:600 13px/1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.35em;color:var(--accent);display:flex;align-items:center;gap:12px}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(16px,4vw,48px);pointer-events:none}
+header>*{pointer-events:auto}
+.marque{font-size:13px;font-weight:600;letter-spacing:.35em;color:var(--doux);display:flex;align-items:center;gap:12px}
 .marque img{display:block;border-radius:8px}
-@media (max-width:350px){.marque img{display:none}}   /* sous 350 px, le mot seul : l'icône ferait chevaucher le bouton GitHub */
-.outils{display:flex;gap:10px;align-items:center}
-select,.btn-mini{background:var(--carte);color:var(--texte);border:1px solid var(--bord);border-radius:999px;
-  padding:8px 15px;font:500 13px/1.2 Inter,"Segoe UI",system-ui,sans-serif;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;text-decoration:none}
-select:focus-visible,.btn:focus-visible,.btn-mini:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (max-width:350px){.marque img{display:none}}
+.outils{display:flex;gap:6px;align-items:center}
+select,.btn-mini{background:var(--fond);color:var(--doux);border:0;border-radius:999px;padding:8px 12px;font:500 13px/1.2 inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn-mini:hover,select:hover{color:var(--texte)}
 
-/* sections */
 main{position:relative;z-index:2}
-section{min-height:100vh;display:flex;align-items:center;padding:96px clamp(16px,6vw,96px)}
-section.droite{justify-content:flex-end}
-section.centre{justify-content:center;text-align:center}
-section.heros{align-items:flex-end;padding-bottom:80px}
-.bloc{max-width:520px;background:var(--carte);border:1px solid var(--bord);box-shadow:var(--ombre);border-radius:28px;padding:34px 36px;
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;transform:translateY(40px);
-  transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:42vh 20px 12vh}
+section.heros{padding-top:49vh}
+.bloc{max-width:720px;opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .vu .bloc{opacity:1;transform:none}
-.heros .bloc{max-width:760px;background:none;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
-.kicker{font:600 12px/1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:18px;
-  display:flex;align-items:center;gap:12px}
-.kicker::before{content:"";width:28px;height:1px;background:var(--accent)}
-.centre .kicker{justify-content:center}
-h1{font-size:clamp(46px,8.5vw,118px);line-height:.95;letter-spacing:.06em;font-weight:300;white-space:nowrap;color:var(--texte)}
-h2{font-size:clamp(32px,5vw,58px);line-height:1.05;font-weight:600;margin-bottom:20px;letter-spacing:-.02em}
-p.corps{color:var(--doux);font-size:clamp(16px,1.6vw,19px)}
-.slogan{font-size:clamp(17px,2vw,22px);color:var(--doux);margin:22px auto 34px;max-width:620px;font-weight:300}
-.actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font:600 15px Inter,"Segoe UI",system-ui,sans-serif;
-  text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
-.btn.plein{background:var(--accent);color:var(--sur-accent);box-shadow:0 12px 32px rgba(31,111,196,.3)}
-.btn.plein:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(31,111,196,.42)}
-.btn.vide{border:1px solid var(--bord);color:var(--texte);background:var(--carte);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.btn.vide:hover{border-color:var(--accent)}
+.kicker{display:flex;justify-content:center;align-items:center;gap:14px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--doux);margin-bottom:22px}
+.kicker::after{content:"";width:72px;height:2px;background:var(--degrade);-webkit-mask:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 19px);mask:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 19px)}
+h1{font-size:clamp(52px,11vw,150px);line-height:.95;letter-spacing:.05em;font-weight:700;white-space:nowrap}
+h2{font-size:clamp(30px,4.6vw,56px);line-height:1.08;letter-spacing:-.025em;font-weight:700;margin-bottom:20px;
+  background:radial-gradient(closest-side,var(--lueur),transparent)}
+p.corps{color:var(--doux);font-size:clamp(16px,1.6vw,20px)}
+.slogan{font-size:clamp(17px,2vw,23px);color:var(--doux);margin:22px auto 34px;max-width:620px}
+.chiffre{font-size:clamp(76px,15vw,190px);line-height:1;font-weight:700;letter-spacing:-.04em;margin-bottom:10px;
+  background:radial-gradient(closest-side,var(--lueur),transparent)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{padding:15px 28px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn.plein{background:var(--degrade);color:#fff;box-shadow:0 10px 34px rgba(255,45,122,.35)}
+.btn.vide{background:var(--carte);color:var(--texte)}
+.btn:hover{transform:translateY(-2px)}
 .note{margin-top:18px;font-size:13px;color:var(--doux)}
-.chiffre{font:300 clamp(70px,12vw,140px)/1 Inter,"Segoe UI",system-ui,sans-serif;color:var(--accent)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.chips span{border:1px solid var(--bord);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--texte);background:var(--pastille)}
-.defile{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;color:var(--doux);
-  animation:flotte 2.4s ease-in-out infinite}
-@keyframes flotte{50%{transform:translate(-50%,8px)}}
-.section-photos{flex-direction:column;justify-content:center}
-.section-photos .bloc{max-width:1100px;text-align:center}
-.section-photos .kicker{justify-content:center}
-.grille-photos{display:grid;grid-template-columns:3fr 1fr;gap:18px;margin-top:34px;align-items:end}
-.grille-photos picture{display:block}
-.grille-photos img{width:100%;height:auto;border-radius:20px;border:1px solid var(--bord);box-shadow:var(--photo-ombre);display:block}
-footer{position:relative;z-index:2;padding:60px clamp(16px,6vw,96px) 40px;border-top:1px solid var(--bord);
-  font-size:13px;line-height:1.8;color:var(--doux)}
-footer a{color:var(--accent)}
-.barre-prog{position:fixed;left:0;top:0;height:2px;background:var(--accent);z-index:6;width:0}
-@media (max-width:760px){
-  section{padding:90px 16px}
-  section.droite{justify-content:flex-start}
-  .bloc{padding:22px 20px;border-radius:22px}
-  .grille-photos{grid-template-columns:1fr}
-  .grille-photos picture:last-child img{max-width:240px;margin:0 auto}
-  .marque{letter-spacing:.2em}
-}
-@media (prefers-reduced-motion:reduce){ .bloc,#orbe-site,.halo{transition:none} .defile,.orbe,.onde i{animation:none!important} }
-[dir=rtl] .kicker::before{display:none}
-/* l'espacement des lettres casse les ligatures de l'hindi et alourdit le chinois */
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+.chips span{background:var(--carte);border-radius:14px;padding:14px 20px;font-weight:600;font-size:15px}
+.defile{position:absolute;bottom:24px;font-size:11px;letter-spacing:.3em;color:var(--doux);animation:flotte 2.4s ease-in-out infinite}
+@keyframes flotte{50%{transform:translateY(8px)}}
+.section-photos{padding-top:14vh;justify-content:center}
+.section-photos .bloc{max-width:1150px}
+.grille-photos{display:grid;grid-template-columns:3.42fr 1fr;gap:18px;margin-top:38px;align-items:stretch}
+.grille-photos img{width:100%;height:auto;display:block;border-radius:22px;border:1px solid var(--trait);box-shadow:0 30px 90px rgba(139,44,245,.22)}
+footer{position:relative;z-index:2;background:var(--fond);padding:60px clamp(16px,6vw,96px) 40px;border-top:1px solid var(--trait);font-size:13px;line-height:1.8;color:var(--doux);text-align:center}
+footer a{color:var(--rose)}
+.barre-prog{position:fixed;left:0;top:0;height:2px;background:var(--degrade);z-index:6;width:0}
+@media (max-width:760px){.grille-photos{grid-template-columns:1fr}.grille-photos picture:last-child img{max-width:240px;margin:0 auto}.marque{letter-spacing:.2em}
+  section{padding-top:34vh}section.heros{padding-top:50vh}.section-photos{padding-top:12vh}}
+@media (prefers-reduced-motion:reduce){.bloc,#orbe-site{transition:none}.defile,.orbe,.orbe i{animation:none!important}}
 :lang(hi) .kicker,:lang(hi) .defile,:lang(zh-CN) .kicker,:lang(zh-CN) .defile{letter-spacing:.04em}
 </style>
 </head>
 <body>
 <div class="barre-prog" id="prog"></div>
-<div id="orbe-site" aria-hidden="true">
-  <div class="orbe-zone">
-    <span class="halo"></span>
-    <div class="orbe"><span class="reflet"></span><span class="reflet petit"></span></div>
-  </div>
-  <div class="onde" id="onde"></div>
-</div>
+<div id="orbe-site" aria-hidden="true"><div class="orbe"><i></i><i></i></div></div>
 
 <header>
   <div class="marque"><img src="images/logo-jarvis-icone.svg" alt="" width="28" height="28">J·A·R·V·I·S</div>
@@ -157,7 +102,7 @@ footer a{color:var(--accent)}
 </header>
 
 <main>
-  <section class="centre heros" data-etape="0" style="position:relative">
+  <section class="heros" data-etape="0" style="position:relative">
     <div class="bloc">
       <div class="kicker" data-i18n="hero_kicker">Desktop voice assistant</div>
       <h1>J.A.R.V.I.S</h1>
@@ -180,7 +125,7 @@ footer a{color:var(--accent)}
     </div>
   </section>
 
-  <section class="droite" data-etape="2">
+  <section data-etape="2">
     <div class="bloc">
       <div class="kicker" data-i18n="s2_k">02 — Act</div>
       <h2 data-i18n="s2_t">It doesn't just talk.</h2>
@@ -196,7 +141,7 @@ footer a{color:var(--accent)}
     </div>
   </section>
 
-  <section class="droite" data-etape="4">
+  <section data-etape="4">
     <div class="bloc">
       <div class="kicker" data-i18n="s4_k">04 — Code</div>
       <h2 data-i18n="s4_t">It works with your coding agents.</h2>
@@ -209,15 +154,15 @@ footer a{color:var(--accent)}
     <div class="bloc">
       <div class="kicker" data-i18n="s5_k">05 — Interface</div>
       <h2 data-i18n="s5_t">An interface you actually live in.</h2>
-      <p class="corps" data-i18n="s5_p">The Glass Orb: your everyday view of JARVIS. The orb in the middle, what you said above it, its answer below — light by day, dark at night. Glass cards appear when you talk about them: weather, music, your devices, your homework. A mic button lets you talk without saying “Jarvis”. On your desktop and on your phone — and the full dashboard, with its Agents tab that maps every AI tool on your computer, is one click away.</p>
+      <p class="corps" data-i18n="s5_p">The Néa orb: your everyday view of JARVIS. A quiet screen with just the orb, until you ask. Ask in French (“montre ma musique”, “montre mon agenda”) and the panel appears, light or dark, with small animations for the weather, the time or the volume. A camera “hands mode” lets you move panels with your fingers. The Glass Orb is still there if you prefer it, and the full dashboard is one click away.</p>
       <div class="grille-photos">
-        <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-desktop-clair.jpg"><img src="images/hud-desktop.jpg" alt="The Glass Orb on a computer, with its weather, music and devices cards" loading="lazy" width="2000" height="1250"></picture>
-        <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-mobile-clair.jpg"><img src="images/hud-mobile.jpg" alt="The Glass Orb on a phone" loading="lazy" width="780" height="1688"></picture>
+        <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-desktop-clair.jpg"><img src="images/hud-desktop.jpg" alt="The Néa orb on a computer, showing the weather" loading="lazy" width="2000" height="1250"></picture>
+        <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-mobile-clair.jpg"><img src="images/hud-mobile.jpg" alt="The Néa orb on a phone" loading="lazy" width="780" height="1688"></picture>
       </div>
     </div>
   </section>
 
-  <section class="droite" data-etape="6">
+  <section data-etape="6">
     <div class="bloc">
       <div class="kicker" data-i18n="s6_k">06 — Privacy</div>
       <h2 data-i18n="s6_t">Your machine. Your data.</h2>
@@ -225,7 +170,7 @@ footer a{color:var(--accent)}
     </div>
   </section>
 
-  <section class="centre heros" data-etape="7">
+  <section class="heros" data-etape="7">
     <div class="bloc">
       <div class="kicker" data-i18n="s7_k">Install</div>
       <h2 data-i18n="s7_t">Give your computer a voice.</h2>
@@ -260,7 +205,7 @@ const TEXTES = {
     s4_k:"04 — Coder", s4_t:"Il travaille avec vos agents de code.",
     s4_p:"Il confie les tâches à l'agent de votre choix, dans un projet que vous avez déclaré. Sans agent, le sien lit, cherche et modifie le projet — enfermé dans son dossier.",
     s5_k:"05 — Interface", s5_t:"Une interface où l'on vit vraiment.",
-    s5_p:"L'Orbe de verre : la vue de tous les jours. L'orbe au milieu, ce que vous avez dit au-dessus, sa réponse en dessous — claire le jour, sombre la nuit. Des cartes de verre apparaissent quand on en parle : météo, musique, vos appareils, vos devoirs. Un bouton micro permet de parler sans dire « Jarvis ». Sur le bureau comme sur le téléphone — et le tableau de bord complet, avec son onglet Agents qui recense chaque outil d'IA de votre ordinateur, est à un clic.",
+    s5_p:"L'orbe Néa : la vue de tous les jours. Un écran calme, avec l'orbe et rien d'autre, tant que vous ne demandez rien. Dites « montre ma musique », « montre les appareils » ou « montre mon agenda » et le panneau apparaît, en clair ou en sombre, avec de petites animations pour la météo, l'heure ou le volume. Un « mode mains » à la webcam permet de déplacer les panneaux avec les doigts. L'Orbe de verre reste disponible, et le tableau de bord complet est à un clic.",
     s6_k:"06 — Vie privée", s6_t:"Votre machine. Vos données.",
     s6_p:"Les conversations, les réglages et le courrier restent en local. Les actions irréversibles montrent exactement ce qui va partir et attendent votre oui. Chaque option facultative est livrée éteinte.",
     s7_k:"Installer", s7_t:"Donnez une voix à votre ordinateur.",
@@ -281,7 +226,7 @@ const TEXTES = {
     s4_k:"04 — Programar", s4_t:"Trabaja con tus agentes de código.",
     s4_p:"Encarga las tareas al agente que elijas, en un proyecto que hayas declarado. Sin ninguno, su propio agente lee, busca y modifica el proyecto — encerrado en su carpeta.",
     s5_k:"05 — Interfaz", s5_t:"Una interfaz en la que se vive de verdad.",
-    s5_p:"La Esfera de cristal: la vista de todos los días. La esfera en el centro, lo que dijiste encima, su respuesta debajo — clara de día, oscura de noche. Aparecen tarjetas de cristal cuando hablas de ellas: el tiempo, la música, tus dispositivos, tus deberes. Un botón de micrófono permite hablar sin decir «Jarvis». En el escritorio y en el teléfono — y el panel completo, con su pestaña Agents que recoge cada herramienta de IA de tu ordenador, está a un clic.",
+    s5_p:"El orbe Néa: la vista de todos los días. Una pantalla tranquila, solo con el orbe, hasta que pides algo. Di en francés «montre ma musique» o «montre mon agenda» y aparece el panel, en claro u oscuro, con pequeñas animaciones para el tiempo, la hora o el volumen. Un «modo manos» con la cámara permite mover los paneles con los dedos. La Esfera de cristal sigue disponible y el panel completo está a un clic.",
     s6_k:"06 — Privacidad", s6_t:"Tu equipo. Tus datos.",
     s6_p:"Las conversaciones, los ajustes y el correo se quedan en local. Las acciones irreversibles muestran exactamente lo que va a salir y esperan tu sí. Cada opción viene apagada.",
     s7_k:"Instalar", s7_t:"Dale voz a tu ordenador.",
@@ -302,7 +247,7 @@ const TEXTES = {
     s4_k:"04 — 写代码", s4_t:"它与你的编程代理协作。",
     s4_p:"它把任务交给你选择的代理，在你声明过的项目中执行。没有代理时，它自己的代理会读取、搜索和修改项目——并被限制在项目文件夹内。",
     s5_k:"05 — 界面", s5_t:"一个真正能住进去的界面。",
-    s5_p:"玻璃球：每天都用的界面。球体居中，你说的话在上方，它的回答在下方——白天浅色，夜晚深色。聊到相关话题时会出现玻璃卡片：天气、音乐、你的设备、你的作业。麦克风按钮让你不用说“Jarvis”就能直接说话。电脑和手机都能用——完整的仪表板（含列出你电脑上每个 AI 工具的 Agents 标签页）只需点一下。",
+    s5_p:"Néa 球：每天都用的界面。屏幕很安静，只有一个球，直到你开口。用法语说“montre ma musique”或“montre mon agenda”，面板就会出现，有浅色和深色，还有天气、时间和音量的小动画。摄像头“手势模式”可以用手指移动面板。玻璃球界面依然可用，完整的仪表板只需点一下。",
     s6_k:"06 — 隐私", s6_t:"你的电脑，你的数据。",
     s6_p:"对话、设置和邮件都保存在本地。不可撤销的操作会准确显示将要发出的内容，并等待你的同意。每个可选功能默认都是关闭的。",
     s7_k:"安装", s7_t:"让你的电脑开口说话。",
@@ -323,7 +268,7 @@ const TEXTES = {
     s4_k:"04 — कोड", s4_t:"यह आपके कोडिंग एजेंटों के साथ काम करता है।",
     s4_p:"यह काम आपकी पसंद के एजेंट को सौंपता है, उस प्रोजेक्ट में जिसे आपने घोषित किया है। किसी एजेंट के बिना, इसका अपना एजेंट प्रोजेक्ट को पढ़ता, खोजता और बदलता है — उसके फ़ोल्डर के अंदर ही।",
     s5_k:"05 — इंटरफ़ेस", s5_t:"एक इंटरफ़ेस जिसमें आप सच में रहते हैं।",
-    s5_p:"काँच का गोला: रोज़ के इस्तेमाल का दृश्य। बीच में गोला, ऊपर आपकी कही बात, नीचे उसका जवाब — दिन में हल्का, रात में गहरा। बात करते ही काँच के कार्ड दिखते हैं: मौसम, संगीत, आपके डिवाइस, आपका होमवर्क। माइक बटन से “Jarvis” कहे बिना बोल सकते हैं। डेस्कटॉप और फ़ोन दोनों पर — और Agents टैब वाला पूरा डैशबोर्ड, जो आपके कंप्यूटर के हर AI टूल को दिखाता है, बस एक क्लिक दूर है।",
+    s5_p:"Néa गोला: रोज़ के इस्तेमाल का दृश्य। शांत स्क्रीन पर सिर्फ़ गोला, जब तक आप कुछ न पूछें। फ़्रेंच में “montre ma musique” या “montre mon agenda” कहें और पैनल खुल जाता है, हल्के या गहरे रंग में, मौसम, समय और आवाज़ के छोटे एनिमेशन के साथ। कैमरे वाला “हाथ मोड” उँगलियों से पैनल हिलाने देता है। काँच का गोला अब भी मौजूद है, और पूरा डैशबोर्ड बस एक क्लिक दूर है।",
     s6_k:"06 — निजता", s6_t:"आपकी मशीन। आपका डेटा।",
     s6_p:"बातचीत, सेटिंग्स और ईमेल लोकल रहते हैं। अपरिवर्तनीय काम ठीक-ठीक दिखाते हैं कि क्या जाने वाला है और आपकी हाँ का इंतज़ार करते हैं। हर वैकल्पिक सुविधा बंद करके दी जाती है।",
     s7_k:"इंस्टॉल", s7_t:"अपने कंप्यूटर को आवाज़ दें।",
@@ -344,7 +289,7 @@ const TEXTES = {
     s4_k:"04 — Código", s4_t:"Ele trabalha com seus agentes de código.",
     s4_p:"Ele entrega as tarefas ao agente que você escolher, em um projeto que você declarou. Sem nenhum, o próprio agente lê, busca e altera o projeto — preso dentro da pasta.",
     s5_k:"05 — Interface", s5_t:"Uma interface feita para usar de verdade.",
-    s5_p:"A Esfera de vidro: a visão do dia a dia. A esfera no meio, o que você disse acima, a resposta abaixo — clara de dia, escura à noite. Cartões de vidro aparecem quando você fala deles: o tempo, a música, seus dispositivos, suas lições de casa. Um botão de microfone permite falar sem dizer “Jarvis”. No computador e no celular — e o painel completo, com a aba Agents que mapeia cada ferramenta de IA do seu computador, está a um clique.",
+    s5_p:"A esfera Néa: a visão do dia a dia. Uma tela calma, só com a esfera, até você pedir algo. Diga em francês “montre ma musique” ou “montre mon agenda” e o painel aparece, claro ou escuro, com pequenas animações para o tempo, a hora ou o volume. Um “modo mãos” com a câmera permite mover os painéis com os dedos. A Esfera de vidro continua disponível e o painel completo está a um clique.",
     s6_k:"06 — Privacidade", s6_t:"Sua máquina. Seus dados.",
     s6_p:"Conversas, configurações e e-mail ficam no seu computador. Ações irreversíveis mostram exatamente o que vai sair e esperam o seu sim. Cada recurso opcional vem desligado.",
     s7_k:"Instalar", s7_t:"Dê uma voz ao seu computador.",
@@ -385,35 +330,25 @@ document.querySelectorAll("section").forEach(s => obs.observe(s));
 </script>
 
 <script>
-// L'orbe de verre suit la lecture : une place et un état par section (c'est l'orbe de l'interface de JARVIS).
+// L'orbe Néa suit la lecture : grand à l'accueil, petit en haut ensuite, effacé devant les captures.
 (() => {
   const orbe = document.getElementById("orbe-site");
   const ETATS = ["idle", "thinking", "responding", "idle", "thinking", "ecoute", "idle", "responding"];
-  // x et y en vw / vh depuis le centre, échelle, opacité. Texte à gauche => orbe à droite, et inversement.
-  const BUREAU = [[0, -28, .8, 1], [25, 0, .9, 1], [-25, 0, .9, 1], [25, 0, .9, 1], [-25, 0, .9, 1], [36, -34, .32, 0], [-25, 0, .9, 1], [0, -28, .75, 1]];
-  const TEL = [[0, -20, .9, 1], [0, -36, .5, 1], [0, -36, .5, 1], [0, -36, .5, 1], [0, -36, .5, 1], [0, -36, .4, .6], [0, -36, .5, 1], [0, -22, .8, 1]];
   let courant = 0;
   function placer(i){
     courant = i;
-    const [x, y, s, o] = (innerWidth >= 900 ? BUREAU : TEL)[i];
-    orbe.style.setProperty("--x", x + "vw");
-    orbe.style.setProperty("--y", y + "vh");
-    orbe.style.setProperty("--s", s);
-    orbe.style.setProperty("--o", o);
+    const accueil = i === 0 || i === 7;
+    orbe.style.setProperty("--y", accueil ? "-25vh" : "-30vh");
+    orbe.style.setProperty("--s", accueil ? 1.15 : .6);
+    orbe.style.setProperty("--o", i === 5 ? 0 : 1);
     document.documentElement.dataset.etat = ETATS[i];
   }
-  const suivre = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && placer(+e.target.dataset.etape)), { threshold: .35 });
+  const suivre = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && placer(+e.target.dataset.etape)), { threshold: .45 });
   document.querySelectorAll("section[data-etape]").forEach(s => suivre.observe(s));
   addEventListener("resize", () => placer(courant));
+  // l'orbe s'efface quand le pied de page arrive
+  new IntersectionObserver(es => { orbe.style.visibility = es[0].isIntersecting ? "hidden" : ""; }).observe(document.querySelector("footer"));
   placer(0);
-  // Les 31 points de l'onde, plus hauts au milieu.
-  const onde = document.getElementById("onde");
-  for (let i = 0; i < 31; i++) {
-    const p = document.createElement("i");
-    p.style.setProperty("--i", i);
-    p.style.setProperty("--haut", (2 + 8 * Math.exp(-(((i - 15) / 8) ** 2))).toFixed(1));
-    onde.append(p);
-  }
   const prog = document.getElementById("prog");
   addEventListener("scroll", () => {
     prog.style.width = (100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) + "%";

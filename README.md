@@ -93,13 +93,13 @@ mode. Every setting is described in `.env.example`.
 
 ## The interface
 
-<p align="center"><img src="docs/images/orbe.webp" alt="The Glass Orb, live" width="340"></p>
+<p align="center"><img src="docs/images/orbe.webp" alt="The Néa orb, live" width="340"></p>
 
-<img src="docs/images/hud-mobile.jpg" alt="The Glass Orb on a phone" width="260" align="right">
+<img src="docs/images/hud-mobile.jpg" alt="The Néa orb on a phone" width="260" align="right">
 
-**The Glass Orb** (`frontend/verre.html`) is JARVIS's everyday interface: the orb in the middle, what you said above it, its answer below. Light by day, dark at night, on a computer or on a phone (from the browser). Glass cards appear around the orb when you talk about them: weather (next hours, wind, rain, min/max), music (what plays on your Home Assistant players, with controls), devices and your Pronote homework. A mic button lets you talk without saying "Jarvis".
+**The Néa orb** (`frontend/orbe.html`) is JARVIS's everyday interface: a quiet screen with just the orb, until you ask. Say “montre ma musique”, “montre mon agenda” or “montre les appareils” (voice commands are in French) and the panel appears. Light and dark modes, its own settings, small animations for the weather, the time or the volume, and a webcam “hands mode” (“mode mains”) to move panels with your fingers.
 
-To open it by default, set `"interface_page": "verre.html"` in `jarvis_config.json`.
+The **Glass Orb** (`frontend/verre.html`) is still there: to open it by default, set `"interface_page": "verre.html"` in `jarvis_config.json`.
 
 The **full dashboard** is one click away (the grid button in the corner): a *Data center* with tabs — tasks, skills, memory, schedule, media, daily life, home, security, settings, controls, agents and system. The **Agents** tab lists the AI tools found on the machine (coding assistants, MCP servers, model engines) and which ones are running.
 

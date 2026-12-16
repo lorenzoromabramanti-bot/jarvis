@@ -96,13 +96,13 @@ n'apparaissent qu'en mode avancé. Chaque réglage est décrit dans `.env.exampl
 
 ## L'interface
 
-<p align="center"><img src="docs/images/orbe.webp" alt="L'Orbe de verre, en mouvement" width="340"></p>
+<p align="center"><img src="docs/images/orbe.webp" alt="L'orbe Néa, en mouvement" width="340"></p>
 
-<img src="docs/images/hud-mobile.jpg" alt="L'Orbe de verre sur un téléphone" width="260" align="right">
+<img src="docs/images/hud-mobile.jpg" alt="L'orbe Néa sur un téléphone" width="260" align="right">
 
-**L'Orbe de verre** (`frontend/verre.html`) est l'interface de tous les jours : l'orbe au milieu, ce que vous avez dit au-dessus, sa réponse en dessous. Claire le jour, sombre la nuit, sur ordinateur comme sur téléphone (depuis le navigateur). Des cartes de verre apparaissent autour de l'orbe quand vous en parlez : la météo (prochaines heures, vent, pluie, mini/maxi), la musique (ce qui joue sur vos lecteurs Home Assistant, avec les commandes), les appareils et vos devoirs Pronote. Un bouton micro permet de parler sans dire « Jarvis ».
+**L'orbe Néa** (`frontend/orbe.html`) est l'interface de tous les jours : un écran calme, avec l'orbe et rien d'autre, tant que vous ne demandez rien. Dites « montre ma musique », « montre mon agenda » ou « montre les appareils » et le panneau apparaît. Un mode clair et un mode sombre, ses propres réglages, de petites animations pour la météo, l'heure ou le volume, et un « mode mains » à la webcam pour déplacer les panneaux avec les doigts.
 
-Pour l'ouvrir par défaut, mettez `"interface_page": "verre.html"` dans `jarvis_config.json`.
+L'**Orbe de verre** (`frontend/verre.html`) est toujours là : pour l'ouvrir par défaut, mettez `"interface_page": "verre.html"` dans `jarvis_config.json`.
 
 Le **tableau de bord complet** est à un clic (le bouton en grille, dans le coin) : un *Data center* à onglets : tâches, compétences, mémoire, planning, médias, quotidien, maison, sécurité, réglages, contrôles, agents et système. L'onglet **Agents** liste les outils d'IA trouvés sur la machine (assistants de code, serveurs MCP, moteurs de modèles) et lesquels tournent.
 
