@@ -3,357 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>J.A.R.V.I.S</title>
+<title>J.A.R.V.I.S — desktop voice assistant</title>
 <link rel="icon" type="image/svg+xml" href="images/logo-jarvis-icone.svg">
-<meta name="description" content="JARVIS — a desktop voice assistant that answers, acts on your computer, and stays quiet when it doesn't know.">
+<meta name="description" content="JARVIS — a free desktop voice assistant that answers, acts on your computer, and says so when it doesn't know.">
 <meta property="og:title" content="J.A.R.V.I.S">
-<meta property="og:description" content="A desktop voice assistant that answers, acts, and stays quiet when it doesn't know.">
-<meta property="og:image" content="images/hud-desktop.jpg">
-<meta name="theme-color" content="#f5f2fa" media="(prefers-color-scheme: light)">
+<meta property="og:description" content="A free desktop voice assistant that answers, acts, and says so when it doesn't know.">
+<meta property="og:image" content="https://lorenzoromabramanti-bot.github.io/jarvis/images/hud-desktop.jpg">
+<meta name="theme-color" content="#f6f2fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#08060d" media="(prefers-color-scheme: dark)">
-<style>
-/* Style de l'orbe Néa : un écran calme, l'orbe en haut, tout au centre, aucune boîte. */
-:root{color-scheme:light dark;
-  --fond:#f5f2fa; --texte:#191422; --doux:#6b6478; --carte:#ffffff; --trait:rgba(25,20,34,.12);
-  --rose:#ff2d7a; --violet:#8b2cf5; --orange:#ff8a1e; --lueur:rgba(255,45,122,.16);
-  --degrade:linear-gradient(90deg,var(--violet),var(--rose) 55%,var(--orange));}
-@media (prefers-color-scheme:dark){:root{
-  --fond:#08060d; --texte:#f3eefb; --doux:#918a9f; --carte:#15121c; --trait:rgba(255,255,255,.12); --lueur:rgba(139,44,245,.20);}}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--fond);color:var(--texte);
-  font:16px/1.6 "Figtree",Inter,"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Noto Sans","Noto Sans Devanagari","Noto Sans SC",sans-serif;overflow-x:hidden}
-:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
-
-/* l'orbe */
-#orbe-site{position:fixed;left:50%;top:50%;width:min(230px,30vmin);z-index:1;pointer-events:none;opacity:var(--o,1);
-  transform:translate(-50%,-50%) translateY(var(--y,0vh)) scale(var(--s,1));transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
-.orbe{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--rose);
-  box-shadow:0 0 30px 4px rgba(255,45,122,.55),0 0 90px 24px rgba(139,44,245,.35);animation:respire 7s ease-in-out infinite}
-.orbe i{position:absolute;inset:-25%;filter:blur(14px);
-  background:radial-gradient(circle at 30% 30%,var(--violet) 0 14%,transparent 34%),radial-gradient(circle at 70% 24%,var(--orange) 0 10%,transparent 30%),
-    radial-gradient(circle at 66% 70%,#ff1440 0 18%,transparent 38%),radial-gradient(circle at 28% 74%,#ff5fb0 0 14%,transparent 34%);
-  animation:coule 11s linear infinite}
-.orbe i+i{animation-duration:17s;animation-direction:reverse;opacity:.6}
-@keyframes coule{to{transform:rotate(360deg)}}
-@keyframes respire{0%,100%{border-radius:50%}33%{border-radius:47% 53% 50% 50%/52% 48% 52% 48%}66%{border-radius:52% 48% 46% 54%/47% 53% 47% 53%}}
-:root[data-etat="responding"] .orbe,:root[data-etat="ecoute"] .orbe{animation-duration:1.6s}
-:root[data-etat="thinking"] .orbe i{animation-duration:3s}
-
-header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(16px,4vw,48px);pointer-events:none}
-header>*{pointer-events:auto}
-.marque{font-size:13px;font-weight:600;letter-spacing:.35em;color:var(--doux);display:flex;align-items:center;gap:12px}
-.marque img{display:block;border-radius:8px}
-@media (max-width:350px){.marque img{display:none}}
-.outils{display:flex;gap:6px;align-items:center}
-select,.btn-mini{background:var(--fond);color:var(--doux);border:0;border-radius:999px;padding:8px 12px;font:500 13px/1.2 inherit;font-family:inherit;cursor:pointer;text-decoration:none}
-.btn-mini:hover,select:hover{color:var(--texte)}
-
-main{position:relative;z-index:2}
-section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:42vh 20px 12vh}
-section.heros{padding-top:49vh}
-.bloc{max-width:720px;opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
-.vu .bloc{opacity:1;transform:none}
-.kicker{display:flex;justify-content:center;align-items:center;gap:14px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--doux);margin-bottom:22px}
-.kicker::after{content:"";width:72px;height:2px;background:var(--degrade);-webkit-mask:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 19px);mask:repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 19px)}
-h1{font-size:clamp(52px,11vw,150px);line-height:.95;letter-spacing:.05em;font-weight:700;white-space:nowrap}
-h2{font-size:clamp(30px,4.6vw,56px);line-height:1.08;letter-spacing:-.025em;font-weight:700;margin-bottom:20px;
-  background:radial-gradient(closest-side,var(--lueur),transparent)}
-p.corps{color:var(--doux);font-size:clamp(16px,1.6vw,20px)}
-.slogan{font-size:clamp(17px,2vw,23px);color:var(--doux);margin:22px auto 34px;max-width:620px}
-.chiffre{font-size:clamp(76px,15vw,190px);line-height:1;font-weight:700;letter-spacing:-.04em;margin-bottom:10px;
-  background:radial-gradient(closest-side,var(--lueur),transparent)}
-.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.btn{padding:15px 28px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s,box-shadow .2s}
-.btn.plein{background:var(--degrade);color:#fff;box-shadow:0 10px 34px rgba(255,45,122,.35)}
-.btn.vide{background:var(--carte);color:var(--texte)}
-.btn:hover{transform:translateY(-2px)}
-.note{margin-top:18px;font-size:13px;color:var(--doux)}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
-.chips span{background:var(--carte);border-radius:14px;padding:14px 20px;font-weight:600;font-size:15px}
-.defile{position:absolute;bottom:24px;font-size:11px;letter-spacing:.3em;color:var(--doux);animation:flotte 2.4s ease-in-out infinite}
-@keyframes flotte{50%{transform:translateY(8px)}}
-.section-photos{padding-top:14vh;justify-content:center}
-.section-photos .bloc{max-width:1150px}
-.grille-photos{display:grid;grid-template-columns:3.42fr 1fr;gap:18px;margin-top:38px;align-items:stretch}
-.grille-photos img{width:100%;height:auto;display:block;border-radius:22px;border:1px solid var(--trait);box-shadow:0 30px 90px rgba(139,44,245,.22)}
-footer{position:relative;z-index:2;background:var(--fond);padding:60px clamp(16px,6vw,96px) 40px;border-top:1px solid var(--trait);font-size:13px;line-height:1.8;color:var(--doux);text-align:center}
-footer a{color:var(--rose)}
-.barre-prog{position:fixed;left:0;top:0;height:2px;background:var(--degrade);z-index:6;width:0}
-@media (max-width:760px){.grille-photos{grid-template-columns:1fr}.grille-photos picture:last-child img{max-width:240px;margin:0 auto}.marque{letter-spacing:.2em}
-  section{padding-top:34vh}section.heros{padding-top:50vh}.section-photos{padding-top:12vh}}
-@media (prefers-reduced-motion:reduce){.bloc,#orbe-site{transition:none}.defile,.orbe,.orbe i{animation:none!important}}
-:lang(hi) .kicker,:lang(hi) .defile,:lang(zh-CN) .kicker,:lang(zh-CN) .defile{letter-spacing:.04em}
-</style>
+<link rel="stylesheet" href="site.css">
+<script>if (matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.classList.add("clair");</script>
 </head>
 <body>
-<div class="barre-prog" id="prog"></div>
-<div id="orbe-site" aria-hidden="true"><div class="orbe"><i></i><i></i></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="halos" aria-hidden="true"></canvas>
+<div class="prog" id="prog"></div>
 
 <header>
-  <div class="marque"><img src="images/logo-jarvis-icone.svg" alt="" width="28" height="28">J·A·R·V·I·S</div>
-  <div class="outils">
-    <a class="btn-mini" href="https://github.com/lorenzoromabramanti-bot/jarvis" data-i18n="github">GitHub</a>
-    <select id="langue" aria-label="Language">
-      <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
-      <option value="zh">中文</option><option value="hi">हिन्दी</option><option value="pt">Português</option>
-    </select>
-  </div>
+  <a class="marque" href="#haut"><img src="images/logo-jarvis-icone.svg" alt="" width="28" height="28"><span>J·A·R·V·I·S</span></a>
+  <nav>
+    <a href="#demo" data-i18n="nav_demo">Try it</a>
+    <a href="#fonctions" data-i18n="nav_quoi">Features</a>
+    <a href="#installer" data-i18n="nav_installer">Install</a>
+    <a href="#faq" data-i18n="nav_faq">FAQ</a>
+  </nav>
+  <a class="lien" href="https://github.com/lorenzoromabramanti-bot/jarvis">GitHub</a>
+  <select id="langue" aria-label="Language">
+    <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
+    <option value="zh">中文</option><option value="hi">हिन्दी</option><option value="pt">Português</option>
+  </select>
 </header>
 
-<main>
-  <section class="heros" data-etape="0" style="position:relative">
-    <div class="bloc">
-      <div class="kicker" data-i18n="hero_kicker">Desktop voice assistant</div>
-      <h1>J.A.R.V.I.S</h1>
-      <p class="slogan" data-i18n="hero_slogan">It listens, answers, and acts on your computer. And when it doesn't know, it says so.</p>
-      <div class="actions">
-        <a class="btn plein" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
-        <a class="btn vide" href="https://github.com/lorenzoromabramanti-bot/jarvis" data-i18n="source">Read the code</a>
+<main id="haut">
+  <section class="ecran">
+    <div class="ancre"></div>
+    <div class="kicker" data-i18n="hero_k">Desktop voice assistant</div>
+    <h1>J.A.R.V.I.S</h1>
+    <p class="intro" data-i18n="hero_p">Say “Jarvis”. It answers, acts on your computer and your home, and when it doesn't know, it says so.</p>
+    <div class="actions">
+      <a class="btn plein" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
+      <a class="btn vide" href="#demo" data-i18n="essayer">Try the demo</a>
+    </div>
+    <div class="note" data-i18n="hero_note">Free · code public on GitHub · Windows 10/11, Linux</div>
+  </section>
+
+  <section class="ecran" id="demo">
+    <div class="demo-tete">
+      <div class="kicker" data-i18n="demo_k">Demo</div>
+      <h2 data-i18n="demo_t">Talk to the orb.</h2>
+      <p class="intro" data-i18n="demo_p">Tap a request or type your own. This is a simulation in your browser, with made-up data: nothing is sent anywhere.</p>
+    </div>
+    <div class="demo-scene">
+      <div class="ancre"></div>
+      <p id="dit" role="status">I'm listening.</p>
+      <div id="panneau"></div>
+    </div>
+    <div class="demo-commandes">
+      <div class="puces">
+        <button type="button" data-cmd="meteo" data-i18n="d_meteo">Weather</button>
+        <button type="button" data-cmd="musique" data-i18n="d_musique">My music</button>
+        <button type="button" data-cmd="maison" data-i18n="d_maison">My devices</button>
+        <button type="button" data-cmd="agenda" data-i18n="d_agenda">My agenda</button>
+        <button type="button" data-cmd="heure" data-i18n="d_heure">What time is it?</button>
+        <button type="button" data-cmd="promesse" data-i18n="d_promesse">I'll do my maths tonight</button>
+        <button type="button" data-cmd="theme" data-i18n="d_theme">Light / dark</button>
       </div>
-      <div class="note" data-i18n="hero_note">Windows 10/11 · Linux · macOS (untested)</div>
-    </div>
-    <div class="defile mono" data-i18n="scroll">SCROLL</div>
-  </section>
-
-  <section data-etape="1">
-    <div class="bloc">
-      <div class="kicker" data-i18n="s1_k">01 — Answer</div>
-      <div class="chiffre">2–6 ms</div>
-      <h2 data-i18n="s1_t">Before any model wakes up.</h2>
-      <p class="corps" data-i18n="s1_p">Time, calculations, conversions, the state of your machine: a chain of local tools answers first, without calling any model. Everything else goes to Gemini — or to a local Ollama model if Gemini goes quiet.</p>
+      <form id="saisie">
+        <input name="q" autocomplete="off" maxlength="80" aria-label="Request">
+        <button class="btn plein" data-i18n="d_envoyer">Send</button>
+      </form>
+      <button type="button" class="lien" id="voix" aria-pressed="false">🔇 Voice off</button>
     </div>
   </section>
 
-  <section data-etape="2">
-    <div class="bloc">
-      <div class="kicker" data-i18n="s2_k">02 — Act</div>
-      <h2 data-i18n="s2_t">It doesn't just talk.</h2>
-      <p class="corps" data-i18n="s2_p">Home Assistant lights and plugs, email sorted and replies drafted, winget updates, VPN, Spotify and Deezer. Tabs, windows and apps are driven directly, without going through the model.</p>
+  <section class="monte" id="fonctions">
+    <div class="kicker" data-i18n="quoi_k">Features</div>
+    <h2 data-i18n="quoi_t">More than a chatbot.</h2>
+    <div class="grille">
+      <article class="carte"><span class="num">01</span><h3 data-i18n="c1_t">Answers fast</h3><p data-i18n="c1_p"></p></article>
+      <article class="carte"><span class="num">02</span><h3 data-i18n="c2_t">Acts for real</h3><p data-i18n="c2_p"></p></article>
+      <article class="carte"><span class="num">03</span><h3 data-i18n="c3_t">Honest</h3><p data-i18n="c3_p"></p></article>
+      <article class="carte"><span class="num">04</span><h3 data-i18n="c4_t">Codes with you</h3><p data-i18n="c4_p"></p></article>
+      <article class="carte"><span class="num">05</span><h3 data-i18n="c5_t">Remembers</h3><p data-i18n="c5_p"></p></article>
+      <article class="carte"><span class="num">06</span><h3 data-i18n="c6_t">Works at night</h3><p data-i18n="c6_p"></p></article>
     </div>
   </section>
 
-  <section data-etape="3">
-    <div class="bloc">
-      <div class="kicker" data-i18n="s3_k">03 — Honesty</div>
-      <h2 data-i18n="s3_t">It stays quiet when it doesn't know.</h2>
-      <p class="corps" data-i18n="s3_p">An assistant that says “done” without doing anything is worse than one that refuses. When Home Assistant refuses an action, JARVIS reports a failure — not a success.</p>
+  <section class="monte">
+    <div class="kicker" data-i18n="ui_k">Interface</div>
+    <h2 data-i18n="ui_t">A quiet screen.</h2>
+    <p class="intro" data-i18n="ui_p"></p>
+    <div class="photos">
+      <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-desktop-clair.jpg"><img src="images/hud-desktop.jpg" alt="JARVIS on a computer, showing the weather" loading="lazy" width="2000" height="1250"></picture>
+      <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-mobile-clair.jpg"><img src="images/hud-mobile.jpg" alt="JARVIS on a phone" loading="lazy" width="780" height="1688"></picture>
     </div>
   </section>
 
-  <section data-etape="4">
-    <div class="bloc">
-      <div class="kicker" data-i18n="s4_k">04 — Code</div>
-      <h2 data-i18n="s4_t">It works with your coding agents.</h2>
-      <p class="corps" data-i18n="s4_p">It hands tasks to the agent of your choice, in a project you declared. Without one, its own file agent reads, searches and edits the project — locked inside its folder.</p>
-      <div class="chips"><span>Claude Code</span><span>Codex</span><span>OpenCode</span><span>Cursor Agent</span><span>OpenClaw</span></div>
+  <section class="monte" id="installer">
+    <div class="kicker" data-i18n="in_k">Install</div>
+    <h2 data-i18n="in_t">Three steps.</h2>
+    <div class="grille">
+      <article class="carte"><span class="num">1</span><h3 data-i18n="e1_t">Download</h3><p data-i18n="e1_p"></p></article>
+      <article class="carte"><span class="num">2</span><h3 data-i18n="e2_t">Set up</h3><p data-i18n="e2_p"></p></article>
+      <article class="carte"><span class="num">3</span><h3 data-i18n="e3_t">Say “Jarvis”</h3><p data-i18n="e3_p"></p></article>
+    </div>
+    <p class="note" data-i18n="besoin">You need Python 3.10 to 3.13, and Node.js for the interface.</p>
+  </section>
+
+  <section class="monte" id="faq">
+    <div class="kicker" data-i18n="faq_k">FAQ</div>
+    <h2 data-i18n="faq_t">Before you install.</h2>
+    <div class="faq">
+      <details><summary data-i18n="q1">Is it free?</summary><p data-i18n="a1"></p></details>
+      <details><summary data-i18n="q2">Does it work without a key?</summary><p data-i18n="a2"></p></details>
+      <details><summary data-i18n="q3">Where does my data go?</summary><p data-i18n="a3"></p></details>
+      <details><summary data-i18n="q4">Which language does it speak?</summary><p data-i18n="a4"></p></details>
+      <details><summary data-i18n="q5">Linux or Mac?</summary><p data-i18n="a5"></p></details>
     </div>
   </section>
 
-  <section class="section-photos" data-etape="5">
-    <div class="bloc">
-      <div class="kicker" data-i18n="s5_k">05 — Interface</div>
-      <h2 data-i18n="s5_t">An interface you actually live in.</h2>
-      <p class="corps" data-i18n="s5_p">The Néa orb: your everyday view of JARVIS. A quiet screen with just the orb, until you ask. Ask in French (“montre ma musique”, “montre mon agenda”) and the panel appears, light or dark, with small animations for the weather, the time or the volume. A camera “hands mode” lets you move panels with your fingers. The Glass Orb is still there if you prefer it, and the full dashboard is one click away.</p>
-      <div class="grille-photos">
-        <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-desktop-clair.jpg"><img src="images/hud-desktop.jpg" alt="The Néa orb on a computer, showing the weather" loading="lazy" width="2000" height="1250"></picture>
-        <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-mobile-clair.jpg"><img src="images/hud-mobile.jpg" alt="The Néa orb on a phone" loading="lazy" width="780" height="1688"></picture>
-      </div>
-    </div>
-  </section>
-
-  <section data-etape="6">
-    <div class="bloc">
-      <div class="kicker" data-i18n="s6_k">06 — Privacy</div>
-      <h2 data-i18n="s6_t">Your machine. Your data.</h2>
-      <p class="corps" data-i18n="s6_p">Conversations, settings and email stay local. Irreversible actions show exactly what will be sent and wait for your yes. Every optional feature ships switched off.</p>
-    </div>
-  </section>
-
-  <section class="heros" data-etape="7">
-    <div class="bloc">
-      <div class="kicker" data-i18n="s7_k">Install</div>
-      <h2 data-i18n="s7_t">Give your computer a voice.</h2>
-      <p class="corps" data-i18n="s7_p">Free, with its code public on GitHub. The 11 MB installer downloads JARVIS instead of bundling it, so you can read everything first. Python 3.10–3.13, and Node.js for the interface.</p>
-      <div class="actions" style="margin-top:30px">
-        <a class="btn plein" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
-        <a class="btn vide" href="https://github.com/lorenzoromabramanti-bot/jarvis#readme" data-i18n="readme">Installation guide</a>
-      </div>
+  <section class="ecran">
+    <div class="ancre"></div>
+    <h2 data-i18n="fin_t">Give your computer a voice.</h2>
+    <div class="actions">
+      <a class="btn plein" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
+      <a class="btn vide" href="https://github.com/lorenzoromabramanti-bot/jarvis#readme" data-i18n="guide">Installation guide</a>
     </div>
   </section>
 </main>
 
 <footer>
-  <div data-i18n-html="credits">Based on <a href="https://techenclair.fr">J.A.R.V.I.S. v9 by TechEnClair</a>. Interface based on <a href="https://github.com/jincocodev/openclaw-jarvis-ui">openclaw-jarvis-ui</a> by JincocoDev (ISC) and the <a href="https://codepen.io/filipz/pen/yyyRgry">Three.js Orb Visualizer</a> by Filip Zrnzevic.</div>
+  <div id="credits">Based on <a href="https://techenclair.fr">J.A.R.V.I.S. v9 — TechEnClair</a>.</div>
   <div><a href="journal.html" data-i18n="journal">Project history</a> · <a href="https://github.com/lorenzoromabramanti-bot/jarvis">GitHub</a></div>
 </footer>
 
-<script>
-// Textes : anglais (principal) + 5 langues. Clé absente = anglais.
-const TEXTES = {
-  en: {},
-  fr: {
-    github:"GitHub", hero_kicker:"Assistant vocal de bureau",
-    hero_slogan:"Il écoute, répond et agit sur votre ordinateur. Et quand il ne sait pas, il le dit.",
-    download:"Télécharger pour Windows", source:"Lire le code", hero_note:"Windows 10/11 · Linux · macOS (non testé)", scroll:"DÉFILER",
-    s1_k:"01 — Répondre", s1_t:"Avant même qu'un modèle se réveille.",
-    s1_p:"Heure, calculs, conversions, état de la machine : une chaîne d'outils locaux répond d'abord, sans appeler de modèle. Le reste part à Gemini — ou à un modèle Ollama local si Gemini se tait.",
-    s2_k:"02 — Agir", s2_t:"Il ne fait pas que parler.",
-    s2_p:"Lumières et prises Home Assistant, courrier trié et réponses rédigées, mises à jour winget, VPN, Spotify et Deezer. Onglets, fenêtres et applications se pilotent directement, sans passer par le modèle.",
-    s3_k:"03 — Honnêteté", s3_t:"Il se tait quand il ne sait pas.",
-    s3_p:"Un assistant qui répond « c'est fait » sans avoir rien fait est pire qu'un assistant qui refuse. Quand Home Assistant refuse une action, JARVIS annonce un échec — pas une réussite.",
-    s4_k:"04 — Coder", s4_t:"Il travaille avec vos agents de code.",
-    s4_p:"Il confie les tâches à l'agent de votre choix, dans un projet que vous avez déclaré. Sans agent, le sien lit, cherche et modifie le projet — enfermé dans son dossier.",
-    s5_k:"05 — Interface", s5_t:"Une interface où l'on vit vraiment.",
-    s5_p:"L'orbe Néa : la vue de tous les jours. Un écran calme, avec l'orbe et rien d'autre, tant que vous ne demandez rien. Dites « montre ma musique », « montre les appareils » ou « montre mon agenda » et le panneau apparaît, en clair ou en sombre, avec de petites animations pour la météo, l'heure ou le volume. Un « mode mains » à la webcam permet de déplacer les panneaux avec les doigts. L'Orbe de verre reste disponible, et le tableau de bord complet est à un clic.",
-    s6_k:"06 — Vie privée", s6_t:"Votre machine. Vos données.",
-    s6_p:"Les conversations, les réglages et le courrier restent en local. Les actions irréversibles montrent exactement ce qui va partir et attendent votre oui. Chaque option facultative est livrée éteinte.",
-    s7_k:"Installer", s7_t:"Donnez une voix à votre ordinateur.",
-    s7_p:"Gratuit, code public sur GitHub. L'installeur de 11 Mo télécharge JARVIS au lieu de l'embarquer : vous pouvez tout lire avant. Python 3.10 à 3.13, et Node.js pour l'interface.",
-    readme:"Guide d'installation", journal:"Historique du projet",
-    credits:'Parti du <a href="https://techenclair.fr">J.A.R.V.I.S. v9 de TechEnClair</a>. Interface basée sur <a href="https://github.com/jincocodev/openclaw-jarvis-ui">openclaw-jarvis-ui</a> de JincocoDev (ISC) et le <a href="https://codepen.io/filipz/pen/yyyRgry">Three.js Orb Visualizer</a> de Filip Zrnzevic.'
-  },
-  es: {
-    hero_kicker:"Asistente de voz para el escritorio",
-    hero_slogan:"Escucha, responde y actúa en tu ordenador. Y cuando no sabe, lo dice.",
-    download:"Descargar para Windows", source:"Leer el código", hero_note:"Windows 10/11 · Linux · macOS (sin probar)", scroll:"DESLIZA",
-    s1_k:"01 — Responder", s1_t:"Antes de que despierte ningún modelo.",
-    s1_p:"Hora, cálculos, conversiones, el estado de tu equipo: una cadena de herramientas locales responde primero, sin llamar a ningún modelo. El resto va a Gemini — o a un modelo local de Ollama si Gemini se calla.",
-    s2_k:"02 — Actuar", s2_t:"No se limita a hablar.",
-    s2_p:"Luces y enchufes de Home Assistant, correo ordenado y respuestas redactadas, actualizaciones con winget, VPN, Spotify y Deezer. Pestañas, ventanas y aplicaciones se manejan directamente, sin pasar por el modelo.",
-    s3_k:"03 — Honestidad", s3_t:"Se calla cuando no sabe.",
-    s3_p:"Un asistente que dice “hecho” sin haber hecho nada es peor que uno que se niega. Cuando Home Assistant rechaza una acción, JARVIS anuncia un fallo — no un éxito.",
-    s4_k:"04 — Programar", s4_t:"Trabaja con tus agentes de código.",
-    s4_p:"Encarga las tareas al agente que elijas, en un proyecto que hayas declarado. Sin ninguno, su propio agente lee, busca y modifica el proyecto — encerrado en su carpeta.",
-    s5_k:"05 — Interfaz", s5_t:"Una interfaz en la que se vive de verdad.",
-    s5_p:"El orbe Néa: la vista de todos los días. Una pantalla tranquila, solo con el orbe, hasta que pides algo. Di en francés «montre ma musique» o «montre mon agenda» y aparece el panel, en claro u oscuro, con pequeñas animaciones para el tiempo, la hora o el volumen. Un «modo manos» con la cámara permite mover los paneles con los dedos. La Esfera de cristal sigue disponible y el panel completo está a un clic.",
-    s6_k:"06 — Privacidad", s6_t:"Tu equipo. Tus datos.",
-    s6_p:"Las conversaciones, los ajustes y el correo se quedan en local. Las acciones irreversibles muestran exactamente lo que va a salir y esperan tu sí. Cada opción viene apagada.",
-    s7_k:"Instalar", s7_t:"Dale voz a tu ordenador.",
-    s7_p:"Gratis, con el código público en GitHub. El instalador de 11 MB descarga JARVIS en lugar de incluirlo, así puedes leerlo todo antes. Python 3.10–3.13, y Node.js para la interfaz.",
-    readme:"Guía de instalación", journal:"Historia del proyecto",
-    credits:'Basado en el <a href="https://techenclair.fr">J.A.R.V.I.S. v9 de TechEnClair</a>. Interfaz basada en <a href="https://github.com/jincocodev/openclaw-jarvis-ui">openclaw-jarvis-ui</a> de JincocoDev (ISC) y en el <a href="https://codepen.io/filipz/pen/yyyRgry">Three.js Orb Visualizer</a> de Filip Zrnzevic.'
-  },
-  zh: {
-    hero_kicker:"桌面语音助手",
-    hero_slogan:"它会倾听、回答，并直接操作你的电脑。不知道的时候，它会直说。",
-    download:"下载 Windows 版", source:"阅读源代码", hero_note:"Windows 10/11 · Linux · macOS（未测试）", scroll:"向下滚动",
-    s1_k:"01 — 回答", s1_t:"在任何模型醒来之前。",
-    s1_p:"时间、计算、单位换算、本机状态：一组本地工具先给出答案，不调用任何模型。其余的交给 Gemini——如果 Gemini 没有响应，就交给本地的 Ollama 模型。",
-    s2_k:"02 — 执行", s2_t:"它不只是说话。",
-    s2_p:"Home Assistant 的灯和插座、整理邮件并起草回复、winget 更新、VPN、Spotify 和 Deezer。标签页、窗口和应用都直接控制，不经过模型。",
-    s3_k:"03 — 诚实", s3_t:"不知道就不说。",
-    s3_p:"什么都没做却说“已完成”的助手，比拒绝的助手更糟。当 Home Assistant 拒绝一个操作时，JARVIS 报告的是失败，而不是成功。",
-    s4_k:"04 — 写代码", s4_t:"它与你的编程代理协作。",
-    s4_p:"它把任务交给你选择的代理，在你声明过的项目中执行。没有代理时，它自己的代理会读取、搜索和修改项目——并被限制在项目文件夹内。",
-    s5_k:"05 — 界面", s5_t:"一个真正能住进去的界面。",
-    s5_p:"Néa 球：每天都用的界面。屏幕很安静，只有一个球，直到你开口。用法语说“montre ma musique”或“montre mon agenda”，面板就会出现，有浅色和深色，还有天气、时间和音量的小动画。摄像头“手势模式”可以用手指移动面板。玻璃球界面依然可用，完整的仪表板只需点一下。",
-    s6_k:"06 — 隐私", s6_t:"你的电脑，你的数据。",
-    s6_p:"对话、设置和邮件都保存在本地。不可撤销的操作会准确显示将要发出的内容，并等待你的同意。每个可选功能默认都是关闭的。",
-    s7_k:"安装", s7_t:"让你的电脑开口说话。",
-    s7_p:"免费，源代码在 GitHub 上公开。11 MB 的安装程序会下载 JARVIS，而不是把它打包在内，所以你可以先读完所有代码。需要 Python 3.10–3.13，界面需要 Node.js。",
-    readme:"安装指南", journal:"项目历史",
-    credits:'基于 <a href="https://techenclair.fr">TechEnClair 的 J.A.R.V.I.S. v9</a>。界面基于 JincocoDev 的 <a href="https://github.com/jincocodev/openclaw-jarvis-ui">openclaw-jarvis-ui</a>（ISC）和 Filip Zrnzevic 的 <a href="https://codepen.io/filipz/pen/yyyRgry">Three.js Orb Visualizer</a>。'
-  },
-  hi: {
-    hero_kicker:"डेस्कटॉप वॉइस असिस्टेंट",
-    hero_slogan:"यह सुनता है, जवाब देता है और आपके कंप्यूटर पर काम करता है। और जब इसे पता नहीं होता, तो यह बता देता है।",
-    download:"Windows के लिए डाउनलोड करें", source:"कोड पढ़ें", hero_note:"Windows 10/11 · Linux · macOS (परखा नहीं गया)", scroll:"नीचे स्क्रॉल करें",
-    s1_k:"01 — जवाब", s1_t:"किसी मॉडल के जागने से पहले।",
-    s1_p:"समय, गणना, यूनिट बदलना, मशीन की स्थिति: लोकल टूल्स की एक श्रृंखला पहले जवाब देती है, किसी मॉडल को बुलाए बिना। बाकी Gemini के पास जाता है — या Gemini चुप हो तो लोकल Ollama मॉडल के पास।",
-    s2_k:"02 — काम", s2_t:"यह सिर्फ़ बात नहीं करता।",
-    s2_p:"Home Assistant की लाइटें और प्लग, छँटा हुआ ईमेल और जवाबों के मसौदे, winget अपडेट, VPN, Spotify और Deezer। टैब, विंडो और ऐप सीधे चलाए जाते हैं, मॉडल से होकर नहीं।",
-    s3_k:"03 — ईमानदारी", s3_t:"जब पता न हो, तो यह चुप रहता है।",
-    s3_p:"जो असिस्टेंट कुछ किए बिना “हो गया” कहता है, वह मना करने वाले से बदतर है। जब Home Assistant कोई कार्रवाई ठुकराता है, तो JARVIS विफलता बताता है — सफलता नहीं।",
-    s4_k:"04 — कोड", s4_t:"यह आपके कोडिंग एजेंटों के साथ काम करता है।",
-    s4_p:"यह काम आपकी पसंद के एजेंट को सौंपता है, उस प्रोजेक्ट में जिसे आपने घोषित किया है। किसी एजेंट के बिना, इसका अपना एजेंट प्रोजेक्ट को पढ़ता, खोजता और बदलता है — उसके फ़ोल्डर के अंदर ही।",
-    s5_k:"05 — इंटरफ़ेस", s5_t:"एक इंटरफ़ेस जिसमें आप सच में रहते हैं।",
-    s5_p:"Néa गोला: रोज़ के इस्तेमाल का दृश्य। शांत स्क्रीन पर सिर्फ़ गोला, जब तक आप कुछ न पूछें। फ़्रेंच में “montre ma musique” या “montre mon agenda” कहें और पैनल खुल जाता है, हल्के या गहरे रंग में, मौसम, समय और आवाज़ के छोटे एनिमेशन के साथ। कैमरे वाला “हाथ मोड” उँगलियों से पैनल हिलाने देता है। काँच का गोला अब भी मौजूद है, और पूरा डैशबोर्ड बस एक क्लिक दूर है।",
-    s6_k:"06 — निजता", s6_t:"आपकी मशीन। आपका डेटा।",
-    s6_p:"बातचीत, सेटिंग्स और ईमेल लोकल रहते हैं। अपरिवर्तनीय काम ठीक-ठीक दिखाते हैं कि क्या जाने वाला है और आपकी हाँ का इंतज़ार करते हैं। हर वैकल्पिक सुविधा बंद करके दी जाती है।",
-    s7_k:"इंस्टॉल", s7_t:"अपने कंप्यूटर को आवाज़ दें।",
-    s7_p:"मुफ़्त, कोड GitHub पर सार्वजनिक। 11 MB का इंस्टॉलर JARVIS को साथ रखने के बजाय डाउनलोड करता है, ताकि आप पहले सब कुछ पढ़ सकें। Python 3.10–3.13, और इंटरफ़ेस के लिए Node.js।",
-    readme:"इंस्टॉलेशन गाइड", journal:"प्रोजेक्ट का इतिहास",
-    credits:'<a href="https://techenclair.fr">TechEnClair के J.A.R.V.I.S. v9</a> पर आधारित। इंटरफ़ेस JincocoDev के <a href="https://github.com/jincocodev/openclaw-jarvis-ui">openclaw-jarvis-ui</a> (ISC) और Filip Zrnzevic के <a href="https://codepen.io/filipz/pen/yyyRgry">Three.js Orb Visualizer</a> पर आधारित है।'
-  },
-  pt: {
-    hero_kicker:"Assistente de voz para o computador",
-    hero_slogan:"Ele escuta, responde e age no seu computador. E quando não sabe, ele diz.",
-    download:"Baixar para Windows", source:"Ler o código", hero_note:"Windows 10/11 · Linux · macOS (não testado)", scroll:"ROLE",
-    s1_k:"01 — Responder", s1_t:"Antes que qualquer modelo acorde.",
-    s1_p:"Hora, cálculos, conversões, o estado da máquina: uma cadeia de ferramentas locais responde primeiro, sem chamar nenhum modelo. O resto vai para o Gemini — ou para um modelo local do Ollama se o Gemini ficar em silêncio.",
-    s2_k:"02 — Agir", s2_t:"Ele não só fala.",
-    s2_p:"Luzes e tomadas do Home Assistant, e-mail organizado e respostas redigidas, atualizações com winget, VPN, Spotify e Deezer. Abas, janelas e aplicativos são controlados diretamente, sem passar pelo modelo.",
-    s3_k:"03 — Honestidade", s3_t:"Ele fica quieto quando não sabe.",
-    s3_p:"Um assistente que diz “feito” sem ter feito nada é pior do que um que se recusa. Quando o Home Assistant recusa uma ação, o JARVIS anuncia uma falha — não um sucesso.",
-    s4_k:"04 — Código", s4_t:"Ele trabalha com seus agentes de código.",
-    s4_p:"Ele entrega as tarefas ao agente que você escolher, em um projeto que você declarou. Sem nenhum, o próprio agente lê, busca e altera o projeto — preso dentro da pasta.",
-    s5_k:"05 — Interface", s5_t:"Uma interface feita para usar de verdade.",
-    s5_p:"A esfera Néa: a visão do dia a dia. Uma tela calma, só com a esfera, até você pedir algo. Diga em francês “montre ma musique” ou “montre mon agenda” e o painel aparece, claro ou escuro, com pequenas animações para o tempo, a hora ou o volume. Um “modo mãos” com a câmera permite mover os painéis com os dedos. A Esfera de vidro continua disponível e o painel completo está a um clique.",
-    s6_k:"06 — Privacidade", s6_t:"Sua máquina. Seus dados.",
-    s6_p:"Conversas, configurações e e-mail ficam no seu computador. Ações irreversíveis mostram exatamente o que vai sair e esperam o seu sim. Cada recurso opcional vem desligado.",
-    s7_k:"Instalar", s7_t:"Dê uma voz ao seu computador.",
-    s7_p:"Gratuito, com o código público no GitHub. O instalador de 11 MB baixa o JARVIS em vez de embuti-lo, então você pode ler tudo antes. Python 3.10–3.13, e Node.js para a interface.",
-    readme:"Guia de instalação", journal:"Histórico do projeto",
-    credits:'Baseado no <a href="https://techenclair.fr">J.A.R.V.I.S. v9 de TechEnClair</a>. Interface baseada no <a href="https://github.com/jincocodev/openclaw-jarvis-ui">openclaw-jarvis-ui</a> de JincocoDev (ISC) e no <a href="https://codepen.io/filipz/pen/yyyRgry">Three.js Orb Visualizer</a> de Filip Zrnzevic.'
-  }
-};
-const ANGLAIS = {};
-document.querySelectorAll("[data-i18n]").forEach(e => ANGLAIS[e.dataset.i18n] = e.textContent);
-document.querySelectorAll("[data-i18n-html]").forEach(e => ANGLAIS[e.dataset.i18nHtml] = e.innerHTML);
-
-function langueVoulue(){
-  const q = new URLSearchParams(location.search).get("lang");
-  if (q && TEXTES[q]) return q;
-  try { const m = localStorage.getItem("jarvis-langue"); if (m && TEXTES[m]) return m; } catch (e) {}
-  for (const l of navigator.languages || [navigator.language || "en"]) {
-    const c = (l || "").slice(0, 2).toLowerCase();
-    if (TEXTES[c]) return c;
-  }
-  return "en";
-}
-function appliquerLangue(l){
-  const t = TEXTES[l] || {};
-  document.documentElement.lang = {zh:"zh-CN", pt:"pt-BR"}[l] || l;
-  document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = t[e.dataset.i18n] ?? ANGLAIS[e.dataset.i18n]);
-  document.querySelectorAll("[data-i18n-html]").forEach(e => e.innerHTML = t[e.dataset.i18nHtml] ?? ANGLAIS[e.dataset.i18nHtml]);
-  document.getElementById("langue").value = l;
-  try { localStorage.setItem("jarvis-langue", l); } catch (e) {}
-}
-const choixLangue = document.getElementById("langue");
-choixLangue.addEventListener("change", () => appliquerLangue(choixLangue.value));
-appliquerLangue(langueVoulue());
-
-// Apparition des blocs de texte
-const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("vu")), {threshold: .25});
-document.querySelectorAll("section").forEach(s => obs.observe(s));
-</script>
-
-<script>
-// L'orbe Néa suit la lecture : grand à l'accueil, petit en haut ensuite, effacé devant les captures.
-(() => {
-  const orbe = document.getElementById("orbe-site");
-  const ETATS = ["idle", "thinking", "responding", "idle", "thinking", "ecoute", "idle", "responding"];
-  let courant = 0;
-  function placer(i){
-    courant = i;
-    const accueil = i === 0 || i === 7;
-    orbe.style.setProperty("--y", accueil ? "-25vh" : "-30vh");
-    orbe.style.setProperty("--s", accueil ? 1.15 : .6);
-    orbe.style.setProperty("--o", i === 5 ? 0 : 1);
-    document.documentElement.dataset.etat = ETATS[i];
-  }
-  const suivre = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && placer(+e.target.dataset.etape)), { threshold: .45 });
-  document.querySelectorAll("section[data-etape]").forEach(s => suivre.observe(s));
-  addEventListener("resize", () => placer(courant));
-  // l'orbe s'efface quand le pied de page arrive
-  new IntersectionObserver(es => { orbe.style.visibility = es[0].isIntersecting ? "hidden" : ""; }).observe(document.querySelector("footer"));
-  placer(0);
-  const prog = document.getElementById("prog");
-  addEventListener("scroll", () => {
-    prog.style.width = (100 * scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) + "%";
-  }, { passive: true });
-})();
-</script>
+<script src="textes.js"></script>
+<script src="site.js"></script>
 </body>
 </html>

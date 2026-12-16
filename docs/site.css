@@ -1,0 +1,109 @@
+/* Style de l'orbe Néa. Le fond et l'orbe sont dessinés par le canvas (site.js). */
+:root{color-scheme:dark;--fond:#08060d;--texte:#f3eefb;--doux:#a199b0;--carte:rgba(255,255,255,.055);--trait:rgba(255,255,255,.1);
+  --rose:#ff2d7a;--violet:#8b2cf5;--orange:#ff8a1e;--degrade:linear-gradient(90deg,var(--violet),var(--rose) 55%,var(--orange))}
+:root.clair{color-scheme:light;--fond:#f6f2fa;--texte:#191422;--doux:#645d72;--carte:rgba(255,255,255,.8);--trait:rgba(25,20,34,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--fond);color:var(--texte);overflow-x:hidden;
+  font:16px/1.6 Figtree,Inter,"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+#gl,#halos{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.sans-gl #gl{background:radial-gradient(circle 110px at 50% 24%,var(--rose),var(--violet) 70%,transparent 72%)}
+.prog{position:fixed;left:0;top:0;height:2px;width:0;background:var(--degrade);z-index:8}
+
+header{position:fixed;inset:0 0 auto;z-index:7;display:flex;align-items:center;gap:16px;padding:12px clamp(14px,4vw,44px);
+  background:color-mix(in srgb,var(--fond) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.marque{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3em;font-size:13px;text-decoration:none;margin-right:auto}
+.marque img{border-radius:8px;display:block}
+nav{display:flex;gap:20px;font-size:14px;color:var(--doux)}
+nav a{text-decoration:none}nav a:hover{color:var(--texte)}
+select,.lien{background:var(--fond);color:var(--doux);border:0;font:500 13px inherit;font-family:inherit;cursor:pointer;text-decoration:none;padding:6px}
+
+main,footer{position:relative;z-index:2}
+section{padding:110px clamp(16px,6vw,80px);max-width:1240px;margin:0 auto;text-align:center}
+.ecran{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ancre{width:min(240px,26svh,56vw);aspect-ratio:1;flex:none}
+.kicker{display:flex;justify-content:center;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--doux);margin-bottom:18px}
+.kicker::after{content:"";width:56px;height:2px;background:var(--degrade)}
+h1{margin-bottom:18px;font-size:clamp(54px,11vw,150px);line-height:1;letter-spacing:.05em;font-weight:700;white-space:nowrap}
+h2{font-size:clamp(34px,5vw,62px);line-height:1.08;letter-spacing:-.025em;font-weight:700;margin-bottom:16px}
+h3{font-size:19px;font-weight:700;margin-bottom:8px}
+.intro{color:var(--doux);font-size:clamp(16px,1.7vw,20px);max-width:680px;margin:0 auto}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
+.btn{border:0;border-radius:999px;padding:15px 28px;font:600 15px inherit;font-family:inherit;text-decoration:none;cursor:pointer;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.plein{background:var(--degrade);color:#fff;box-shadow:0 10px 34px rgba(255,45,122,.35)}
+.btn.vide{background:var(--carte);color:var(--texte);box-shadow:inset 0 0 0 1px var(--trait)}
+.note{margin-top:18px;font-size:13px;color:var(--doux)}
+
+/* démo : tout tient sur un écran, pour voir l'orbe répondre quand on touche un bouton */
+#demo{min-height:100svh;padding-top:76px;padding-bottom:20px}
+.demo-scene,.demo-commandes,.demo-tete{display:flex;flex-direction:column;align-items:center;width:100%}
+#demo h2{font-size:clamp(28px,3.6vw,46px);margin-bottom:8px}
+#demo .kicker{margin-bottom:8px}
+#demo .intro{font-size:15px}
+#demo .ancre{width:min(170px,20svh,40vw);margin:8px 0 2px}
+@media (min-width:901px){
+  #demo{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:center;column-gap:56px;row-gap:28px}
+  .demo-scene{grid-column:2;grid-row:1/3;justify-content:center}
+  .demo-tete{grid-column:1;justify-content:flex-end}
+  .demo-commandes{grid-column:1}
+  #demo .ancre{width:min(200px,28svh)}
+}
+#dit{min-height:2.6em;font-size:clamp(20px,2.4vw,28px);font-weight:600;max-width:760px}
+#panneau{min-height:200px;width:min(560px,100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;margin:6px 0}
+#panneau>*{animation:entre .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes entre{from{opacity:0;transform:translateY(16px)}}
+.enorme{font-size:clamp(64px,10vw,110px);font-weight:700;line-height:1;letter-spacing:-.04em}
+.tuiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.tuile{background:var(--carte);border:1px solid var(--trait);border-radius:18px;padding:14px 20px;font:600 15px inherit;font-family:inherit;color:var(--texte);min-width:150px}
+button.tuile{cursor:pointer}
+.tuile small{display:block;font-weight:400;color:var(--doux)}
+.tuile[aria-pressed="true"]{background:var(--degrade);color:#fff;border-color:transparent}
+.tuile[aria-pressed="true"] small{color:#fff}
+.egal{display:flex;gap:5px;height:54px;align-items:center}
+.egal i{width:5px;border-radius:3px;background:var(--degrade);height:100%;animation:onde .9s ease-in-out infinite;animation-delay:calc(var(--i)*-.11s)}
+@keyframes onde{50%{transform:scaleY(.22)}}
+.puces{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:720px}
+.puces button{background:var(--carte);border:1px solid var(--trait);color:var(--texte);border-radius:999px;padding:10px 16px;font:500 14px inherit;font-family:inherit;cursor:pointer}
+.puces button:hover{border-color:var(--rose)}
+#saisie{display:flex;gap:8px;width:min(520px,100%);margin-top:16px}
+#saisie input{flex:1;min-width:0;background:var(--carte);border:1px solid var(--trait);border-radius:999px;color:var(--texte);font:15px inherit;font-family:inherit;padding:12px 20px}
+#saisie .btn{padding:12px 22px}
+#voix{margin-top:12px}
+
+/* cartes */
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:42px;text-align:left}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:24px;padding:28px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.carte p{color:var(--doux);font-size:15px}
+.num{display:block;font-size:44px;font-weight:700;line-height:1;margin-bottom:16px;background:var(--degrade);-webkit-background-clip:text;background-clip:text;color:transparent}
+.photos{display:grid;grid-template-columns:3.42fr 1fr;gap:16px;margin-top:40px}
+.photos img{width:100%;height:auto;display:block;border-radius:22px;border:1px solid var(--trait);box-shadow:0 30px 90px rgba(139,44,245,.22)}
+.faq{max-width:760px;margin:36px auto 0;text-align:left}
+details{border-bottom:1px solid var(--trait)}
+summary{cursor:pointer;padding:20px 4px;font-weight:600;font-size:18px;display:flex;justify-content:space-between;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--rose);font-size:24px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--doux);padding:0 4px 22px}
+.monte{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.monte.vu{opacity:1;transform:none}
+footer{border-top:1px solid var(--trait);background:var(--fond);padding:50px clamp(16px,6vw,80px) 40px;text-align:center;font-size:13px;color:var(--doux);line-height:1.9}
+footer a{color:var(--rose)}
+
+@media (max-width:900px){.grille{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){nav{display:none}
+  #demo .intro{display:none}
+  #demo .ancre{width:min(120px,15svh)}
+  #dit{font-size:18px}
+  #panneau{min-height:170px;gap:8px}
+  #panneau .enorme{font-size:54px}
+  #panneau svg{max-height:40px}
+  .tuile{min-width:0;padding:9px 14px}
+  .puces{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}
+  .puces button{flex:none}
+  #saisie{margin-top:8px}.grille,.photos{grid-template-columns:1fr}.photos picture:last-child img{max-width:240px;margin:0 auto}
+  section{padding-top:80px;padding-bottom:80px}.marque{letter-spacing:.18em}}
+@media (max-width:360px){.marque span,.lien{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.monte{opacity:1;transform:none;transition:none}#panneau>*,.egal i{animation:none}}
