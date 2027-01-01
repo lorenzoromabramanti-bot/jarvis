@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette JARVIS OpenCode</title>
+<meta name="claude:search" content="Maquette interactive d'un assistant IA en français, pensée pour iPhone. On tape une demande ou on touche une suggestion, et une grande carte colorée répond : correction de code, minuteur, salon, déploiement, réduction, Lune. Fond noir, sphère et objets 3D faits de milliers de points fins. Toutes les réponses sont fausses et locales.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root{--ease:cubic-bezier(.16,.84,.3,1);--H:420px;--think:112px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;color:#fff;font:400 15px/1.4 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+p,h1,ol{margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#app{position:fixed;top:0;left:0;right:0;height:var(--vh,100dvh);margin:auto;max-width:560px;display:flex;flex-direction:column;padding-bottom:18px}
+#stage{position:relative;flex:1;min-height:0}
+
+/* Accueil */
+#home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+#home canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+h1{width:82%;padding-top:clamp(20px,9vh,84px);font-size:34px;line-height:1.02;font-weight:600;font-stretch:72%;letter-spacing:-.005em}
+h1 span{display:block}
+h1 .o{color:#ff6a00}
+#orb{width:84px;height:84px;margin-top:auto}
+#home p{margin:26px 0 clamp(24px,7vh,64px);font-size:15px}
+h1,#home p,#sug{transition:opacity .45s ease-out}
+
+/* Cartes */
+#deck{position:absolute;inset:0 14px 12px;overflow:hidden;visibility:hidden}
+.talk #deck{visibility:visible}
+.card{position:absolute;left:0;right:0;bottom:0;height:var(--H);border-radius:28px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 10px;transform:translateY(calc(100% + 12px));transition:transform .8s var(--ease),opacity .6s ease-out}
+.card.on{transform:none}
+.card.old{transform:translateY(calc(-100% - 60px));opacity:.5}
+.card.gone{transform:translateY(calc(-200% - 60px));opacity:0}
+.card>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.txt{position:relative;transition:transform .8s var(--ease)}
+.old .txt:has(+.acts:not(:empty)){transform:translateY(38px)}
+.big{font-weight:700;font-size:min(var(--fs,64px),calc(var(--H)*.17));line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;text-wrap:balance}
+.sub{margin-top:8px;font-size:13px;opacity:.78}
+.acts{position:relative;display:flex;justify-content:flex-end;gap:6px;height:48px;margin:4px -10px 0;transition:opacity .3s}
+.old .acts{opacity:0}
+.acts:empty{height:16px;margin:0}
+.acts button{min-height:44px;min-width:44px;padding:0 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.acts button+button{font-weight:400}
+.body{position:relative;flex:1;min-height:0;margin:0 -24px 10px;overflow:hidden;transition:opacity .4s}
+.wave{display:block;width:calc(100% - 48px);height:44px;margin:0 24px;transition:opacity .4s,height .5s var(--ease)}
+.idle .wave{opacity:0}
+
+/* Bulle et réflexion */
+#bub{position:absolute;right:0;bottom:calc(var(--H) + 8px);max-width:84%;display:flex;align-items:center;min-height:36px;padding:5px 15px;border-radius:20px;background:#161616;border:1px solid #2e2e2e;font-size:13px;line-height:1.25;transition:transform .8s var(--ease),opacity .3s}
+#bub span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.wait #bub{transform:translateY(calc(var(--H) - var(--think)));transition:opacity .3s}
+#think{pointer-events:none;position:absolute;left:0;right:0;bottom:0;height:var(--think);padding:22px 24px;border-radius:28px;background:#171717;opacity:0;transform:translateY(12px);transition:opacity .25s ease-out,transform .5s var(--ease)}
+.wait #think{opacity:1;transform:none}
+#think canvas{display:block;width:100%;height:100%}
+
+/* Code */
+.code .body{display:flex;flex-direction:column;-webkit-mask:linear-gradient(to top,transparent,#000 24px);mask:linear-gradient(to top,transparent,#000 24px)}
+.bar{flex:none;display:flex;align-items:center;gap:7px;height:42px;padding:0 20px;background:#223252;font-size:12.5px;color:#c9d4ea}
+.bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}
+.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840;margin-right:8px}
+.code .wave{flex:none;height:34px;margin:10px 24px 2px}
+.code.idle .wave{height:0}
+.file{flex:none;display:flex;gap:8px;padding:5px 24px;font-size:13px;color:#dfe7f6}
+.file b{margin-left:auto;font-weight:500;color:#7fd6a0}.file b+b{margin:0;color:#f08f97}
+pre{margin:8px 0 0;font:11.5px/1.75 ui-monospace,Menlo,Consolas,monospace;color:#b9c6df;overflow:hidden}
+pre div{padding:0 24px;white-space:pre}
+pre i{display:inline-block;width:22px;margin-right:12px;text-align:right;font-style:normal;color:#64779c}
+pre .p{background:#7fd6a01c;color:#a5e3bd}pre .m{background:#f08f971c;color:#f2adb3}
+.body [data-at]{opacity:0;transition:opacity .4s}
+.body [data-at].in{opacity:1}
+.dim .body{opacity:.35}
+
+/* Déploiement */
+.ship ol{list-style:none;padding:8px 24px 0}
+.ship li{display:flex;align-items:center;gap:12px;height:44px;font-size:16px;color:#6e6e6e;transition:color .3s}
+.ship li time{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+.ship li svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s}
+.ship li.run{color:#fff}.ship li.ok{color:#a8a8a8}.ship li.ok svg{opacity:1}
+.ship li.ok:last-child{color:#fff;font-weight:600}
+.ship .wave{margin-top:22px}
+.site{position:absolute;inset:24px 24px 12px;border-radius:14px;background:#f4f1ea;color:#1c1a17;padding:16px;display:flex;flex-direction:column;gap:12px;opacity:0;pointer-events:none;transition:opacity .4s}
+.site b{font-size:20px;line-height:1.1;letter-spacing:-.02em}
+.site small{font-size:12px;color:#6a645a}
+.site div{flex:1;display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.site div i{border-radius:8px;background:#c9d8c0}.site div i:first-child{grid-row:1/3;background:#e9b872}.site div i:last-child{background:#b9c9dd}
+.seen .site{opacity:1}.seen ol,.seen .wave{visibility:hidden}
+
+/* Barre de prompt : même place à l'accueil et en conversation */
+form{position:relative;flex:none;width:calc(100% - 28px);max-width:532px;margin:0 auto;height:94px;border-radius:14px;background:#171717;overflow:hidden}
+form::after{content:"";position:absolute;inset:auto 0 0;height:30px;pointer-events:none;opacity:.34;background:linear-gradient(90deg,transparent,#2fae78 18%,#d6a63a 50%,#8258d8 82%,transparent);-webkit-mask:linear-gradient(to top,#000,transparent);mask:linear-gradient(to top,#000,transparent)}
+input{display:block;width:100%;height:48px;padding:6px 16px 0;border:0;background:none;color:#fff;font:inherit;font-size:16px;caret-color:#fff}
+input:focus-visible{outline:0}
+input::placeholder{color:#8a8a8a;opacity:1}
+form:has(input:focus){box-shadow:inset 0 0 0 1px #3a3a3a}
+.tools{position:relative;z-index:1;display:flex;padding:0 4px}
+.tools button{width:44px;height:44px;display:grid;place-items:center;color:#a5a5a5}
+.tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#mic{margin-left:auto}
+#send span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#000;transition:opacity .2s}
+#send svg{width:17px;height:17px;stroke-width:2}
+.wait #send span{opacity:.4}
+
+#under{position:relative;flex:none;height:90px;margin-top:2px}
+#sug{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;column-gap:4px;padding:0 8px}
+#sug button{height:44px;padding:0 8px;font-size:13px;color:#949494;white-space:nowrap}
+#again{position:absolute;left:50%;top:0;height:44px;padding:0 16px;transform:translateX(-50%);font-size:13px;color:#949494;opacity:0;visibility:hidden;transition:opacity .4s .3s}
+.talk #again{opacity:1;visibility:visible}
+.talk h1,.talk #home p,.talk #sug{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#badge{flex:none;text-align:center;font-size:11px;color:#7a7a7a}
+@media(hover:hover){#sug button:hover,#again:hover,.tools button:hover{color:#fff}}
+/* Clavier ouvert : toute la hauteur restante va à la carte */
+.kb #under,.kb #badge,.kb #bub,.kb .old{display:none}
+.kb h1{padding-top:12px}.kb #home p{margin:14px 0 18px}
+@media(prefers-reduced-motion:reduce){*,*::after{transition-duration:.01ms!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<main id="app">
+  <div id="stage">
+    <section id="home">
+      <canvas id="orbCv" aria-hidden="true"></canvas>
+      <h1><span>JARVIS</span><span class="o">OpenCode</span></h1>
+      <div id="orb"></div>
+      <p>On travaille sur quoi ?</p>
+    </section>
+    <section id="deck" aria-label="Réponse">
+      <div id="bub"><span></span></div>
+      <div id="think"><canvas aria-hidden="true"></canvas></div>
+    </section>
+  </div>
+  <form id="form" autocomplete="off">
+    <input id="q" type="text" maxlength="140" enterkeyhint="send" placeholder="Demande à JARVIS…" aria-label="Demande à JARVIS">
+    <div class="tools">
+      <button type="button" id="plus" aria-label="Ajouter un fichier"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" id="mic" aria-label="Parler"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+      <button id="send" aria-label="Envoyer"><span><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></button>
+    </div>
+  </form>
+  <div id="under"><nav id="sug" aria-label="Suggestions"></nav><button id="again" type="button">Recommencer</button></div>
+  <p id="badge">Maquette · fausses réponses</p>
+  <p id="live" class="sr" role="status"></p>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s), app = $('#app'), deck = $('#deck'), input = $('#q');
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const DPR = Math.min(devicePixelRatio || 1, 2.5), rnd = Math.random, {PI, sin, cos, sqrt, max, min, abs, hypot} = Math;
+
+/* ---------- Nuages de points ----------
+   Un point = position, normale, couleur, hasard + genre.
+   Genres : 0 surface éclairée, 1 flamme, 2 volume (sphère), 3 mat, 4 verre qui s'allume, 5 filament */
+function cloud(fill) {
+  const d = [];
+  fill((p, n, c, kind, a = rnd()) => d.push(...p, ...n, ...c, rnd(), a, rnd(), kind));
+  return {data: new Float32Array(d), count: d.length / 13};
+}
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const step = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const onBall = () => { const y = rnd() * 2 - 1, a = rnd() * 2 * PI, r = sqrt(1 - y * y); return [r * cos(a), y, r * sin(a)]; };
+
+// Surface de révolution : rayon r(y), couleur col(y, angle)
+function lathe(add, r, y0, y1, n, col, kind) {
+  for (let i = 0; i < n; i++) {
+    const y = y0 + rnd() * (y1 - y0), a = rnd() * 2 * PI, R = r(y, a), s = (r(y + .01, a) - r(y - .01, a)) / .02, l = hypot(1, s);
+    add([R * cos(a), y, R * sin(a)], [cos(a) / l, -s / l, sin(a) / l], col(y, a), kind);
+  }
+}
+// Dessin 2D échantillonné en points ; put(x, y, rouge) avec y vers le haut, unité = demi-hauteur
+function stencil(w, h, draw, n, put) {
+  const cv = Object.assign(document.createElement('canvas'), {width: w, height: h}), g = cv.getContext('2d', {willReadFrequently: true});
+  draw(g);
+  const px = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[((y | 0) * w + (x | 0)) * 4 + 3] > 127;
+  for (let i = 0, guard = 0; i < n && guard < n * 40; guard++) {
+    const x = rnd() * w, y = rnd() * h;
+    if (!on(x, y)) continue;
+    i++;
+    put((x - w / 2) / (h / 2), (h / 2 - y) / (h / 2), px[((y | 0) * w + (x | 0)) * 4], on, x, y);
+  }
+}
+const FONT = '"Archivo","Helvetica Neue",Arial,sans-serif';
+
+const shapes = {
+  orb: (c = [1, 1, 1], n = 4200) => cloud(add => {
+    for (let i = 0; i < n; i++) {
+      const r = i < n * .62 ? .92 * rnd() ** .62 : .8 + .42 * rnd() ** 1.8, p = onBall();   // cœur dense, bord qui s'effiloche
+      add(p.map(v => v * r), p, c, 2, r < .9 ? .45 + .55 * rnd() : .35 * rnd() * (1.3 - r) + .05);
+    }
+  }),
+  moon: () => cloud(add => {
+    const craters = Array.from({length: 90}, () => [onBall(), .035 + .2 * rnd() ** 3.2]);
+    const seas = [[-.45, .45, .75, .42], [.1, .5, .85, .3], [.42, .3, .85, .3], [-.6, .02, .8, .4], [.62, .02, .75, .24], [-.15, -.3, .9, .22]];
+    for (let i = 0; i < 140000; i++) {
+      const p = onBall(); let n = [...p], g = .7 + .1 * rnd();
+      for (const [x, y, z, r] of seas) {
+        const l = hypot(x, y, z), d = sqrt((p[0] - x / l) ** 2 + (p[1] - y / l) ** 2 + (p[2] - z / l) ** 2) + .05 * sin(p[0] * 17 + p[1] * 11);
+        g -= .27 * (1 - step(r * .6, r, d));
+      }
+      for (const [c, r] of craters) {
+        const v0 = p[0] - c[0], v1 = p[1] - c[1], v2 = p[2] - c[2], d = sqrt(v0 * v0 + v1 * v1 + v2 * v2) / r;
+        if (d > 1.25) continue;
+        const v = [v0, v1, v2];
+        const k = d < 1 ? -d * 1.1 : (1.25 - d) * 2.4;   // cuvette, puis rebord
+        n = n.map((x, j) => x + v[j] / r * k);
+        g += d < .8 ? -.06 : .09;
+      }
+      const l = hypot(...n);
+      g = max(.26, g);
+      add(p.map(x => x * .96), n.map(x => x / l), [g, g, g * 1.02], 0);
+    }
+  }),
+  candle: () => cloud(add => {
+    const top = .2, gold = [.93, .68, .24], pale = [1, .88, .55];
+    const drips = Array.from({length: 9}, (_, i) => [i / 9 * 2 * PI + rnd() * .4, .12 + rnd() * .5]);
+    const bump = (y, a) => { let b = 0; for (const [d, l] of drips) { const u = abs(((a - d + 3 * PI) % (2 * PI)) - PI); if (y > top - l) b = max(b, .04 * (1 - step(.06, .17, u))); } return b; };
+    lathe(add, (y, a) => .36 + bump(y, a) + .012 * sin(a * 3 + y * 5), -1, top, 46000, y => mix(mix(gold, [.72, .46, .15], step(.1, -1, y)), pale, step(-.35, top, y)), 0);
+    for (let i = 0; i < 6000; i++) { const a = rnd() * 2 * PI, r = .37 * sqrt(rnd()); add([r * cos(a), top - .05 * (1 - (r / .37) ** 2), r * sin(a)], [0, .8, .6], mix([1, .95, .72], pale, r / .37), 3); }
+    for (let i = 0; i < 260; i++) add([.02 * rnd() - .01, top - .04 + .16 * rnd(), 0], [0, 0, 1], [.28, .16, .08], 3);
+    for (let i = 0; i < 9000; i++) {
+      const h = rnd(), w = .155 * sin(PI * h ** .62) ** .85 * (1 - .25 * h), u = sqrt(rnd()), a = rnd() * 2 * PI;
+      const core = u * .75 + h * .3;
+      add([w * u * cos(a), top + .07 + h * .66, w * u * sin(a)], [0, 0, 1], core < .5 ? mix([1, 1, .9], [1, .9, .45], core * 2) : mix([1, .9, .45], [1, .5, .1], min(1, core * 2 - 1)), 1, h);
+    }
+  }),
+  bulb: () => cloud(add => {
+    const glass = y => y > -.08 ? sqrt(max(0, .4 - (y - .3) ** 2)) : .26 + .245 * step(-.5, -.05, y), warm = [1, .7, .1];
+    lathe(add, glass, -.46, .932, 34000, y => mix(warm, [1, .84, .36], step(-.1, .7, y)), 4);
+    lathe(add, y => .25 + .022 * sin(y * 52), -.84, -.47, 13000, () => [.55, .53, .52], 0);
+    lathe(add, y => .25 * sqrt(max(0, 1 - ((y + .84) / .14) ** 2)), -.975, -.84, 3000, () => [.3, .29, .29], 0);
+    for (let i = 0; i < 1300; i++) { const u = rnd(); add([-.2 + .4 * u, .3 + .07 * sin(u * 26), .05 * cos(u * 26)], [0, 0, 1], [.95, .38, .02], 5); }
+    for (const s of [-1, 1]) for (let i = 0; i < 420; i++) { const u = rnd(); add([s * (.07 + .13 * u), -.46 + .76 * u, 0], [0, 0, 1], [.5, .42, .36], 3); }
+  }),
+  tag: label => cloud(add => {
+    const w = 440, h = 620;
+    stencil(w, h, g => {
+      g.fillStyle = '#100'; g.beginPath();
+      g.moveTo(130, 130); g.lineTo(310, 130); g.lineTo(400, 225); g.arcTo(400, 600, 360, 600, 34); g.arcTo(40, 600, 40, 560, 34); g.lineTo(40, 225); g.closePath(); g.fill();
+      g.fillStyle = '#fff'; g.font = `800 ${label.length > 5 ? 96 : 112}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 220, 405, 320);
+      g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(220, 190, 21, 0, 7); g.fill();
+    }, 52000, (x, y, red) => {
+      const z = .1 * sin(x * 3.2 + .5) + .06 * y * y, s = -.32 * cos(x * 3.2 + .5), l = hypot(s, 1);   // papier un peu courbé
+      add([x, y, z], [s / l, -.12 * y, 1 / l], red > 127 ? [1, .97, .98] : [.93, .2, .47], 3);
+    });
+    for (let i = 0; i < 1500; i++) { const u = rnd(); add([.05 * sin(u * PI) * (1 - u) + .006 * rnd(), .4 + u * 1.6, .03], [0, 0, 1], [.42, .1, .24], 3); }
+  }),
+  ask: () => cloud(add => {
+    const ink = [.27, .29, .35];
+    stencil(420, 560, g => { g.font = `800 640px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('?', 210, 510); }, 42000, (x, y, _, on, px, py) => {
+      let gx = 0, gy = 0;
+      for (let a = 0; a < 8; a++) { const c = cos(a * PI / 4), s = sin(a * PI / 4); if (!on(px + 9 * c, py + 9 * s)) { gx += c; gy -= s; } }
+      const edge = hypot(gx, gy);
+      if (edge > .5 && rnd() < .75) add([x, y, .17 * (rnd() * 2 - 1)], [gx / edge * .95, gy / edge * .95, .3], ink, 0);
+      else add([x, y, .17], [0, 0, 1], ink, 0);
+    });
+  })
+};
+
+// Calculés une seule fois, et d'avance, pour ne pas figer l'onde de réflexion
+const made = {}, shape = (name, ...a) => made[name + a] ??= shapes[name](...a);
+
+/* ---------- Rendu : un seul WebGL hors écran, recopié dans la toile visible ---------- */
+const glCv = document.createElement('canvas'), gl = glCv.getContext('webgl', {alpha: true, antialias: false});
+let U, prog;
+if (gl) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); };
+  prog = gl.createProgram();
+  sh(gl.VERTEX_SHADER, `
+attribute vec3 p,n,c; attribute vec4 r; varying vec4 v;
+uniform vec2 size,mid; uniform float unit,t,form,gone,rot,tilt,swing,lit,px,amb;
+void main(){
+  float k=r.w; vec3 q=p,m=n,col=c; float a=1.;
+  float fl=step(.5,k)*step(k,1.5);
+  q.x+=fl*(sin(t*5.+p.y*5.)*.035+sin(t*11.+p.y*9.)*.014)*r.y*r.y*2.;
+  q.y+=fl*(r.y*.05*sin(t*7.3)+(1.-lit)*(.2+r.x*.5)); q.x+=fl*(1.-lit)*(r.z-.5)*.5; a*=mix(1.,lit,fl);
+  float cy=cos(rot),sy=sin(rot),cx=cos(tilt),sx=sin(tilt);
+  q=vec3(cy*q.x+sy*q.z,q.y,cy*q.z-sy*q.x); m=vec3(cy*m.x+sy*m.z,m.y,cy*m.z-sy*m.x);
+  q=vec3(q.x,cx*q.y-sx*q.z,sx*q.y+cx*q.z); m=vec3(m.x,cx*m.y-sx*m.z,sx*m.y+cx*m.z);
+  float cs=cos(swing),ss=sin(swing); q.y-=2.; q.xy=vec2(cs*q.x-ss*q.y,ss*q.x+cs*q.y); q.y+=2.;
+  float face=smoothstep(-.02,.22,m.z), lum=amb+(1.08-amb)*max(dot(normalize(m),vec3(-.48,.56,.67)),0.);
+  if(k<.5){a*=face;col*=lum;}
+  else if(k>1.5&&k<2.5){a*=r.y*(.62+.38*q.z);}
+  else if(k>2.5&&k<3.5){col*=.72+.34*lum;}
+  else if(k>3.5&&k<4.5){a*=mix(.3,1.,face)*mix(.6,1.,lit);col=mix(vec3(.5,.5,.52),col,lit)*(.5+.6*lum);}
+  else if(k>4.5){col=mix(vec3(.4,.37,.35),col,lit);}
+  // Formation : le haut se pose d'abord, le bas reste en poussière plus longtemps
+  float e=clamp((form-.32*(1.-clamp(p.y*.5+.5,0.,1.))-.16*r.x)/.52,0.,1.), o=pow(1.-e,3.);
+  q+=vec3((r.x-.5)*2.,-.35-r.z*1.3,(r.z-.5))*o; a*=smoothstep(0.,.45,e);
+  // Quelques grains se détachent toujours du bas
+  float w=step(.975,r.z)*step(k,.5)*step(0.,-p.y), s=fract(t*.09+r.x); q+=vec3((r.x-.5)*.5,-.55,0.)*w*s; a*=1.-w*s;
+  // Départ : poussière vers le haut
+  float g=clamp(gone*1.5-r.x*.5,0.,1.); q+=vec3((r.z-.5)*3.4*g+sin(r.x*40.+g*4.)*.3*g,(1.2+r.x*3.6)*g*g+g*.4,0.); a*=pow(1.-g,1.6);
+  vec2 at=mid+q.xy*unit*(1.+q.z*.1);
+  gl_Position=vec4(at/size*2.-1.,0.,1.); gl_PointSize=px*(.85+.75*r.z); v=vec4(col,a);
+}`);
+  sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec4 v;
+void main(){float a=v.a*smoothstep(.55,.3,length(gl_PointCoord-.5)); gl_FragColor=vec4(v.rgb*a,a);}`);
+  ['p', 'n', 'c', 'r'].forEach((a, i) => gl.bindAttribLocation(prog, i, a));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  U = Object.fromEntries(['size', 'mid', 'unit', 't', 'form', 'gone', 'rot', 'tilt', 'swing', 'lit', 'px', 'amb'].map(u => [u, gl.getUniformLocation(prog, u)]));
+  [0, 1, 2, 3].forEach(i => gl.enableVertexAttribArray(i));
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+function fit(cv) {
+  const w = Math.round(cv.clientWidth * DPR), h = Math.round(cv.clientHeight * DPR);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return [w, h];
+}
+function paint(cv, obj, o) {
+  const [w, h] = fit(cv);
+  if (!gl || !w || !h || gl.isContextLost()) return;
+  if (glCv.width < w || glCv.height < h) { glCv.width = max(w, glCv.width); glCv.height = max(h, glCv.height); }
+  if (!obj.buf) { obj.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, obj.buf); gl.bufferData(gl.ARRAY_BUFFER, obj.data, gl.STATIC_DRAW); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, obj.buf);
+  [[3, 0], [3, 12], [3, 24], [4, 36]].forEach(([n, off], i) => gl.vertexAttribPointer(i, n, gl.FLOAT, false, 52, off));
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(U.size, w, h); gl.uniform2f(U.mid, o.x * DPR, h - o.y * DPR);
+  const u = {t: 0, form: 1, gone: 0, rot: 0, tilt: 0, swing: 0, lit: 1, amb: .2, ...o, unit: o.unit * DPR, px: (o.px || 1.15) * DPR};
+  for (const k in U) if (k !== 'size' && k !== 'mid') gl.uniform1f(U[k], u[k]);
+  gl.drawArrays(gl.POINTS, 0, obj.count);
+  const c = cv.getContext('2d');
+  c.clearRect(0, 0, w, h); c.drawImage(glCv, 0, glCv.height - h, w, h, 0, 0, w, h);
+}
+function drawWave(cv, t) {
+  const [W, H] = fit(cv), c = cv.getContext('2d'), gap = 4.5 * DPR;
+  const n = Math.floor(W / gap), head = calm.matches ? .5 : (t / 850) % 1.35 - .12, wide = calm.matches ? .4 : .17;
+  c.clearRect(0, 0, W, H);
+  for (let i = 0; i < n; i++) {
+    const x = i / n, e = Math.exp(-(((x - head) / wide) ** 2)), a = abs(sin(i * 1.73 + t * .011) * .6 + sin(i * .61 - t * .008) * .4);
+    const h = max(2 * DPR, H * e * (.25 + .75 * a));
+    const rgb = x < .5 ? mix([62, 214, 255], [139, 104, 255], x * 2) : mix([139, 104, 255], [255, 104, 184], x * 2 - 1);
+    c.fillStyle = `rgba(${rgb.map(Math.round)},${.16 + .84 * e})`;
+    c.fillRect(i * gap, (H - h) / 2, 2 * DPR, h);
+  }
+}
+
+/* ---------- Boucle ---------- */
+const orb = {obj: shape('orb'), gone: 1, from: 1, to: 0, t0: 0, ms: 900, seen: true};
+let active = null, old = null, thinking = false, raf = 0, last = 0;
+const wake = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(tick); };
+const moveOrb = (to, ms) => { Object.assign(orb, {from: orb.gone, to, ms, t0: performance.now(), seen: true}); wake(); };
+function tick(now) {
+  raf = 0;
+  const dt = min(50, max(0, now - last)), still = calm.matches; last = now;
+  if (orb.seen) {
+    const k = still ? 1 : min(1, max(0, (now - orb.t0) / orb.ms));
+    orb.gone = orb.from + (orb.to - orb.from) * k;
+    const b = $('#orb'), s = b.offsetWidth / 2;
+    paint($('#orbCv'), orb.obj, {x: b.offsetLeft + s, y: b.offsetTop + s, unit: s, gone: orb.gone, rot: still ? .4 : now / 5200, tilt: .25, px: 1});
+    if (k === 1 && orb.to === 1) orb.seen = false;
+  }
+  if (thinking) drawWave($('#think canvas'), now - thinking);
+  for (const c of [active, old]) if (c?.busy) drawWave(c.wave, now - c.born);
+  if (active?.obj) {
+    const c = active, w = c.el.clientWidth, text = c.el.querySelector('.txt').offsetTop;
+    const room = c.room = c.room && !still ? c.room + (text - c.room) * min(1, dt / 180) : text;
+    if (!c.hold) c.t += dt / 1000;
+    c.lit = still ? c.to : c.lit + (c.to - c.lit) * min(1, dt / 160);
+    paint(c.cv, c.obj, {x: w / 2, y: room / 2 + 10, unit: min(room / 2 * .84, w * .37), t: still ? 0 : c.t, form: still ? 1 : min(1, (now - c.born) / 950), lit: c.lit, ...c.pose(still ? 0 : c.t)});
+  }
+  if (!still && (orb.seen || thinking || active?.obj || active?.busy || old?.busy)) wake();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(); });
+calm.addEventListener('change', wake);
+
+/* ---------- Cartes ---------- */
+const ruler = document.createElement('canvas').getContext('2d');
+function card({bg, ink = '#fff', kind = '', obj, pose = () => ({}), body = ''}) {
+  const el = document.createElement('article');
+  el.className = 'card ' + kind; el.style.cssText = `--bg:${bg};--ink:${ink}`;
+  el.innerHTML = `${obj ? '<canvas aria-hidden="true"></canvas>' : ''}<div class="body">${body}</div><div class="txt"><p class="big"></p><p class="sub"></p></div><div class="acts"></div>`;
+  const c = {el, obj, pose, cv: el.firstElementChild, wave: el.querySelector('.wave'), t: 0, lit: 1, to: 1, born: 0, iv: 0};
+  c.big = s => {
+    const b = el.querySelector('.big'), one = s.length < 15;   // court : une ligne, aussi grand que possible
+    b.textContent = s; b.style.whiteSpace = one ? 'nowrap' : '';
+    ruler.font = `700 100px ${FONT}`;
+    b.style.setProperty('--fs', (one ? min(84, Math.floor((deck.clientWidth - 52) / (ruler.measureText(s).width / 100 - .035 * s.length))) : 36) + 'px');
+  };
+  c.say = (big, sub, ...acts) => {
+    c.big(big); el.querySelector('.sub').textContent = sub;
+    el.querySelector('.acts').replaceChildren(...acts.map(([label, run]) => Object.assign(document.createElement('button'), {type: 'button', textContent: label, onclick: run})));
+    if (c === active) { $('#live').textContent = `${big}. ${sub}`; wake(); }
+  };
+  // Travail simulé : tick(ms écoulées) renvoie true quand c'est fini
+  c.work = (tick, every = 100) => {
+    clearInterval(c.iv);
+    const t0 = Date.now(), go = () => { if (tick(Date.now() - t0)) c.rest(); };
+    c.busy = !!c.wave; el.classList.remove('idle'); c.iv = setInterval(go, every); go(); wake();
+  };
+  c.rest = () => { clearInterval(c.iv); c.busy = false; el.classList.add('idle'); };
+  return c;
+}
+const sway = (a, tilt = 0) => t => ({rot: a * sin(t * .5 + .6), tilt});
+const num = s => parseFloat(s.replace(',', '.'));
+const euros = n => n.toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+const sec = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+
+const answers = {
+  code() {
+    const row = (at, n, s, k = '') => `<div class="${k}" data-at="${at}"><i>${n}</i>${s}</div>`;
+    const c = card({bg: '#16233d', kind: 'code', body: `<div class="bar"><i></i><i></i><i></i>OpenCode · dossier de test</div><canvas class="wave" aria-hidden="true"></canvas>
+<div class="file" data-at="500">panier.js<b>+1</b><b>−1</b></div><div class="file" data-at="1700">panier.test.js<b>+3</b><b>−0</b></div>
+<pre>${row(700, 12, '  const total = articles')}${row(1000, 13, '−   .reduce((s, a) => s + a.prix)', 'm')}${row(1300, 13, '+   .reduce((s, a) => s + a.prix, 0)', 'p')}${row(1500, 14, '  return total.toFixed(2)')}${row(1900, 41, "+ test('panier vide', () => {", 'p')}${row(2050, 42, "+   egal(total([]), '0.00')", 'p')}${row(2200, 43, '+ })', 'p')}</pre>`});
+    const run = () => {
+      c.el.classList.remove('dim');
+      c.say('0/12', 'tests en cours', ['Arrêter', () => { c.rest(); c.el.classList.add('dim'); c.say('Arrêté', 'aucun fichier modifié', ['Relancer', run]); }]);
+      c.work(ms => {
+        c.el.querySelectorAll('[data-at]').forEach(e => e.classList.toggle('in', ms >= e.dataset.at));
+        c.big(min(12, max(0, Math.floor((ms - 2200) / 110))) + '/12');
+        if (ms < 3700) return;
+        c.say('12/12', 'tests réussis, à toi de valider',
+          ['Valider', () => c.say('Validé', 'correction gardée, 12 tests sur 12')],
+          ['Annuler', () => { c.el.classList.add('dim'); c.say('Annulé', 'aucun fichier modifié', ['Relancer', run]); }]);
+        return true;
+      });
+    };
+    run(); return c;
+  },
+  timer(s) {
+    const m = s.match(/(\d+(?:[.,]\d+)?)\s*(h|s|m)?/), total = min(86400, Math.round((m && num(m[1]) || 7) * ({h: 3600, s: 1}[m?.[2]] || 60)) || 420);
+    const c = card({bg: '#0d2b1d', obj: shape('candle'), pose: t => ({rot: t * .12, tilt: .2, amb: .3})});
+    let left = total * 1000, end;
+    const show = () => { const n = Math.ceil(left / 1000); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+    const stop = ['Annuler', () => { c.rest(); c.hold = false; c.to = 0; c.say('Annulé', 'minuteur arrêté à ' + show(), ['Relancer', () => { left = total * 1000; run(); }]); }];
+    const run = () => {
+      end = Date.now() + left; c.hold = false; c.to = 1;
+      c.say(show(), 'déjà lancé', ['Pause', () => { left = max(0, end - Date.now()); c.rest(); c.hold = true; c.say(show(), 'en pause', ['Reprendre', run], stop); }], stop);
+      c.work(() => {
+        left = max(0, end - Date.now()); c.big(show());
+        if (!left) { c.to = 0; c.say('Terminé', 'le temps est écoulé', ['Relancer', () => { left = total * 1000; run(); }]); return true; }
+      }, 200);
+    };
+    run(); return c;
+  },
+  home(s) {
+    const c = card({bg: '#f3ead9', ink: '#1d1913', obj: shape('bulb'), pose: sway(.5, .12)});
+    const set = (on, sub) => { salon = on; c.to = +on; c.say(on ? 'Salon allumé' : 'Salon éteint', sub, on ? ['Éteindre', () => set(false, 'confirmé par toi')] : ['Rallumer', () => set(true, 'confirmé par toi')]); };
+    const on = /allum/.test(s);
+    c.lit = c.to = +salon;
+    if (on === salon) set(on, 'rien à changer');
+    else if (on) c.say('Allumer le salon ?', 'confirmation avant action', ['Allumer', () => set(true, 'confirmé par toi')], ['Garder éteint', () => set(false, 'rien n’a changé')]);
+    else c.say('Éteindre le salon ?', 'confirmation avant action', ['Éteindre', () => set(false, 'confirmé par toi')], ['Garder allumé', () => set(true, 'rien n’a changé')]);
+    return c;
+  },
+  deploy() {
+    const steps = [['Installing', 1200], ['Building', 1900], ['Deploying', 1400], ['Deployed', 0]];
+    const c = card({bg: '#171717', kind: 'ship', body: `<canvas class="wave" aria-hidden="true"></canvas><ol>${steps.map(([n]) => `<li><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></svg>${n}<time></time></li>`).join('')}</ol>
+<div class="site"><b>Ma boutique</b><small>exemple de page, rien n’est publié</small><div><i></i><i></i><i></i></div></div>`});
+    const view = on => { c.el.classList.toggle('seen', on); c.say('Le site est en ligne.', 'en 4,5 s', [on ? 'Voir les étapes' : 'Voir le résultat', () => view(!on)]); };
+    const run = () => {
+      let now = '';
+      c.say('Déploiement…', 'environ 5 secondes', ['Arrêter', () => { c.rest(); c.say('Arrêté', `pendant ${now}, rien n’est en ligne`, ['Relancer', run]); }]);
+      c.work(ms => {
+        let t = ms;
+        c.el.querySelectorAll('li').forEach((li, i) => {
+          const d = steps[i][1], ok = t >= d, live = t >= 0 && !ok;
+          li.className = ok ? 'ok' : live ? 'run' : '';
+          li.lastChild.textContent = t >= 0 && d ? sec(min(t, d)) : '';
+          if (live) now = steps[i][0];
+          t -= d;
+        });
+        if (ms >= 4500) { view(false); return true; }
+      });
+    };
+    run(); return c;
+  },
+  price(s) {
+    const [p, v] = readPrice(s), cut = Math.round(v * p) / 100;
+    const c = card({bg: '#ffd9e6', ink: '#1a0a11', obj: shape('tag', `−${String(p).replace('.', ',')} %`), pose: t => ({rot: .38 * sin(t * .55 + .5), swing: .045 * sin(t * .9), amb: .35})});
+    c.say(euros(v - cut), `tu économises ${euros(cut)}`); return c;
+  },
+  moon() {
+    const c = card({bg: '#ddd7f2', ink: '#17132a', obj: shape('moon'), pose: t => ({rot: t * .07, tilt: .1, amb: .13, px: 1.5})});
+    c.say('384\u00a0400\u00a0km', 'la distance moyenne entre la Terre et la Lune'); return c;
+  },
+  free() {
+    const c = card({bg: '#ddd7f2', ink: '#17132a', obj: shape('orb', [.2, .15, .38], 20000), pose: t => ({rot: t * .2, tilt: .25, px: 1.3})});
+    c.say('Ici, JARVIS te répondra.', 'maquette : aucune IA n’est branchée'); return c;
+  },
+  error() {
+    const c = card({bg: '#f4f4f2', ink: '#16171a', obj: shape('ask'), pose: sway(.55)});
+    c.say('Je ne sais pas faire ça.', 'essaie plutôt une demande que je connais', ['Minuteur 7 minutes', () => ask('Minuteur 7 minutes')]); return c;
+  }
+};
+// « 30 % sur 89 € » ou « 89 € moins 30 % » → [30, 89]
+const readPrice = s => { const p = s.match(/(\d+(?:[.,]\d+)?)\s*%/), v = p && s.replace(p[0], '').match(/\d+(?:[.,]\d+)?/); return v && [num(p[1]), num(v[0])]; };
+let salon = true;
+function route(text) {
+  const s = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), price = readPrice(s);
+  const kind = /\blune\b/.test(s) ? 'moon' : price ? (price[0] <= 100 ? 'price' : 'error')
+    : /minuteur|timer|chrono|\d\s*(min|sec|heure)/.test(s) ? 'timer' : /salon|lumiere/.test(s) ? 'home'
+    : /deploi|deploy|en ligne|publie/.test(s) ? 'deploy' : /\bbug|\bcode\b|corrige|opencode/.test(s) ? 'code'
+    : /^(ouvre|ferme|allume|eteins|lance|envoie|appelle|supprime|achete|commande|reserve|mets|joue)\b/.test(s) ? 'error' : 'free';
+  return answers[kind](s);
+}
+
+/* ---------- Envoi ---------- */
+let run = 0;
+const drop = c => { if (!c) return; c.rest(); c.el.classList.add('gone'); setTimeout(() => c.el.remove(), 800); };
+async function ask(text) {
+  text = text.trim();
+  if (!text || thinking) return;
+  const id = ++run;
+  input.value = ''; input.blur();
+  if (!app.classList.contains('talk')) moveOrb(1, 600);
+  drop(old); old = active; active = null;
+  if (old) { old.el.classList.replace('on', 'old'); old.el.inert = true; }
+  $('#bub span').textContent = text;
+  app.classList.add('talk', 'wait'); thinking = performance.now(); wake();
+  await wait(60);                       // laisse peindre l'onde avant de calculer les points
+  const c = route(text);
+  c.el.inert = true; $('#think').before(c.el);
+  await wait(790);
+  if (id !== run) { c.rest(); c.el.remove(); return; }
+  thinking = false; active = c; c.born = performance.now();
+  app.classList.remove('wait'); c.el.inert = false; c.el.classList.add('on');
+  $('#live').textContent = c.el.querySelector('.txt').innerText; wake();
+}
+function restart() {
+  run++; thinking = false; salon = true;
+  drop(old); drop(active); old = active = null;
+  app.classList.remove('talk', 'wait'); $('#live').textContent = '';
+  moveOrb(0, 900);
+}
+let noteId;
+const note = s => { clearTimeout(noteId); $('#badge').textContent = s; noteId = setTimeout(() => $('#badge').textContent = 'Maquette · fausses réponses', 2400); };
+$('#form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+$('#again').addEventListener('click', restart);
+$('#mic').addEventListener('click', () => note('Micro pas branché dans la maquette'));
+$('#plus').addEventListener('click', () => note('Fichiers pas branchés dans la maquette'));
+$('#sug').append(...['Corrige ce bug', 'Minuteur 7 minutes', 'Éteins le salon', 'Déploie le site', '30 % sur 89 €'].map(s => Object.assign(document.createElement('button'), {type: 'button', textContent: s, onclick: () => ask(s)})));
+
+/* ---------- Taille et clavier ---------- */
+let tall = 0, wide = 0;
+function layout() {
+  const v = window.visualViewport, h = v ? v.height : innerHeight;
+  if (innerWidth !== wide) { wide = innerWidth; tall = 0; }
+  tall = max(tall, h);
+  const kb = document.activeElement === input && h < tall - 120;
+  app.classList.toggle('kb', kb);
+  app.style.setProperty('--vh', h + 'px'); app.style.top = (v ? v.offsetTop : 0) + 'px';
+  const room = deck.clientHeight;
+  app.style.setProperty('--H', Math.round(kb ? room : min(h * .62, room - 80)) + 'px');
+  wake();
+}
+(window.visualViewport || window).addEventListener('resize', layout);
+window.visualViewport?.addEventListener('scroll', layout);
+window.addEventListener('resize', layout);
+input.addEventListener('blur', () => setTimeout(layout, 60));
+layout(); moveOrb(0, 900);
+[['bulb'], ['candle'], ['tag', '−30 %'], ['moon'], ['ask']].reduce((p, a) => p.then(() => wait(120)).then(() => shape(...a)), wait(1000));
+window.claude?.hot?.snapshot?.(() => ({q: input.value}));
+window.claude?.hot?.ready?.(d => { if (d?.q) input.value = d.q; });
+}
+</script>
+</body>
+</html>
