@@ -6624,6 +6624,35 @@ def _volume_get_interface():
         return None
 
 
+def _duree_dite(secondes):
+    """90 -> « 1 minute 30 », 7200 -> « 2 heures »."""
+    h, m, s = secondes // 3600, secondes % 3600 // 60, secondes % 60
+    mots = [f"{n} {mot}{'s' if n > 1 else ''}" for n, mot in ((h, "heure"), (m, "minute"), (s, "seconde")) if n]
+    return f"{m} minute{'s' if m > 1 else ''} {s}" if m and s and not h else " ".join(mots)
+
+
+def _armer_minuterie(nom, duree):
+    """(Re)lance la sonnerie de la minuterie `nom` dans `duree` secondes."""
+    def _sonner():
+        _minuteries.pop(nom, None)
+        import random
+        reponses = [
+            f"{nom_utilisateur()}, le protocole de compte à rebours est arrivé à échéance.",
+            f"{nom_utilisateur()}, la temporisation est terminée. J'espère que vous n'avez rien oublié.",
+            f"Alerte : Le minuteur a atteint zéro. Tout est en ordre, {nom_utilisateur()} ?",
+            f"Fin du décompte, {nom_utilisateur()}. Je reste à votre entière disposition."
+        ]
+        loop2 = asyncio.new_event_loop()
+        loop2.run_until_complete(parler(random.choice(reponses), urgent=True))
+        loop2.close()
+
+    timer = threading.Timer(duree, _sonner)
+    timer.daemon = True
+    timer.fin = time.time() + duree
+    timer.start()
+    _minuteries[nom] = timer
+
+
 async def resoudre_extras_locaux(texte):
     global LAST_SHOWN_RESTAURANTS
     """
@@ -6637,7 +6666,7 @@ async def resoudre_extras_locaux(texte):
     # ══ MINUTERIE ══════════════════════════════════════════════
     # L'arrêt d'abord : « annule minuteur » contient « minuteur » et tombait dans la création.
     if any(k in t for k in ["annuler minuteur", "annule minuteur", "annule le minuteur", "stop minuteur", "stop le minuteur",
-                             "annuler minuterie", "annule le timer", "arrête le minuteur", "arrête le minute",
+                             "annuler minuterie", "annule le timer", "supprime le minuteur", "arrête le minuteur", "arrête le minute",
                              "stop le chrono", "arrête le chrono"]):
         if CONNECTED_CLIENTS:
             async def _send_stop():
@@ -6652,6 +6681,23 @@ async def resoudre_extras_locaux(texte):
             return f"Minuteur arrêté, {nom_utilisateur()}."
         return "Aucun minuteur actif."
 
+    # Ajouter ou retirer du temps, avant la création pour la même raison. « Ajoute UN minuteur » en crée un.
+    _sens = (1 if re.search(r"\b(?:r?ajoute|augmente)", t) else
+             -1 if re.search(r"\b(?:retire|enl[èe]ve|diminue)", t) else 0)
+    _ecart = _parse_duree_secondes(t) if _sens else None
+    if _ecart and not re.search(r"\bune? (?:autre |nouveau |nouvelle )?(?:minuteur|minuterie|timer)", t):
+        if _minuteries:
+            nom, timer = list(_minuteries.items())[-1]
+            reste = round(timer.fin - time.time()) + _sens * _ecart
+            if reste <= 0:
+                return f"Il reste moins de {_duree_dite(_ecart)} : je ne change rien."
+            timer.cancel()
+            _armer_minuterie(nom, reste)
+            send_web_broadcast_sync({"action": "timer_set", "duration": reste})
+            return f"{'Ajouté' if _sens > 0 else 'Retiré'} : il reste {_duree_dite(reste)}."
+        if re.search(r"minuteur|minuterie|timer", t):
+            return "Aucun minuteur actif."
+
     if any(k in t for k in ["minuteur", "minuterie", "timer", "rappelle-moi dans",
                              "rappelle moi dans", "alarme dans", "alerte dans",
                              "lance un minuteur", "active le minuteur",
@@ -6665,52 +6711,9 @@ async def resoudre_extras_locaux(texte):
                     await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
                 lancer_tache_arriere_plan(_send_timer())
 
-            # Ancienne logique de sonnerie conservée pour la voix (Style Iron Man)
-            nom = f"timer_{len(_minuteries)+1}"
-            def _sonner(nom=nom, duree=duree):
-                _minuteries.pop(nom, None)
-                import random
-                reponses = [
-                    f"{nom_utilisateur()}, le protocole de compte à rebours est arrivé à échéance.",
-                    f"{nom_utilisateur()}, la temporisation est terminée. J'espère que vous n'avez rien oublié.",
-                    f"Alerte : Le minuteur a atteint zéro. Tout est en ordre, {nom_utilisateur()} ?",
-                    f"Fin du décompte, {nom_utilisateur()}. Je reste à votre entière disposition."
-                ]
-                loop2 = asyncio.new_event_loop()
-                loop2.run_until_complete(parler(random.choice(reponses), urgent=True))
-                loop2.close()
-
-            timer = threading.Timer(duree, _sonner)
-            timer.daemon = True
-            timer.start()
-            _minuteries[nom] = timer
-
-            mins = duree // 60
-            return f"Minuteur de {mins} minutes activé. Affichage HUD en cours."
+            _armer_minuterie(f"timer_{len(_minuteries)+1}", duree)
+            return f"Minuteur de {_duree_dite(duree)} activé. Affichage HUD en cours."
         return "Précisez la durée, par exemple : 'Mets un minuteur de 10 minutes'."
-
-    # AJOUTER / RETIRER DU TEMPS
-    if any(k in t for k in ["ajoute", "rajoute", "augmente"]) and "minute" in t:
-        try:
-            extra = int(re.search(r'\d+', t).group()) * 60
-            if CONNECTED_CLIENTS:
-                async def _send_add():
-                    msg = json.dumps({"action": "timer_add", "duration": extra})
-                    await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-                lancer_tache_arriere_plan(_send_add())
-            return f"J'ai ajouté {extra//60} minutes au minuteur."
-        except: pass
-
-    if any(k in t for k in ["retire", "enlève", "diminue", "supprime"]) and "minute" in t:
-        try:
-            less = int(re.search(r'\d+', t).group()) * 60
-            if CONNECTED_CLIENTS:
-                async def _send_rem():
-                    msg = json.dumps({"action": "timer_remove", "duration": less})
-                    await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-                lancer_tache_arriere_plan(_send_rem())
-            return f"J'ai retiré {less//60} minutes au minuteur."
-        except: pass
 
     if any(k in t for k in ["minuteur actif", "minuteries actives", "combien de minuteurs"]):
         if _minuteries:

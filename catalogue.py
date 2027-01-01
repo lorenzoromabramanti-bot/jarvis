@@ -81,8 +81,7 @@ CAPACITES = {
         actions=["prisme_rgb", "ha_alarme", "ha_anniversaires", "ha_aspirateur", "ha_batterie",
                  "ha_consommation", "ha_energie", "ha_humidite", "ha_lumiere",
                  "ha_oeufs", "ha_prise", "ha_scene", "ha_simulation",
-                 "ha_temperature", "ha_thermostat", "ha_tiktok", "ha_verrou",
-                 "alerte_meteo", "meteo", "get_meteo"],
+                 "ha_temperature", "ha_thermostat", "ha_tiktok", "ha_verrou"],
     ),
     "media": dict(
         titre="Musique et vidéo",
@@ -162,7 +161,8 @@ CAPACITES = {
         titre="Vie quotidienne",
         description="Météo, résultats sportifs, recettes, agenda.",
         reglages=[], capacites=[], niveau=3, avance=False, defaut=True,
-        actions=["sport_classement", "sport_live", "sport_resultats",
+        actions=["alerte_meteo", "meteo", "get_meteo",   # service public : aucun besoin de Home Assistant
+                 "sport_classement", "sport_live", "sport_resultats",
                  "afficher_recette", "read_calendar", "create_doc",
                  "create_sheet", "write_doc", "whatsapp_appel"],
     ),

@@ -17,15 +17,19 @@ yourself: see [ios/README.md](ios/README.md).
 **JARVIS on a small always-on Linux PC**, without a screen or microphone. It answers your phone even when
 your main PC is off: see [SERVEUR.md](SERVEUR.md).
 
+**New cards:** the weather, with sun, clouds, rain, snow or a storm, today and the next two days; your
+homework from Pronote, tests marked; and a sports car in dots, because why not.
+
 **New commands** (in French): "allume mon PC" wakes a PC on your network, once it is set up; "mon
 anniversaire est le 3 mai 2012" gets you a birthday card with one candle per year; "combien de
 téléchargements" reads JARVIS's public counter.
 
-**Also fixed:** "annule le minuteur" asked for a duration instead of stopping the timer; on Linux, the
-interface did not start.
+**Also fixed:** "météo de demain" gave the current temperature; "annule le minuteur" asked for a duration
+instead of stopping the timer; "ajoute 2 minutes" now really moves the alarm; on Linux, the interface did
+not start.
 
 **Good to know:** anyone on your Tailscale network can control JARVIS without a password. Never use
-`tailscale funnel`. Saying "ajoute 2 minutes" does not move a running timer yet.
+`tailscale funnel`.
 
 ---
 
@@ -47,12 +51,17 @@ installer soi-même : voir [ios/README.md](ios/README.md).
 **JARVIS sur un petit PC Linux toujours allumé**, sans écran ni micro. Il répond à ton téléphone même quand
 ton PC est éteint : voir [SERVEUR.md](SERVEUR.md).
 
+**De nouvelles cartes :** la météo, avec soleil, nuages, pluie, neige ou orage, pour aujourd'hui et les deux
+jours suivants ; tes devoirs Pronote, avec les contrôles signalés ; et une voiture de sport en points, pour
+le plaisir.
+
 **Nouvelles demandes :** « allume mon PC » réveille un PC de ton réseau, une fois réglé ; « mon anniversaire
 est le 3 mai 2012 » te vaut une carte avec une bougie par an ; « combien de téléchargements » lit le
 compteur public de JARVIS.
 
-**Aussi corrigé :** « annule le minuteur » demandait une durée au lieu de l'arrêter ; sous Linux,
-l'interface ne se lançait pas.
+**Aussi corrigé :** « météo de demain » donnait la température du moment ; « annule le minuteur » demandait
+une durée au lieu de l'arrêter ; « ajoute 2 minutes » décale enfin la sonnerie ; sous Linux, l'interface ne
+se lançait pas.
 
 **À savoir :** tout appareil de ton réseau Tailscale peut piloter JARVIS sans mot de passe. N'utilise jamais
-`tailscale funnel`. « Ajoute 2 minutes » ne décale pas encore un minuteur en cours.
+`tailscale funnel`.

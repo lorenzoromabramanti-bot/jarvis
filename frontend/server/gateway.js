@@ -332,7 +332,7 @@ function attendreReponse(reponses, timeoutMs = 5000) {
   });
 }
 
-function resoudreReponse(responseType, valeur) {
+function resoudreReponse(responseType, valeur, refus = null) {
   const file = attenteParType.get(responseType);
   if (!file || !file.length) return false;
   const entree = file.shift();
@@ -344,7 +344,7 @@ function resoudreReponse(responseType, valeur) {
     const f = attenteParType.get(t);
     if (f) { const i = f.indexOf(entree); if (i >= 0) f.splice(i, 1); }
   }
-  entree.resolve(valeur);
+  if (refus) entree.reject(refus); else entree.resolve(valeur);
   return true;
 }
 
@@ -422,6 +422,13 @@ function connecter() {
         || msg.type === 'agent_model_updated') {
       if (resoudreReponse(msg.type, msg)) return;
     }
+    // Fonction desactivee : JARVIS repond par ce type-la, pas par celui qu'on attend. Sans ce relais, la page
+    // attendait jusqu'au delai au lieu de dire pourquoi.
+    if (msg.type === 'capacite_desactivee') {
+      const attendus = MESSAGES_AUTORISES[msg.demande]?.reponse;
+      if (attendus) resoudreReponse([attendus].flat()[0], null, Object.assign(new Error(msg.message), { desactivee: true }));
+      return;
+    }
     // Reponses des messages passes par jarvis.send (liste blanche).
     // Si personne n'attend, on ne bloque pas : le message continue son chemin.
     if (REPONSES_ATTENDUES.has(msg.type) && resoudreReponse(msg.type, msg)) return;
@@ -479,7 +486,7 @@ function connecter() {
         break;
       case 'timer_start':
       case 'timer_stop':
-        // timer_add / timer_remove ne sont pas relayes : main2.py ne decale pas la sonnerie, l'ecran mentirait.
+      case 'timer_set':       // temps ajoute ou retire : le nouveau reste, en secondes
         broadcastEvent('minuteur', { ordre: msg.action.slice(6), duree: msg.duration });
         break;
       case 'set_theme':

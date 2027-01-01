@@ -7,10 +7,10 @@ export const FONT = '"Archivo","Helvetica Neue",Arial,sans-serif';
 
 /* ---------- Nuages de points ----------
    Un point = position, normale, couleur, hasard + genre.
-   Genres : 0 surface éclairée, 1 flamme, 2 volume (sphère), 3 mat, 4 verre qui s'allume, 5 filament */
+   Genres : 0 surface éclairée (0.4 : sans poussière), 1 flamme, 2 volume (sphère), 3 mat, 4 verre qui s'allume, 5 filament, 6 ce qui tombe */
 function cloud(fill) {
   const d = [];
-  fill((p, n, c, kind, a = rnd()) => d.push(...p, ...n, ...c, rnd(), a, rnd(), kind));
+  fill((p, n, c, kind, a = rnd(), h = rnd()) => d.push(...p, ...n, ...c, h, a, rnd(), kind));
   return {data: new Float32Array(d), count: d.length / 13};
 }
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
@@ -113,6 +113,97 @@ const shapes = {
       }
     }
   }),
+  // Ciel : 'soleil', 'eclaircies', 'nuages', 'pluie', 'neige', 'orage', 'brume'
+  sky: type => cloud(add => {
+    const boules = [[-.52, -.06, 0, .3], [-.2, .14, .05, .4], [.22, .22, 0, .46], [.58, 0, 0, .33], [.05, -.1, .22, .36], [.3, -.1, .2, .32], [-.3, -.12, .15, .3]];
+    // Rien ne cache rien dans ce rendu : ce qui passe derrière le nuage de devant n'est simplement pas dessiné
+    const derriere = (X, Y, e) => (x, y) => (y - Y) / e > -.34 && boules.some(b => hypot((x - X) / e - b[0], (y - Y) / e - b[1]) < b[3] * .97);
+    const soleil = (x, y, R, n, devant) => {
+      const poser = (p, ...q) => { if (!devant?.(p[0], p[1])) add(p, ...q); };
+      for (let i = 0; i < n; i++) { const p = onBall(); poser([x + p[0] * R, y + p[1] * R, p[2] * R], p, mix([1, .62, .1], [1, .86, .3], p[1] * .5 + .5), 3); }
+      for (let i = 0; i < n * .5; i++) {                                  // rayons
+        const b = Math.floor(rnd() * 12), a = b / 12 * 2 * PI, u = rnd(), d = R * (1.22 + u * (b % 2 ? .28 : .45)), l = (rnd() - .5) * .1 * R * (1.3 - u);
+        poser([x + cos(a) * d - sin(a) * l, y + sin(a) * d + cos(a) * l, (rnd() - .5) * .05], [0, 0, 1], [1, .72, .2], 3);
+      }
+    };
+    const nuage = (x, y, e, n, clair, ombre, z0 = .25, devant) => {
+      for (let i = 0, garde = 0; i < n && garde < n * 8; garde++) {
+        const k = Math.floor(rnd() * boules.length), b = boules[k], u = onBall(), p = [b[0] + u[0] * b[3], b[1] + u[1] * b[3], b[2] + u[2] * b[3]];
+        if (p[1] < -.32 || boules.some((c, j) => j !== k && hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) < c[3] * .97)) continue;
+        i++;
+        const q = [x + p[0] * e, y + p[1] * e, p[2] * e + z0];
+        if (!devant?.(q[0], q[1])) add(q, u, mix(ombre, clair, step(-.35, .45, p[1])), .4);
+      }
+    };
+    const flocons = () => { for (let g = 0; g < 260; g++) { const x = (rnd() - .5) * 1.6, z = (rnd() - .5) * .5, h = rnd(); for (let j = 0; j < 14; j++) { const u = onBall(); add([x + u[0] * .016, u[1] * .016, z + u[2] * .016], [0, 0, 1], [1, 1, 1], 6, .03, h); } } };
+    const blanc = [1, 1, 1], gris = [.72, .78, .86];
+    if (type === 'soleil') soleil(0, 0, .58, 30000);
+    else if (type === 'eclaircies') { soleil(.38, .36, .4, 20000, derriere(-.12, -.22, .95)); nuage(-.12, -.22, .95, 42000, blanc, gris); }
+    else if (type === 'nuages') { nuage(.32, .36, .6, 18000, [.9, .93, .97], [.62, .69, .78], .25, derriere(-.1, -.14, 1.05)); nuage(-.1, -.14, 1.05, 46000, blanc, gris); }
+    else if (type === 'brume') { nuage(0, .3, .9, 34000, blanc, gris); for (let i = 0; i < 9000; i++) { const b = Math.floor(rnd() * 4), u = rnd() * 2 - 1; add([u * (.95 - b * .12), -.2 - b * .2 + sin(u * 5 + b) * .035 + (rnd() - .5) * .05, .1], [0, 0, 1], [.55, .6, .68], 2, .9 * (1 - u * u)); } }
+    else {
+      nuage(0, .34, 1, 44000, type === 'neige' ? blanc : [.86, .9, .96], type === 'neige' ? gris : [.42, .48, .58]);
+      if (type === 'neige') flocons(); else gouttes();
+      if (type === 'orage') {
+        const z = [[.1, .06], [-.14, -.42], [.06, -.4], [-.1, -.95], [.34, -.26], [.12, -.28], [.3, .06]];   // éclair
+        const dedans = (x, y) => { let d = false; for (let i = 0, j = z.length - 1; i < z.length; j = i++) if ((z[i][1] > y) !== (z[j][1] > y) && x < (z[j][0] - z[i][0]) * (y - z[i][1]) / (z[j][1] - z[i][1]) + z[i][0]) d = !d; return d; };
+        for (let i = 0; i < 9000;) { const x = rnd() * .5 - .15, y = .06 - rnd() * 1.02; if (dedans(x, y)) { add([x, y, .5], [0, 0, 1], mix([1, .7, .1], [1, .92, .45], rnd()), 3); i++; } }
+      }
+    }
+    // De petits traits. Le même hasard pour tout le trait, sinon il se défait en tombant.
+    function gouttes() { for (let g = 0; g < 170; g++) { const x = (rnd() - .5) * 1.5, z = (rnd() - .5) * .5, h = rnd(); for (let j = 0; j < 16; j++) add([x, -.02 - j * .007, z], [0, 0, 1], [.5, .76, 1], 6, .6, h); } }
+  }),
+  // Crayon posé de travers, pour les devoirs
+  pencil: () => cloud(add => {
+    const a = 1.02, tourne = ([x, y, z]) => [x * cos(a) + y * sin(a), y * cos(a) - x * sin(a), z], ici = (p, n, ...q) => add(tourne(p), tourne(n), ...q);
+    lathe(ici, (y, t) => .155 / max(cos((t % (PI / 3)) - PI / 6), .5) * .92, -.62, .62, 24000, (y, t) => Math.floor(t / (PI / 3)) % 2 ? [1, .74, .16] : [1, .82, .3], 0);
+    lathe(ici, y => .155 * (1 - (y - .62) / .36), .62, .87, 5000, () => [.95, .8, .6], 0);
+    lathe(ici, y => .155 * (1 - (y - .62) / .36), .87, .975, 1200, () => [.2, .2, .24], 0);
+    lathe(ici, y => .158 + .006 * sin(y * 120), -.78, -.62, 4000, () => [.75, .78, .82], 0);
+    lathe(ici, y => .15 * sqrt(max(0, 1 - ((-.78 - y) / .17) ** 4)), -.95, -.78, 3600, () => [.95, .5, .56], 0);
+  }),
+  // Voiture de sport, sans marque. x = longueur (l'avant à droite), z = largeur
+  car: couleur => cloud(add => {
+    const verre = [.1, .13, .18], noir = [.07, .07, .09], roues = [-.6, .61], R = .195, sol = -.36;
+    const capot = x => -.02 + .1 * step(.98, .3, x) + .05 * step(-.25, -.8, x) - .05 * step(-.9, -1, x);
+    const large = x => .41 - .09 * step(.55, 1, x) - .05 * step(-.7, -1, x) + .02 * sin(x * 5);
+    const toit = x => capot(x) + .25 * step(.44, -.02, x) * step(-.78, -.3, x);
+    // Coque en tranches : superellipse pour chaque x, normale par différences
+    const coque = (x0, x1, bas, haut, demi, e, n, peindre) => {
+      const pt = (x, t) => { const b = bas(x), h = (haut(x) - b) / 2, c = cos(t), s = sin(t), k = (abs(c) ** e + abs(s) ** e) ** (-1 / e); return [x, b + h + h * s * k, demi(x) * c * k]; };
+      for (let i = 0; i < n; i++) {
+        const x = x0 + rnd() * (x1 - x0), t = rnd() * 2 * PI, p = pt(x, t), q = pt(x, t + .02), w = pt(min(x1, x + .012), t), v = pt(max(x0, x - .012), t);
+        const u = q.map((k, j) => k - p[j]), d = w.map((k, j) => k - v[j]);
+        let m = [u[1] * d[2] - u[2] * d[1], u[2] * d[0] - u[0] * d[2], u[0] * d[1] - u[1] * d[0]];
+        const l = hypot(...m) || 1, sens = m[1] * (p[1] - (bas(x) + haut(x)) / 2) + m[2] * p[2] < 0 ? -1 : 1;
+        m = m.map(k => k / l * sens);
+        const c = peindre(p, m); if (c) add(p, m, c, 0);
+      }
+    };
+    const arche = p => roues.some(r => hypot(p[0] - r, p[1] - sol - R) < R * 1.16) && abs(p[2]) > .2;
+    coque(-1, 1, x => sol + .09 + .05 * step(.8, 1, x) + .05 * step(-.85, -1, x), capot, large, 5, 78000, (p, m) => arche(p) && abs(m[2]) > .55 ? noir : p[0] > -.74 && p[0] < .4 && p[1] > capot(p[0]) - .03 && abs(p[2]) < large(p[0]) * .6 ? null   // caché sous l'habitacle
+      : p[1] < sol + .15 ? noir : abs(p[1] + .1) < .006 && abs(p[0]) < .5 ? mix(couleur, noir, .6)          // ligne de portière
+      : couleur);
+    coque(-.78, .44, x => capot(x) - .03, x => max(toit(x), capot(x) - .01), x => large(x) * (.86 - .22 * (toit(x) - capot(x)) / .25), 3.2, 34000, (p, m) => {
+      const h = (p[1] - capot(p[0])) / .25;
+      return h < .02 ? null : h > .86 || (abs(m[2]) > .5 && abs(p[0] + .17) < .018) ? couleur : verre;       // toit et montant, le reste vitré
+    });
+    for (let i = 0; i < 16000; i++) {                                    // avant puis arrière : deux nez fermés
+      const av = i % 2, x = av ? 1 : -1, z = (rnd() * 2 - 1) * large(x), y = sol + .14 + rnd() * (capot(x) - sol - .15);
+      add([x, y, z], [x, 0, 0], y < sol + .2 ? noir : couleur, 0);
+    }
+    for (const z of [-1, 1]) for (let i = 0; i < 700; i++) {             // phares et feux
+      add([.965 + rnd() * .03 - .07 * rnd(), -.1 + rnd() * .045, z * (.17 + rnd() * .15)], [.9, .2, z * .3], [1, .97, .8], 5);
+      add([-1.004, -.075 + rnd() * .03, z * (.1 + rnd() * .23)], [-1, .1, 0], [1, .12, .1], 5);
+    }
+    for (const r of roues) for (const z of [-1, 1]) for (let i = 0; i < 4200; i++) {
+      const t = rnd() * 2 * PI, u = sqrt(rnd()), d = u * R, y = sol + R;
+      if (i % 5 === 0) { if (sin(t) < -.45) add([r + cos(t) * R, y + sin(t) * R, z * (.27 + rnd() * .13)], [cos(t), sin(t), 0], noir, 0); continue; }   // bande de roulement, sous l'aile
+      const jante = u < .7, rayon = abs(sin(t * 2.5)) < .34 || u < .16 || u > .62;
+      add([r + cos(t) * d, y + sin(t) * d, z * (jante ? .395 : .405)], [0, .1, z], jante ? (rayon ? [.82, .84, .88] : [.16, .16, .19]) : noir, 0);
+    }
+    for (let i = 0; i < 7000; i++) { const t = rnd() * 2 * PI, u = sqrt(rnd()); add([cos(t) * u * 1.12, sol - .004, sin(t) * u * .56], [0, 1, 0], [0, 0, 0], 2, .5 * (1 - u)); }
+  }),
   tag: label => cloud(add => {
     const w = 440, h = 620;
     stencil(w, h, g => {
@@ -165,12 +256,13 @@ void main(){
   else if(k>1.5&&k<2.5){a*=r.y*(.62+.38*q.z);}
   else if(k>2.5&&k<3.5){col*=.72+.34*lum;}
   else if(k>3.5&&k<4.5){a*=mix(.3,1.,face)*mix(.6,1.,lit);col=mix(vec3(.5,.5,.52),col,lit)*(.5+.6*lum);}
-  else if(k>4.5){col=mix(vec3(.4,.37,.35),col,lit);}
+  else if(k>4.5&&k<5.5){a*=face;col=mix(vec3(.4,.37,.35),col,lit);}
+  else if(k>5.5){float s=fract(t*(.2+1.1*r.y)+r.x); q.y-=s*1.05; a*=smoothstep(0.,.12,s)*smoothstep(1.,.8,s);}   // pluie, neige
   // Formation : le haut se pose d'abord, le bas reste en poussière plus longtemps
   float e=clamp((form-.32*(1.-clamp(p.y*.5+.5,0.,1.))-.16*r.x)/.52,0.,1.), o=pow(1.-e,3.);
   q+=vec3((r.x-.5)*2.,-.35-r.z*1.3,(r.z-.5))*o; a*=smoothstep(0.,.45,e);
   // Quelques grains se détachent toujours du bas
-  float w=step(.975,r.z)*step(k,.5)*step(0.,-p.y), s=fract(t*.09+r.x); q+=vec3((r.x-.5)*.5,-.55,0.)*w*s; a*=1.-w*s;
+  float w=step(.975,r.z)*step(k,.2)*step(0.,-p.y), s=fract(t*.09+r.x); q+=vec3((r.x-.5)*.5,-.55,0.)*w*s; a*=1.-w*s;
   // Départ : poussière vers le haut
   float g=clamp(gone*1.5-r.x*.5,0.,1.); q+=vec3((r.z-.5)*3.4*g+sin(r.x*40.+g*4.)*.3*g,(1.2+r.x*3.6)*g*g+g*.4,0.); a*=pow(1.-g,1.6);
   vec2 at=mid+q.xy*unit*(1.+q.z*.1);

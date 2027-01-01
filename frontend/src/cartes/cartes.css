@@ -43,6 +43,12 @@ h1,#home p,#sug{transition:opacity .45s ease-out}
 .acts:empty{height:16px;margin:0}
 .acts button{min-height:44px;min-width:44px;padding:0 10px;font-size:14px;font-weight:600;white-space:nowrap}
 .acts button+button{font-weight:400}
+/* Devoirs : le crayon en haut, la liste dessous */
+.liste .body{display:flex;flex-direction:column;padding:158px 24px 0;-webkit-mask:linear-gradient(to top,transparent,#000 20px);mask:linear-gradient(to top,transparent,#000 20px)}
+.ligne{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;padding:7px 0;font-size:13px;line-height:1.3}
+.ligne b{font-size:15px;font-weight:700}.ligne i{font-style:normal;opacity:.72}
+.ligne span{grid-column:1/3;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ligne.controle b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:#d8324a}
 .body{position:relative;flex:1;min-height:0;margin:0 -24px 10px;overflow:hidden;transition:opacity .4s}
 .wave{display:block;width:calc(100% - 48px);height:44px;margin:0 24px;transition:opacity .4s,height .5s var(--ease)}
 .idle .wave{opacity:0}

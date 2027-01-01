@@ -3,7 +3,7 @@
 // Données externes : textContent uniquement, jamais innerHTML.
 import { appelerJarvis } from '../components/appel-jarvis.js';
 import { calm, drawWave, FONT, paint, shape } from './points.js';
-import { anniversaire, demandeOui, estEchec, lireLampe, lirePrix, norm, veutCarteAnniv } from './comprendre.js';
+import { anniversaire, ciel, demandeOui, estEchec, lireLampe, lireMeteo, lirePrix, norm, trierDevoirs, veutCarteAnniv, veutDevoirs, veutVoiture } from './comprendre.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app'); const deck = $('#deck'); const input = $('#q');
@@ -34,7 +34,9 @@ function dessiner(t) {
     c.place = c.place && !fixe ? c.place + (texte - c.place) * min(1, dt / 180) : texte;
     c.t += dt / 1000;
     c.lumiere = fixe ? c.cible : c.lumiere + (c.cible - c.lumiere) * min(1, dt / 160);
-    paint(c.toile, c.obj, { x: w / 2, y: c.place / 2 + 10, unit: min(c.place / 2 * 0.84, w * 0.37), t: fixe ? 0 : c.t,
+    // `haut` : l'objet reste en haut de la carte, au-dessus d'une liste
+    const libre = c.haut ? min(c.haut, c.place) : c.place;
+    paint(c.toile, c.obj, { x: w / 2, y: libre / 2 + 10, unit: min(libre / 2 * 0.84, w * 0.37) * (c.zoom || 1), t: fixe ? 0 : c.t,
       form: fixe ? 1 : min(1, (t - c.ne) / 950), lit: c.lumiere, ...c.pose(fixe ? 0 : c.t) });
   }
   if (!fixe && (orbe.vue || reflexion || active?.obj || active?.travaille || vieille?.travaille)) reveiller();
@@ -113,6 +115,62 @@ function demanderLampe({ allumer, quoi }, phrase) {
   return c;
 }
 
+/* ---------- cartes remplies par des données de JARVIS : météo, devoirs, anniversaire ---------- */
+// `preparer` lit les données et rend la carte. Ce que JARVIS dit pendant ce temps (demande faite au micro) est
+// gardé : si la lecture échoue, c'est sa phrase qu'on montre.
+let silence = 0; let dite = '';
+async function avecDonnees(texte, preparer, auMicro = false) {
+  reflechir(texte); const mien = run; silence = mien; dite = ''; let c;
+  try { c = await preparer(); c.suite = () => auMicro && Date.now() - c.recu < SUITE; } catch (e) {
+    c = dite ? carteTexte(texte, dite) : /pas activé/.test(e.message) ? carteErreur('Pas encore activé.', propre(e.message)) : carteErreur('JARVIS ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => avecDonnees(texte, preparer)]);
+  }
+  if (silence === mien) silence = 0;
+  if (mien === run) montrer(c);
+}
+
+const FONDS = { soleil: ['#8fc4f2', '#0e2235'], eclaircies: ['#8fc4f2', '#0e2235'], nuages: ['#8ea6bd', '#0f1b27'], brume: ['#b9c4ce', '#161d24'], neige: ['#7f97b3', '#0d1722'], pluie: ['#3d5068', '#fff'], orage: ['#2b3048', '#fff'] };
+const QUAND = ['Aujourd’hui', 'Demain', 'Après-demain'];
+async function carteMeteo({ jour, ville }) {
+  const r = await appelerJarvis('get_meteo', ville ? { ville } : {}); const m = r.data ?? r;
+  if (m?.temperature == null) return carteErreur('Pas de météo.', ville ? 'je n’arrive pas à la lire pour cette ville' : 'le service ne répond pas, réessaie dans un instant');
+  const jours = m.jours || [];
+  const c = carte({ fond: '', pose: (t) => ({ rot: 0.22 * sin(t * 0.5), tilt: 0.1, amb: 0.42, px: 1.35 }), obj: shape('sky', ciel(m.code)[0]) });
+  const voir = (i) => {
+    const j = i ? jours[i] : { ...jours[0], code: m.code }; const [genre, mots] = ciel(j.code);
+    c.obj = shape('sky', genre); c.el.style.setProperty('--bg', FONDS[genre][0]); c.el.style.setProperty('--ink', FONDS[genre][1]);
+    const suivant = (i + 1) % jours.length;
+    const bornes = j.mini == null ? '' : `, ${j.mini}° à ${j.maxi}°`; const pluie = !j.pluie ? '' : /pluie|orage|neige/.test(genre) ? ` (${j.pluie} %)` : `, pluie ${j.pluie} %`;
+    c.dire(i ? `${j.mini}° à ${j.maxi}°` : `${m.temperature}°`, `${i ? `${QUAND[i].toLowerCase()} à ` : ''}${m.ville}, ${mots}${i ? '' : bornes}${pluie}`,
+      ...(jours.length > 1 ? [[QUAND[suivant], () => voir(suivant)]] : []));
+  };
+  voir(jours[jour] ? jour : 0); return c;
+}
+
+async function carteDevoirs() {
+  const r = await appelerJarvis('get_devoirs_notes'); const tout = trierDevoirs(r);
+  if (!tout.length && r.raisons?.length) return carteErreur('Devoirs introuvables.', propre(r.raisons[0]));
+  const c = carte({ fond: '#cfe3f7', encre: '#10202f', genre: 'liste', obj: shape('pencil'), pose: (t) => ({ rot: 0.5 * sin(t * 0.6), tilt: 0.1, amb: 0.4, px: 1.35 }) });
+  const jour = (d) => { const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return n < 2 ? ['aujourd’hui', 'demain'][n] : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }); };
+  c.haut = tout.length ? 150 : 0;
+  c.el.querySelector('.body').append(...tout.slice(0, 4).map((x) => {
+    const l = document.createElement('div'); l.className = `ligne${x.controle ? ' controle' : ''}`;
+    for (const [b, t] of [['b', x.matiere || 'Matière'], ['i', jour(x.date)], ['span', `${x.controle ? 'contrôle : ' : ''}${propre(x.texte)}`]]) l.append(Object.assign(document.createElement(b), { textContent: t }));
+    return l;
+  }));
+  const n = tout.length; const k = tout.filter((x) => x.controle).length;
+  c.dire(n ? `${n} à faire` : 'Rien à faire', n ? `${k ? `dont ${k} contrôle${k > 1 ? 's' : ''}` : 'aucun contrôle annoncé'}${n > 4 ? `, les 4 premiers ici` : ''}` : 'tout est coché dans Pronote');
+  return c;
+}
+
+const PEINTURES = [['rouge', [0.86, 0.1, 0.12]], ['bleue', [0.1, 0.35, 0.9]], ['orange', [1, 0.45, 0.05]], ['blanche', [0.93, 0.93, 0.95]], ['verte', [0.08, 0.5, 0.3]]];
+let peinture = 0;
+function carteVoiture() {
+  const c = carte({ fond: '#e9e6df', encre: '#16150f', obj: shape('car', PEINTURES[peinture][1]), pose: (t) => ({ rot: t * 0.35 - 2.5, tilt: 0.22, amb: 0.28, px: 1.35 }) });
+  c.zoom = 1.18;
+  const montrerPeinture = () => { c.obj = shape('car', PEINTURES[peinture][1]); c.dire('Vroum.', `${Math.round(c.obj.count / 1000)} 000 points, version ${PEINTURES[peinture][0]}`, ['Changer la couleur', () => { peinture = (peinture + 1) % PEINTURES.length; montrerPeinture(); }]); };
+  montrerPeinture(); c.suite = () => false; return c;
+}
+
 /* ---------- anniversaire : la date est dans les réglages de JARVIS (tools/anniversaire.py) ---------- */
 function carteAnniv({ age, cestLeJour, prenom }) {
   const c = carte({ fond: '#35162f', obj: shape('cake', age), pose: (t) => ({ rot: t * 0.16, tilt: 0.34, amb: 0.42, px: 1.25 }) });
@@ -125,13 +183,9 @@ async function lireAnniv() {
   const r = await appelerJarvis('get_settings'); const d = r.data ?? r;
   const a = anniversaire(d.anniversaire); return a && a.age > 0 ? { ...a, prenom: d.user_name } : null;
 }
-async function demanderAnniv(texte) {
-  reflechir(texte); const mien = run; let c;
-  try {
-    const a = await lireAnniv();
-    c = a ? carteAnniv(a) : carteErreur('Je ne connais pas ta date.', 'écris par exemple : mon anniversaire est le 3 mai 2012');
-  } catch (e) { c = carteErreur('JARVIS ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => demanderAnniv(texte)]); }
-  if (mien === run) montrer(c);
+async function carteAnnivDemandee() {
+  const a = await lireAnniv();
+  return a ? carteAnniv(a) : carteErreur('Je ne connais pas ta date.', 'écris par exemple : mon anniversaire est le 3 mai 2012');
 }
 // Le jour même, la carte s'ouvre toute seule, une fois, si l'écran est à l'accueil
 async function feter() {
@@ -153,7 +207,10 @@ function carteMinuteur(duree) {
   const c = carte({ fond: '#0d2b1d', obj: shape('candle'), pose: (t) => ({ rot: t * 0.12, tilt: 0.2, amb: 0.3 }) });
   clearInterval(minuteur?.iv);
   minuteur = { fin: Date.now() + duree * 1000, c, iv: setInterval(battre, 200) };
-  c.dire(reste(), 'déjà lancé', ['Annuler', () => { c.dire(reste(), 'j’annule…'); envoyerDiscret('annule minuteur', c); }]);
+  const lance = () => c.dire(reste(), 'déjà lancé', ['+1 minute', () => { c.recu = Date.now(); envoyerDiscret('ajoute 1 minute au minuteur', c); }],
+    ['Annuler', () => { c.dire(reste(), 'j’annule…'); envoyerDiscret('annule minuteur', c); }]);
+  c.regler = (secondes) => { minuteur.fin = Date.now() + secondes * 1000; lance(); };
+  lance();
   c.suite = () => minuteur?.c === c && Date.now() - c.recu < SUITE;      // « minuteur activé » : la carte le montre déjà
   return c;
 }
@@ -217,6 +274,7 @@ function carteReponse(demande, reponse) {
 function recevoir(brut) {
   const texte = propre(brut);
   if (!texte || texte.startsWith('[HUD]')) return;                        // journal technique, pas une réponse
+  if (silence === run) { dite = dite ? `${dite}\n\n${texte}` : texte; return; }   // une carte de données arrive
   if (enRoute) { enRoute.suite(texte); return; }
   if (!reflexion && active?.suite(texte)) return;
   if (!reflexion) { run += 1; bulle(''); }                                // JARVIS parle de lui-même
@@ -276,9 +334,15 @@ async function envoyer(texte) {
 async function envoyerDiscret(texte, c) {          // un bouton de la carte : pas de nouvelle carte
   try { await poster(texte); } catch (e) { c.dire('JARVIS ne répond pas.', `rien n’a changé (${e.message})`); }
 }
+function preparerDonnees(texte) {
+  const meteo = lireMeteo(texte);
+  return meteo ? () => carteMeteo(meteo) : veutDevoirs(texte) ? carteDevoirs : veutCarteAnniv(texte) ? carteAnnivDemandee : null;
+}
 function demander(texte) {
   input.value = ''; input.blur();
-  if (veutCarteAnniv(texte)) { demanderAnniv(texte); return; }
+  const donnees = preparerDonnees(texte);
+  if (donnees) { avecDonnees(texte, donnees); return; }
+  if (veutVoiture(texte)) { reflechir(texte); montrer(carteVoiture()); return; }
   const prix = lirePrix(texte); const lampe = lireLampe(texte);
   if (!prix && !lampe) { envoyer(texte); return; }
   reflechir(texte); montrer(prix ? cartePrix(prix) : demanderLampe(lampe, texte));
@@ -305,7 +369,7 @@ function ecouterTelephone() {
   try { r.start(); } catch { auClavier(); }
 }
 $('#mic').addEventListener('click', surLePC ? ecouterPC : ecouterTelephone);
-$('#sug').append(...['Minuteur 7 minutes', 'Éteins le salon', 'Météo de demain', 'Raconte-moi la Lune', '−30 % sur 89 €'].map((s) =>
+$('#sug').append(...['Minuteur 7 minutes', 'Éteins le salon', 'Météo', 'Mes devoirs', 'Une voiture', 'Raconte-moi la Lune'].map((s) =>
   Object.assign(document.createElement('button'), { type: 'button', textContent: s, onclick: () => demander(s) })));
 $('#jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -315,7 +379,8 @@ flux.onmessage = (message) => {
   let d; try { d = JSON.parse(message.data); } catch { return; }
   if (d.type === 'connected') { if ($('#etat').textContent.startsWith('JARVIS ne')) noter(''); return; }
   if (d.type === 'minuteur') {
-    if (d.ordre === 'start') {
+    if (d.ordre === 'set' && minuteur && minuteur.c === active && !reflexion) { minuteur.c.regler(d.duree); return; }
+    if (d.ordre !== 'stop') {                                             // lancé, ou réglé quand sa carte n'est plus là
       const c = carteMinuteur(d.duree);
       if (!reflexion && !(active && active.run === run && Date.now() - active.recu < 3000)) { run += 1; bulle(''); montrer(c); }
       else montrer(c, !reflexion);                                        // la phrase de JARVIS est arrivée avant : on la remplace
@@ -327,7 +392,12 @@ flux.onmessage = (message) => {
     montrer(carteResultatCode(d.evenement), !!active?.attendCode); return;
   }
   // Demande entendue au micro : tapée ici, elle est déjà à l'écran (JARVIS la coupe à 200 caractères)
-  if (d.type === 'open-panel' && d.panel === 'demande') { if (d.sub !== dernierEnvoi.slice(0, 200)) reflechir(d.sub); return; }
+  if (d.type === 'open-panel' && d.panel === 'demande') {
+    if (d.sub === dernierEnvoi.slice(0, 200)) return;
+    const donnees = preparerDonnees(d.sub);
+    if (donnees) avecDonnees(d.sub, donnees, true); else reflechir(d.sub);
+    return;
+  }
   if (typeof d.text === 'string' && d.text && d.role !== 'user') recevoir(d.text);
 };
 
@@ -352,5 +422,5 @@ mesurer(); bougerOrbe(0, 900); setTimeout(feter, 1200);
 // Préparés d'avance, un par un, pour ne pas figer l'onde à la première demande
 (async () => {
   await attendre(1000);
-  for (const a of [['bulb'], ['candle'], ['orb', [0.2, 0.15, 0.38], 20000], ['moon'], ['ask']]) { await attendre(120); shape(...a); }
+  for (const a of [['bulb'], ['candle'], ['orb', [0.2, 0.15, 0.38], 20000], ['moon'], ['ask'], ['car', PEINTURES[0][1]]]) { await attendre(120); shape(...a); }
 })();

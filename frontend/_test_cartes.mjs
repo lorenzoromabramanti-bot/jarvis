@@ -1,5 +1,5 @@
 // Interface « cartes » de bout en bout : page réelle (Vite) + serveur réel du HUD + faux JARVIS sur WebSocket.
-// Il faut Playwright (global ou npx). Usage : node _test_cartes.mjs [dossier_captures]
+// Il faut Playwright (global ou npx). Usage : node _test_cartes.mjs [dossier_captures]. Deux moitiés en parallèle.
 import assert from 'node:assert';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -7,11 +7,17 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { createServer } from 'vite';
-import { anniversaire, demandeOui, estEchec, lireLampe, lirePrix, veutCarteAnniv } from './src/cartes/comprendre.js';
+import { anniversaire, ciel, demandeOui, estEchec, lireLampe, lireMeteo, lirePrix, trierDevoirs, veutCarteAnniv, veutDevoirs, veutVoiture } from './src/cartes/comprendre.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const captures = process.argv[2];
+const partie = Number(process.env.PARTIE || 0);
+if (!partie) {
+  const sorties = await Promise.all([1, 2].map((n) => new Promise((f) => spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, PARTIE: n } }).on('exit', f))));
+  process.exit(sorties.some(Boolean) ? 1 : 0);
+}
+const [WS, API, WEB] = [18765, 19999, 15173].map((p) => p + partie);
 
 /* ---------- compréhension, sans navigateur ---------- */
 assert.deepEqual(lirePrix('−30 % sur 89 €'), [30, 89]);
@@ -25,14 +31,28 @@ assert.deepEqual(anniversaire('2012-05-03', new Date(2027, 4, 3)), { age: 15, ce
 assert.deepEqual(anniversaire('2012-02-29', new Date(2027, 1, 28)), { age: 15, cestLeJour: true });
 assert.equal(anniversaire(undefined), null);
 assert.ok(veutCarteAnniv("Montre ma carte d'anniversaire") && !veutCarteAnniv('mon anniversaire est le 3 mai 2012'));
+assert.deepEqual(lireMeteo('Météo'), { jour: 0, ville: '' });
+assert.deepEqual(lireMeteo('météo de demain à Panama ?'), { jour: 1, ville: 'panama' });
+assert.deepEqual(lireMeteo("quel temps fera-t-il après-demain"), { jour: 2, ville: '' });
+assert.deepEqual(lireMeteo('Quel temps fait-il à New York aujourd’hui ?'), { jour: 0, ville: 'new york' });
+assert.equal(lireMeteo('météo de samedi'), null);
+assert.deepEqual([0, 2, 3, 48, 53, 63, 75, 81, 86, 99].map((c) => ciel(c)[0]), ['soleil', 'eclaircies', 'nuages', 'brume', 'pluie', 'pluie', 'neige', 'pluie', 'neige', 'orage']);
+for (const s of ['Mes devoirs', "j'ai quoi comme devoirs", 'montre les contrôles']) assert.ok(veutDevoirs(s), s);
+for (const s of ['aide-moi à faire mes devoirs de maths', "c'est quoi les devoirs d'un citoyen", 'ajoute des devoirs']) assert.ok(!veutDevoirs(s), s);
+assert.ok(veutVoiture('Une voiture') && veutVoiture('dessine-moi une voiture en 3D !') && !veutVoiture('quelle est la voiture la plus rapide'));
+assert.deepEqual(trierDevoirs({ evaluations: [{ date: '2027-01-05', matiere: 'Maths', nom: 'Chapitre 4' }], devoirs: [{ date: '2027-01-05', matiere: 'Anglais', titre: 'Ex 2' }, { date: '2027-01-04', matiere: 'SVT', titre: 'DS' }, { date: '2027-01-04', fait: true }, { date: '2026-12-01' }, { date: '?' }] }, new Date(2027, 0, 1))
+  .map((x) => [x.matiere, x.controle]), [['SVT', true], ['Maths', true], ['Anglais', false]]);
 assert.ok(demandeOui('Dites « oui » pour lancer, ou « non ».') && !demandeOui('Oui, bien sûr.'));
 assert.ok(estEchec("Je n'ai pas pu éteindre salon") && !estEchec("J'éteins salon."));
 
 /* ---------- faux JARVIS : mêmes messages que main2.py ---------- */
 const recus = []; let prise;
-const wss = new WebSocketServer({ port: 18765 });
+const wss = new WebSocketServer({ port: WS });
 const dire = (o) => prise.send(JSON.stringify(o));
 const texte = (t) => dire({ action: 'jarvis_text', text: t });
+const dans = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-'); };
+let meteo = { temperature: 27, code: 2, jours: [{ mini: 22, maxi: 30, code: 2, pluie: 20 }, { mini: 21, maxi: 26, code: 63, pluie: 85 }, { mini: 20, maxi: 29, code: 95, pluie: 60 }] };
+let devoirs = { raisons: [], evaluations: [{ date: dans(3), matiere: 'Mathématiques', nom: 'Théorème de Pythagore' }], devoirs: [{ date: dans(1), matiere: 'Anglais', titre: 'Apprendre les verbes irréguliers de la page 42 et faire l’exercice 3' }, { date: dans(4), matiere: 'Physique-chimie', titre: 'Exercices 5 et 6 page 88' }, { date: dans(6), matiere: 'Français', titre: '<b>Lire</b> le chapitre 2' }] };
 let reglages = {}; let ampouleMorte = false; let ecoutes = 0;
 wss.on('connection', (ws) => {
   prise = ws;
@@ -40,12 +60,16 @@ wss.on('connection', (ws) => {
     const m = JSON.parse(brut);
     if (m.token) { ws.send('{"type":"auth_ok"}'); return; }
     if (m.type === 'ecoute_directe') { ecoutes += 1; dire({ type: 'ecoute_directe_ok', muted: false }); return; }
+    if (m.type === 'get_meteo') { dire({ type: 'meteo_data', data: meteo && { ...meteo, ville: m.ville ? 'Panama' : 'Nice' } }); return; }
+    if (m.type === 'get_devoirs_notes' && !devoirs) { dire({ type: 'capacite_desactivee', demande: m.type, message: '« Emploi du temps » n’est pas activé sur cette installation.' }); return; }
+    if (m.type === 'get_devoirs_notes') { dire({ type: 'devoirs_notes_data', ...devoirs }); return; }
     if (m.type === 'get_settings') { dire({ type: 'settings_data', data: reglages }); return; }
     if (m.type !== 'user_input') return;
     recus.push(m.text);
     dire({ action: 'open_panel', panel: 'demande', sub: m.text.slice(0, 200) });
     await new Promise((f) => setTimeout(f, 300));
-    if (/annule minuteur/.test(m.text)) { dire({ action: 'timer_stop' }); texte('Minuteur arrêté.'); }
+    if (/ajoute 1 minute/.test(m.text)) { dire({ action: 'timer_set', duration: 480 }); texte('Ajouté : il reste 8 minutes.'); }
+    else if (/annule minuteur/.test(m.text)) { dire({ action: 'timer_stop' }); texte('Minuteur arrêté.'); }
     else if (/minuteur/i.test(m.text)) { dire({ action: 'timer_start', duration: /2 s/.test(m.text) ? 2 : 420 }); texte('Minuteur de 7 minutes activé. Affichage HUD en cours.'); }
     else if (/salon/.test(m.text)) texte(ampouleMorte ? "Je n'ai pas pu éteindre salon : l'appareil ne répond pas." : "J'éteins salon.");
     else if (/lune/i.test(m.text)) { texte('La Lune est à **384 400 km** de la Terre.'); setTimeout(() => texte('Elle s’éloigne d’environ 3,8 cm par an.'), 900); }
@@ -65,8 +89,8 @@ wss.on('connection', (ws) => {
 
 /* ---------- serveur du HUD et page ---------- */
 const serveur = spawn(process.execPath, ['server/index.js'], { cwd: ici, stdio: ['ignore', 'ignore', 'inherit'],
-  env: { ...process.env, PORT: '19999', SERVE_STATIC: 'false', GATEWAY_URL: 'ws://127.0.0.1:18765', JARVIS_ACCESS_TOKEN: 'test' } });
-const vite = await createServer({ root: ici, logLevel: 'error', server: { port: 15173, strictPort: true, proxy: { '/api': { target: 'http://127.0.0.1:19999', changeOrigin: true } } } });
+  env: { ...process.env, PORT: String(API), SERVE_STATIC: 'false', GATEWAY_URL: `ws://127.0.0.1:${WS}`, JARVIS_ACCESS_TOKEN: 'test' } });
+const vite = await createServer({ root: ici, logLevel: 'error', server: { port: WEB, strictPort: true, hmr: { port: WEB + 100 }, proxy: { '/api': { target: `http://127.0.0.1:${API}`, changeOrigin: true } } } });
 await vite.listen();
 const nav = await chromium.launch();
 let code = 0;
@@ -75,9 +99,9 @@ try {
   const page = await nav.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   page.setDefaultTimeout(8000);
   const erreurs = []; page.on('pageerror', (e) => erreurs.push(e.message));
-  await page.goto('http://localhost:15173/cartes.html'); await page.waitForTimeout(3500);
+  await page.goto(`http://localhost:${WEB}/cartes.html`); await page.waitForTimeout(3500);
   let n = 0;
-  const photo = async (nom) => { if (captures) { await page.waitForTimeout(1100); n += 1; await page.screenshot({ path: path.join(captures, `${String(n).padStart(2, '0')}-${nom}.png`) }); } };
+  const photo = async (nom) => { if (captures) { await page.waitForTimeout(1100); n += 1; await page.screenshot({ path: path.join(captures, `${partie}-${String(n).padStart(2, '0')}-${nom}.png`) }); } };
   const gros = (s) => page.locator('.card.on .big', { hasText: s }).waitFor();
   const petit = (s) => page.locator('.card.on .sub', { hasText: s }).waitFor();
   const ecrire = async (s) => { await page.fill('#q', s); await page.tap('#send'); };
@@ -89,13 +113,14 @@ try {
     for (const e of document.querySelectorAll('.card.on .big,.card.on .acts')) if (e.scrollWidth > e.clientWidth + 1) mal.push(`coupé : ${e.textContent}`);
     return mal;
   }), [], ou);
+  if (partie === 1) {
   await photo('accueil');
 
   await page.locator('#sug button', { hasText: 'Minuteur' }).tap(); await gros(/^6:5\d/); assert.equal(await page.textContent('#etat'), '', 'le temps ne s’affiche pas en double'); await tient('minuteur'); await photo('minuteur');
   await ecrire('Raconte-moi la lune'); await gros('384 400 km'); assert.doesNotMatch(await page.textContent('.card.on .big'), /\*/);
   await gros('3,8 cm'); await gros('384 400 km'); await tient('lune'); await photo('lune');            // la suite s'ajoute, rien n'est perdu
   assert.match(await page.textContent('#etat'), /Minuteur 6:/, 'le minuteur reste visible');
-  await ecrire('minuteur 7 minutes'); await gros(/^6:5\d/); await bouton('Annuler'); await gros('Annulé'); await petit('Minuteur arrêté');
+  await ecrire('minuteur 7 minutes'); await gros(/^6:5\d/); await bouton('+1 minute'); await gros(/^7:5\d/); await petit('déjà lancé'); assert.equal(await page.locator('.card.on, .card.old').count(), 2, 'pas de carte en plus'); await bouton('Annuler'); await gros('Annulé'); await petit('Minuteur arrêté');
 
   await ecrire('minuteur 2 s'); await gros('Terminé'); await page.waitForTimeout(300);
   assert.equal(await page.textContent('#etat'), '');
@@ -123,6 +148,38 @@ try {
   assert.equal(await page.locator('.card, .talk').count(), 0);
   texte('Rappel : tes devoirs de maths.'); await gros('Rappel'); assert.equal(await page.locator('#bub').isVisible(), false);
 
+  // Comme depuis le téléphone : autre nom que localhost, donc jamais le micro du PC
+  for (const avecReconnaissance of [true, false]) {
+    const tel = await nav.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); tel.setDefaultTimeout(8000);
+    await tel.addInitScript((oui) => {
+      window.SpeechRecognition = undefined;
+      window.webkitSpeechRecognition = oui ? class { start() { setTimeout(() => this.onresult({ results: [[{ transcript: 'raconte-moi la lune' }]] }), 50); } } : undefined;
+    }, avecReconnaissance);
+    await tel.goto(`http://iphone.localhost:${WEB}/cartes.html`); await tel.waitForTimeout(800); await tel.tap('#mic');
+    if (avecReconnaissance) await tel.locator('.card.on .big', { hasText: '384 400 km' }).waitFor();
+    else { await tel.locator('#etat', { hasText: 'micro du clavier' }).waitFor(); assert.equal(await tel.evaluate(() => document.activeElement.id), 'q'); }
+    await tel.close();
+  }
+  assert.equal(ecoutes, 1, 'seul le bouton du PC ouvre le micro du PC');
+  const parInternet = (h) => fetch(`http://localhost:${WEB}/api/status`, { headers: h }).then((r) => r.status);
+  assert.equal(await parInternet({ 'Tailscale-Funnel-Request': '?1' }), 403); assert.notEqual(await parInternet({ 'Tailscale-User-Login': 'moi' }), 403);
+
+  } else {
+  // Météo, devoirs, voiture
+  await ecrire('météo'); await gros('27°'); await petit('Nice, quelques nuages, 22° à 30°, pluie 20 %'); await tient('météo'); await photo('meteo');
+  await bouton('Demain'); await gros('21° à 26°'); await petit('demain à Nice, pluie (85 %)'); await photo('meteo-pluie'); await bouton('Après-demain'); await gros('20° à 29°'); await photo('meteo-orage'); await bouton('Aujourd'); await gros('27°');
+  await ecrire('météo de demain à Panama'); await petit('demain à Panama');
+  meteo = null; await ecrire('météo'); await gros('Pas de météo');
+  await ecrire('mes devoirs'); await gros('4 à faire'); await petit('dont 1 contrôle'); await tient('devoirs');
+  assert.deepEqual(await page.locator('.card.on .ligne b').allTextContents(), ['Anglais', 'Mathématiques', 'Physique-chimie', 'Français']);
+  assert.equal(await page.locator('.card.on .ligne').first().locator('i').textContent(), 'demain'); assert.equal(await page.locator('.card.on .ligne span b').count(), 0); await photo('devoirs');
+  devoirs = { raisons: ['Home Assistant n’est pas configuré.'] }; await ecrire('mes devoirs'); await petit('Home Assistant');
+  devoirs = null; await ecrire('mes devoirs'); await gros('Pas encore activé'); await petit('Emploi du temps');
+  await page.locator('#again').tap(); await page.waitForTimeout(900); await page.locator('#sug button', { hasText: 'voiture' }).tap(); await gros('Vroum'); await petit('rouge'); await tient('voiture'); await page.waitForTimeout(900); await photo('voiture');
+  await bouton('Changer'); await petit('bleue'); await photo('voiture-bleue');
+  // Au micro : JARVIS répond aussi en texte, une seule carte
+  meteo = { temperature: 12, code: 0 }; dire({ action: 'open_panel', panel: 'demande', sub: 'quel temps fait-il' }); texte('Je regarde la météo.'); await gros('12°'); texte('À Nice, il fait 12 degrés.'); await page.waitForTimeout(500); await gros('12°');
+
   // Anniversaire : date inconnue, puis à la demande, puis toute seule le jour même et une seule fois
   await page.tap('#again'); await page.waitForTimeout(900);
   await ecrire("montre ma carte d'anniversaire"); await gros('Je ne connais pas ta date'); await tient('anniversaire inconnu');
@@ -132,28 +189,13 @@ try {
   await bouton('Souffler'); await gros('Bravo'); await photo('anniversaire-souffle'); await bouton('Rallumer'); await gros('13 ans');
   reglages = { anniversaire: ilYA(14, 0), user_name: 'Alex' };
   const fete = await nav.newPage({ viewport: { width: 390, height: 844 } }); fete.setDefaultTimeout(8000);
-  await fete.goto('http://localhost:15173/cartes.html'); await fete.locator('.card.on .big', { hasText: '14 ans' }).waitFor();
+  await fete.goto(`http://localhost:${WEB}/cartes.html`); await fete.locator('.card.on .big', { hasText: '14 ans' }).waitFor();
   assert.match(await fete.textContent('.card.on .sub'), /joyeux anniversaire, Alex/);
   await fete.reload(); await fete.waitForTimeout(2600); assert.equal(await fete.locator('.card').count(), 0); await fete.close();
   reglages = {};
 
-  // Comme depuis le téléphone : autre nom que localhost, donc jamais le micro du PC
-  for (const avecReconnaissance of [true, false]) {
-    const tel = await nav.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); tel.setDefaultTimeout(8000);
-    await tel.addInitScript((oui) => {
-      window.SpeechRecognition = undefined;
-      window.webkitSpeechRecognition = oui ? class { start() { setTimeout(() => this.onresult({ results: [[{ transcript: 'raconte-moi la lune' }]] }), 50); } } : undefined;
-    }, avecReconnaissance);
-    await tel.goto('http://iphone.localhost:15173/cartes.html'); await tel.waitForTimeout(800); await tel.tap('#mic');
-    if (avecReconnaissance) await tel.locator('.card.on .big', { hasText: '384 400 km' }).waitFor();
-    else { await tel.locator('#etat', { hasText: 'micro du clavier' }).waitFor(); assert.equal(await tel.evaluate(() => document.activeElement.id), 'q'); }
-    await tel.close();
   }
-  assert.equal(ecoutes, 1, 'seul le bouton du PC ouvre le micro du PC');
-  const parInternet = (h) => fetch('http://localhost:15173/api/status', { headers: h }).then((r) => r.status);
-  assert.equal(await parInternet({ 'Tailscale-Funnel-Request': '?1' }), 403); assert.notEqual(await parInternet({ 'Tailscale-User-Login': 'moi' }), 403);
-
   prise.close(); wss.close(); await page.waitForTimeout(400);
   await ecrire('tu es là ?'); await gros('JARVIS ne répond pas.'); await photo('panne');
-  assert.deepEqual(erreurs, []); console.log('OK');
+  assert.deepEqual(erreurs, []); console.log(`OK ${partie}/2`);
 } catch (e) { code = 1; console.error(e); } finally { await nav.close(); serveur.kill(); await vite.close(); process.exit(code); }

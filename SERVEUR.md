@@ -24,10 +24,13 @@ machine à l'autre. Sur le PC, dans le dossier de JARVIS (remplace le nom par ce
 tailscale file cp .env thinkcentre:
 ```
 
+Fais pareil avec `capacites.json` s'il est dans ce dossier : il contient les fonctions que tu as activées (la maison,
+les devoirs...). Sans lui, elles restent éteintes sur le serveur.
+
 Puis sur le serveur, dans le dossier `jarvis` :
 
 ```bash
-sudo tailscale file get --conflict=overwrite . && sudo chown $USER .env && bash installer_serveur.sh
+sudo tailscale file get --conflict=overwrite . && sudo chown $USER .env capacites.json ; bash installer_serveur.sh
 ```
 
 ## « Allume mon PC »
