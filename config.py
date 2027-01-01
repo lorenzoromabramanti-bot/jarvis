@@ -559,6 +559,9 @@ REGLAGES = (
      "Interface web servie sous un nom de domaine (ex. nom Tailscale en HTTPS) : "
      "noms acceptés par le WebSocket, séparés par des virgules.",
      "tailscale serve status"),
+    (("JARVIS_PC_MAC",), False,
+     "« Allume mon PC » : adresse MAC du PC à réveiller (Wake-on-LAN), quand JARVIS tourne sur une autre machine.",
+     "getmac sur ce PC"),
     (("JARVIS_DEPOT",), False,
      "Mises à jour : dépôt GitHub (propriétaire/nom) interrogé au lancement. "
      "Vide = aucune vérification.",

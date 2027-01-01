@@ -30,6 +30,28 @@ Puis sur le serveur, dans le dossier `jarvis` :
 sudo tailscale file get --conflict=overwrite . && sudo chown $USER .env && bash installer_serveur.sh
 ```
 
+## « Allume mon PC »
+
+1. Le PC est relié à la box par un **câble** (en Wi-Fi, ça marche rarement), et le serveur est sur le même réseau.
+2. Dans le BIOS du PC, active **Wake on LAN** (ou « Power on by PCI-E »).
+3. Dans Windows : Gestionnaire de périphériques → carte Ethernet → Propriétés → Gestion de l'alimentation → autorise
+   la carte à sortir l'ordinateur de veille. Désactive aussi le démarrage rapide.
+4. Sur le PC, tape `getmac` et note l'adresse de la carte Ethernet. Sur le serveur, ajoute-la à `.env` :
+   `JARVIS_PC_MAC=A1-B2-C3-D4-E5-F6`, puis `sudo systemctl restart jarvis`.
+
+JARVIS envoie le signal, mais ne peut pas vérifier que le PC s'est allumé.
+
+« Combien de téléchargements ? » marche sans réglage : il lit le compteur public de GitHub.
+
+## Installer ou régler à distance
+
+Si le serveur est allumé avec SSH activé, une app SSH sur le téléphone (Termius par exemple), avec Tailscale allumé,
+suffit pour coller les commandes. Sinon, il faut être devant. Pour pouvoir le faire plus tard :
+`sudo apt install openssh-server`.
+
+Les clés Gemini et Groq peuvent aussi se coller depuis le téléphone : ouvre `https://<ton-serveur>:5443/index.html`,
+puis les réglages.
+
 ## Utile
 
 | Pour | Commande |
