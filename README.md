@@ -101,7 +101,7 @@ mode. Every setting is described in `.env.example`.
 
 **The Néa orb** (`frontend/orbe.html`) is JARVIS's everyday interface: a quiet screen with just the orb, until you ask. Say “montre ma musique”, “montre mon agenda” or “montre les appareils” (voice commands are in French) and the panel appears. Light and dark modes, its own settings, small animations for the weather, the time or the volume, and a webcam “hands mode” (“mode mains”) to move panels with your fingers.
 
-The **Glass Orb** (`frontend/verre.html`) is still there: to open it by default, set `"interface_page": "verre.html"` in `jarvis_config.json`. The **cards** (`frontend/cartes.html`) show one big card per answer, on black, and fit a phone: `"interface_page": "cartes.html"`. On an iPhone, through Tailscale: [ios/README.md](ios/README.md) (in French).
+The **Glass Orb** (`frontend/verre.html`) is still there: to open it by default, set `"interface_page": "verre.html"` in `jarvis_config.json`. The **cards** (`frontend/cartes.html`) show one big card per answer, on black, and fit a phone: `"interface_page": "cartes.html"`. On an iPhone, through Tailscale: [ios/README.md](ios/README.md) (in French). On a small always-on Linux PC: [SERVEUR.md](SERVEUR.md) (in French).
 
 The **full dashboard** is one click away (the grid button in the corner): a *Data center* with tabs — tasks, skills, memory, schedule, media, daily life, home, security, settings, controls, agents and system. The **Agents** tab lists the AI tools found on the machine (coding assistants, MCP servers, model engines) and which ones are running.
 

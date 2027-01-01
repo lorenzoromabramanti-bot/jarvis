@@ -2200,6 +2200,9 @@ DERNIERE_MAJ_INFO = None  # Stocke l'info si une MAJ est détectée
 
 # Chargement des variables d'environnement
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+# JARVIS_SERVEUR=1 (installer_serveur.sh) : machine toujours allumee, sans ecran ni micro. Pas de fenetre, pas
+# d'extinction quand la page se ferme, et rien d'ouvert sur le Wi-Fi : on y entre par « tailscale serve ».
+MODE_SERVEUR = os.environ.get("JARVIS_SERVEUR") == "1"
 
 def get_local_ip():
     import socket
@@ -12876,7 +12879,7 @@ def start_ia():
         # Sans jeton, le WebSocket n'a aucune authentification : on ne
         # l'ouvre alors qu'a cette machine. Le reseau (telephone, autre PC)
         # exige JARVIS_ACCESS_TOKEN.
-        _hote_ws = "0.0.0.0" if jeton_acces() else "127.0.0.1"
+        _hote_ws = "0.0.0.0" if jeton_acces() and not MODE_SERVEUR else "127.0.0.1"
         print(f"[WEB] Serveur WebSocket demarre sur ws://{_hote_ws}:8765")
         if jeton_acces():
             print(f"[WEB] Accessible depuis le reseau : ws://{LOCAL_IP}:8765")
@@ -12952,7 +12955,8 @@ def start_ia():
 
     loop.run_until_complete(parler(startup_msg))
     loop.close()
-    ecouter()
+    if not MODE_SERVEUR:
+        ecouter()
 
 # ==========================================
 # LANCEMENT — MODE CONSOLE + FRONTEND WEB
@@ -13415,9 +13419,12 @@ def main():
                 print(f"[JARVIS] npm install a échoué : {e}")
         # Tentative 1 : Vite (npm run dev)
         try:
-            print("[JARVIS] Tentative de lancement Vite (npm run dev)...")
+            # Une chaîne, pas une liste : avec shell=True, Linux ne lançait que « npm » tout court.
+            _cmd_hud = "npm run serveur" if MODE_SERVEUR else "npm run dev"
+            print(f"[JARVIS] Tentative de lancement de l'interface ({_cmd_hud})...")
+            _env_hud = {**os.environ, "PORT": str(INTERFACE_PORT), "HOST": "127.0.0.1"} if MODE_SERVEUR else None
             frontend_process = subprocess.Popen(
-                ["npm", "run", "dev"], cwd=frontend_dir, shell=True,
+                _cmd_hud, cwd=frontend_dir, shell=True, env=_env_hud,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
             )
             _etat_vite = attendre_vite(frontend_process, _vite_repond, 15.0)
@@ -13479,6 +13486,10 @@ def main():
     if not vite_ok:
         print("[JARVIS] ATTENTION : l'interface visuelle ne sera pas disponible.")
         print("[JARVIS] JARVIS reste fonctionnel en mode vocal uniquement.")
+
+    if MODE_SERVEUR:
+        print(f"[JARVIS] Mode serveur : {PAGE_ACCUEIL}")
+        threading.Event().wait()   # jusqu'à l'arrêt du service
 
     # Choisir le mode d'affichage
     if _WEBVIEW_OK and webview is not None:

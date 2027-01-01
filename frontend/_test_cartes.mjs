@@ -59,7 +59,7 @@ wss.on('connection', (ws) => {
 
 /* ---------- serveur du HUD et page ---------- */
 const serveur = spawn(process.execPath, ['server/index.js'], { cwd: ici, stdio: ['ignore', 'ignore', 'inherit'],
-  env: { ...process.env, PORT: '19999', SERVE_STATIC: 'false', GATEWAY_TOKEN: 'test', GATEWAY_URL: 'ws://127.0.0.1:18765', JARVIS_ACCESS_TOKEN: 'test' } });
+  env: { ...process.env, PORT: '19999', SERVE_STATIC: 'false', GATEWAY_URL: 'ws://127.0.0.1:18765', JARVIS_ACCESS_TOKEN: 'test' } });
 const vite = await createServer({ root: ici, logLevel: 'error', server: { port: 15173, strictPort: true, proxy: { '/api': { target: 'http://127.0.0.1:19999', changeOrigin: true } } } });
 await vite.listen();
 const nav = await chromium.launch();
@@ -85,7 +85,7 @@ try {
   }), [], ou);
   await photo('accueil');
 
-  await page.locator('#sug button', { hasText: 'Minuteur' }).tap(); await gros(/^6:5\d/); await tient('minuteur'); await photo('minuteur');
+  await page.locator('#sug button', { hasText: 'Minuteur' }).tap(); await gros(/^6:5\d/); assert.equal(await page.textContent('#etat'), '', 'le temps ne s’affiche pas en double'); await tient('minuteur'); await photo('minuteur');
   await ecrire('Raconte-moi la lune'); await gros('384 400 km'); assert.doesNotMatch(await page.textContent('.card.on .big'), /\*/);
   await gros('3,8 cm'); await gros('384 400 km'); await tient('lune'); await photo('lune');            // la suite s'ajoute, rien n'est perdu
   assert.match(await page.textContent('#etat'), /Minuteur 6:/, 'le minuteur reste visible');

@@ -111,3 +111,7 @@ jarvis_tts_quota.json
 
 # Memoire locale du plugin ruflo (peut contenir des donnees de session).
 .swarm/
+
+# installer_serveur.sh : Node.js prive ; .claude-flow : memoire locale d'un plugin.
+.node/
+.claude-flow/

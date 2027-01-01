@@ -132,7 +132,7 @@ function finirMinuteur(gros, petit) {
 function battre() {
   if (Date.now() >= minuteur.fin) { finirMinuteur('Terminé', 'le temps est écoulé'); return; }
   minuteur.c.gros(reste());
-  if (minuteur.c !== active) noter(`Minuteur ${reste()}`);               // carte partie : le temps reste visible en bas
+  if (minuteur.c !== active && minuteur.c !== enRoute) noter(`Minuteur ${reste()}`);   // carte partie : le temps reste visible en bas
 }
 
 /* ---------- code : proposition de JARVIS, travail en cours, puis le diff ---------- */

@@ -5,6 +5,9 @@ qu'une interface : la changer sur le PC change l'app. Le PC doit être allumé, 
 
 ## 1. Sur le PC : ouvrir l'accès
 
+*JARVIS tourne sur un petit PC Linux toujours allumé ? `installer_serveur.sh` ouvre déjà l'accès et affiche
+l'adresse : passe au point 2. Voir [SERVEUR.md](../SERVEUR.md).*
+
 1. Tailscale installé et connecté au même compte sur le PC et sur l'iPhone.
 2. JARVIS lancé.
 3. Double-clic sur `ACCES_TELEPHONE.bat`. Il affiche l'adresse, par exemple
