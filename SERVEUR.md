@@ -55,6 +55,11 @@ suffit pour coller les commandes. Sinon, il faut être devant. Pour pouvoir le f
 Les clés Gemini et Groq peuvent aussi se coller depuis le téléphone : ouvre `https://<ton-serveur>:5443/index.html`,
 puis les réglages.
 
+## Donner l'accès à Claude Code
+
+`bash acces_claude.sh` connecte Claude Code avec ton compte et lui ouvre ce dossier, pour lui écrire depuis
+l'application Claude. Il pourra lancer des commandes avec ton compte Linux. Pour couper : `tmux kill-session -t claude`.
+
 ## Utile
 
 | Pour | Commande |
