@@ -87,6 +87,32 @@ const shapes = {
     for (let i = 0; i < 1300; i++) { const u = rnd(); add([-.2 + .4 * u, .3 + .07 * sin(u * 26), .05 * cos(u * 26)], [0, 0, 1], [.95, .38, .02], 5); }
     for (const s of [-1, 1]) for (let i = 0; i < 420; i++) { const u = rnd(); add([s * (.07 + .13 * u), -.46 + .76 * u, 0], [0, 0, 1], [.5, .42, .36], 3); }
   }),
+  // Gâteau à deux étages, une bougie par an : 14 au plus en haut, la suite sur le rebord
+  cake: age => cloud(add => {
+    const pink = [1, .6, .72], cream = [1, .95, .87], TAU = 2 * PI, teinte = [[.55, .8, 1], [1, .82, .4], [.72, .95, .7], [.86, .72, 1]];
+    lathe(add, () => .93, -.95, -.9, 3000, () => [.9, .88, .95], 0);
+    const etage = (r, y0, y1, n, creme, rose) => {
+      const coule = a => y1 - .07 - .05 * (1 + sin(a * 9)) * (.7 + .3 * sin(a * 4 + 1));
+      lathe(add, (y, a) => r + (y > coule(a) ? .018 : 0), y0, y1, n, (y, a) => y > coule(a) ? creme : mix(rose, [.8, .36, .5], step(y1, y0, y) * .5), 0);
+      for (let i = 0; i < n * .55; i++) { const a = rnd() * TAU, R = r * sqrt(rnd()); add([R * cos(a), y1, R * sin(a)], [0, .85, .5], mix(creme, [.93, .84, .78], .5 * rnd()), 3); }
+      for (let i = 0; i < 34; i++) {                                     // petites billes de sucre
+        const a = rnd() * TAU, y = y0 + .05 + rnd() * (y1 - y0 - .25), c = teinte[i % 4];
+        for (let k = 0; k < 34; k++) { const u = onBall(); add([r * cos(a) + u[0] * .02, y + u[1] * .02, r * sin(a) + u[2] * .02], [cos(a), 0, sin(a)], c, 0); }
+      }
+    };
+    etage(.8, -.9, -.4, 26000, cream, pink);
+    etage(.53, -.4, .06, 17000, cream, mix(pink, [1, .78, .55], .35));
+    const n = min(40, max(1, age)), haut = min(14, n);
+    for (let b = 0; b < n; b++) {
+      const enHaut = b < haut, a = (enHaut ? b / haut : (b - haut) / (n - haut)) * TAU + .2, R = n === 1 ? 0 : enHaut ? .41 : .67;
+      const x = R * cos(a), z = R * sin(a), y0 = enHaut ? .06 : -.4, c = teinte[b % 4], ici = (p, ...q) => add([p[0] + x, p[1], p[2] + z], ...q);
+      lathe(ici, () => .026, y0, y0 + .3, 620, (y, t) => sin(y * 60 + t * 2) > .3 ? [1, 1, 1] : c, 0);
+      for (let i = 0; i < 260; i++) {
+        const h = rnd(), w = .05 * sin(PI * h ** .62) ** .85, u = sqrt(rnd()), t = rnd() * TAU;
+        ici([w * u * cos(t), y0 + .32 + h * .2, w * u * sin(t)], [0, 0, 1], u * .7 + h * .4 < .55 ? [1, .97, .7] : [1, .66, .2], 1, h * .5);
+      }
+    }
+  }),
   tag: label => cloud(add => {
     const w = 440, h = 620;
     stencil(w, h, g => {

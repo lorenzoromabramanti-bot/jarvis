@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { createServer } from 'vite';
-import { demandeOui, estEchec, lireLampe, lirePrix } from './src/cartes/comprendre.js';
+import { anniversaire, demandeOui, estEchec, lireLampe, lirePrix, veutCarteAnniv } from './src/cartes/comprendre.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ici = path.dirname(fileURLToPath(import.meta.url));
@@ -20,6 +20,11 @@ for (const s of ['30 % de 89', 'batterie à 30 %', '130 % sur 89', '20 % sur 3 a
 assert.deepEqual(lireLampe('Éteins le salon.'), { allumer: false, quoi: 'le salon' });
 assert.deepEqual(lireLampe('allume la lumière de la chambre'), { allumer: true, quoi: 'la lumière de la chambre' });
 for (const s of ['éteins le pc', 'éteins le RGB', 'allume la télé', 'comment on éteint le salon', 'éteins le salon et mets un minuteur']) assert.equal(lireLampe(s), null, s);
+assert.deepEqual(anniversaire('2012-05-03', new Date(2027, 4, 2)), { age: 14, cestLeJour: false });
+assert.deepEqual(anniversaire('2012-05-03', new Date(2027, 4, 3)), { age: 15, cestLeJour: true });
+assert.deepEqual(anniversaire('2012-02-29', new Date(2027, 1, 28)), { age: 15, cestLeJour: true });
+assert.equal(anniversaire(undefined), null);
+assert.ok(veutCarteAnniv("Montre ma carte d'anniversaire") && !veutCarteAnniv('mon anniversaire est le 3 mai 2012'));
 assert.ok(demandeOui('Dites « oui » pour lancer, ou « non ».') && !demandeOui('Oui, bien sûr.'));
 assert.ok(estEchec("Je n'ai pas pu éteindre salon") && !estEchec("J'éteins salon."));
 
@@ -28,13 +33,14 @@ const recus = []; let prise;
 const wss = new WebSocketServer({ port: 18765 });
 const dire = (o) => prise.send(JSON.stringify(o));
 const texte = (t) => dire({ action: 'jarvis_text', text: t });
-let ampouleMorte = false; let ecoutes = 0;
+let reglages = {}; let ampouleMorte = false; let ecoutes = 0;
 wss.on('connection', (ws) => {
   prise = ws;
   ws.on('message', async (brut) => {
     const m = JSON.parse(brut);
     if (m.token) { ws.send('{"type":"auth_ok"}'); return; }
     if (m.type === 'ecoute_directe') { ecoutes += 1; dire({ type: 'ecoute_directe_ok', muted: false }); return; }
+    if (m.type === 'get_settings') { dire({ type: 'settings_data', data: reglages }); return; }
     if (m.type !== 'user_input') return;
     recus.push(m.text);
     dire({ action: 'open_panel', panel: 'demande', sub: m.text.slice(0, 200) });
@@ -116,6 +122,20 @@ try {
   await ecrire('silence'); await page.locator('.wait').waitFor(); await page.tap('#again'); await page.waitForTimeout(1200);
   assert.equal(await page.locator('.card, .talk').count(), 0);
   texte('Rappel : tes devoirs de maths.'); await gros('Rappel'); assert.equal(await page.locator('#bub').isVisible(), false);
+
+  // Anniversaire : date inconnue, puis à la demande, puis toute seule le jour même et une seule fois
+  await page.tap('#again'); await page.waitForTimeout(900);
+  await ecrire("montre ma carte d'anniversaire"); await gros('Je ne connais pas ta date'); await tient('anniversaire inconnu');
+  const J = new Date(); const ilYA = (ans, jours) => { const d = new Date(J.getFullYear() - ans, J.getMonth(), J.getDate() - jours); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-'); };
+  reglages = { anniversaire: ilYA(13, 7), user_name: 'Alex' };
+  await ecrire("montre ma carte d'anniversaire"); await gros('13 ans'); await petit('Alex'); await tient('anniversaire'); await photo('anniversaire');
+  await bouton('Souffler'); await gros('Bravo'); await photo('anniversaire-souffle'); await bouton('Rallumer'); await gros('13 ans');
+  reglages = { anniversaire: ilYA(14, 0), user_name: 'Alex' };
+  const fete = await nav.newPage({ viewport: { width: 390, height: 844 } }); fete.setDefaultTimeout(8000);
+  await fete.goto('http://localhost:15173/cartes.html'); await fete.locator('.card.on .big', { hasText: '14 ans' }).waitFor();
+  assert.match(await fete.textContent('.card.on .sub'), /joyeux anniversaire, Alex/);
+  await fete.reload(); await fete.waitForTimeout(2600); assert.equal(await fete.locator('.card').count(), 0); await fete.close();
+  reglages = {};
 
   // Comme depuis le téléphone : autre nom que localhost, donc jamais le micro du PC
   for (const avecReconnaissance of [true, false]) {

@@ -3,7 +3,7 @@
 // Données externes : textContent uniquement, jamais innerHTML.
 import { appelerJarvis } from '../components/appel-jarvis.js';
 import { calm, drawWave, FONT, paint, shape } from './points.js';
-import { demandeOui, estEchec, lireLampe, lirePrix, norm } from './comprendre.js';
+import { anniversaire, demandeOui, estEchec, lireLampe, lirePrix, norm, veutCarteAnniv } from './comprendre.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app'); const deck = $('#deck'); const input = $('#q');
@@ -112,6 +112,39 @@ function demanderLampe({ allumer, quoi }, phrase) {
     [allumer ? 'Garder éteint' : 'Garder allumé', () => c.dire('Je ne touche à rien', 'rien n’a été envoyé')]);
   return c;
 }
+
+/* ---------- anniversaire : la date est dans les réglages de JARVIS (tools/anniversaire.py) ---------- */
+function carteAnniv({ age, cestLeJour, prenom }) {
+  const c = carte({ fond: '#35162f', obj: shape('cake', age), pose: (t) => ({ rot: t * 0.16, tilt: 0.34, amb: 0.42, px: 1.25 }) });
+  const qui = prenom && prenom !== 'Monsieur' ? `, ${prenom}` : '';
+  const allumer = () => { c.cible = 1; c.dire(`${age} an${age > 1 ? 's' : ''}`, `${cestLeJour ? 'joyeux anniversaire' : 'ta carte d’anniversaire'}${qui}`, ['Souffler les bougies', souffler]); };
+  const souffler = () => { c.cible = 0; c.dire('Bravo !', 'fais un vœu', ['Rallumer', allumer]); };
+  allumer(); c.suite = () => false; return c;
+}
+async function lireAnniv() {
+  const r = await appelerJarvis('get_settings'); const d = r.data ?? r;
+  const a = anniversaire(d.anniversaire); return a && a.age > 0 ? { ...a, prenom: d.user_name } : null;
+}
+async function demanderAnniv(texte) {
+  reflechir(texte); const mien = run; let c;
+  try {
+    const a = await lireAnniv();
+    c = a ? carteAnniv(a) : carteErreur('Je ne connais pas ta date.', 'écris par exemple : mon anniversaire est le 3 mai 2012');
+  } catch (e) { c = carteErreur('JARVIS ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => demanderAnniv(texte)]); }
+  if (mien === run) montrer(c);
+}
+// Le jour même, la carte s'ouvre toute seule, une fois, si l'écran est à l'accueil
+async function feter() {
+  const cle = `carte-anniv-${new Date().getFullYear()}`; const vue = () => { try { return localStorage.getItem(cle); } catch { return null; } };
+  if (document.hidden || vue()) return;
+  try {
+    const a = await lireAnniv();
+    if (!a?.cestLeJour || vue() || app.classList.contains('talk')) return;
+    try { localStorage.setItem(cle, '1'); } catch { /* stockage refusé : elle reviendra à la prochaine ouverture */ }
+    run += 1; bulle(''); montrer(carteAnniv(a));
+  } catch { /* JARVIS pas encore prêt : prochaine ouverture */ }
+}
+document.addEventListener('visibilitychange', feter);
 
 /* ---------- minuteur : il tourne dans JARVIS, ici on l'affiche ---------- */
 let minuteur = null;
@@ -245,6 +278,7 @@ async function envoyerDiscret(texte, c) {          // un bouton de la carte : pa
 }
 function demander(texte) {
   input.value = ''; input.blur();
+  if (veutCarteAnniv(texte)) { demanderAnniv(texte); return; }
   const prix = lirePrix(texte); const lampe = lireLampe(texte);
   if (!prix && !lampe) { envoyer(texte); return; }
   reflechir(texte); montrer(prix ? cartePrix(prix) : demanderLampe(lampe, texte));
@@ -314,7 +348,7 @@ window.visualViewport?.addEventListener('resize', mesurer);
 window.visualViewport?.addEventListener('scroll', mesurer);
 addEventListener('resize', mesurer);
 input.addEventListener('blur', () => setTimeout(mesurer, 60));
-mesurer(); bougerOrbe(0, 900);
+mesurer(); bougerOrbe(0, 900); setTimeout(feter, 1200);
 // Préparés d'avance, un par un, pour ne pas figer l'onde à la première demande
 (async () => {
   await attendre(1000);
