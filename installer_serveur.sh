@@ -52,6 +52,25 @@ grep -qE '^JARVIS_ACCESS_TOKEN=.+' .env || {
   echo "JARVIS_ACCESS_TOKEN=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')" >> .env
 }
 
+echo "== Port de l'interface"
+# 5173 est aussi le port d'autres programmes (Vite, Rakazo) : sans ce choix, le téléphone ouvrait le leur
+sudo systemctl stop jarvis 2>/dev/null || true
+PORT=$(python3 - <<'PY'
+import socket
+def libre(port):
+    with socket.socket() as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind(("0.0.0.0", port))
+            return True
+        except OSError:
+            return False
+print(next((p for p in range(5173, 5200) if libre(p)), ""))
+PY
+)
+[ -n "$PORT" ] || { echo "Aucun port libre entre 5173 et 5199."; exit 1; }
+[ "$PORT" = 5173 ] || echo "5173 est déjà pris par un autre programme : JARVIS prend $PORT."
+
 echo "== Démarrage automatique"
 sudo tee /etc/systemd/system/jarvis.service >/dev/null <<UNITE
 [Unit]
@@ -62,7 +81,7 @@ After=network-online.target
 [Service]
 User=$(id -un)
 WorkingDirectory=$ICI
-Environment="JARVIS_SERVEUR=1" "PYTHONUNBUFFERED=1" "TERM=dumb" "PATH=$CHEMIN"
+Environment="JARVIS_SERVEUR=1" "JARVIS_INTERFACE_PORT=$PORT" "PYTHONUNBUFFERED=1" "TERM=dumb" "PATH=$CHEMIN"
 ExecStart="$ICI/venv/bin/python" main2.py
 Restart=always
 RestartSec=10
@@ -75,7 +94,7 @@ sudo systemctl enable jarvis
 sudo systemctl restart jarvis
 
 echo "== Accès par Tailscale (tes appareils seulement)"
-if command -v tailscale >/dev/null && sudo tailscale serve --bg --https=5443 http://127.0.0.1:5173; then
+if command -v tailscale >/dev/null && sudo tailscale serve --bg --https=5443 "http://127.0.0.1:$PORT"; then
   NOM=$(tailscale status --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))')
   echo
   echo "JARVIS démarre (une à deux minutes la première fois). Sur ton téléphone :"

@@ -62,6 +62,9 @@ puis les réglages.
 | Ne plus le lancer | `sudo systemctl disable --now jarvis` |
 | Fermer l'accès du téléphone | `sudo tailscale serve --https=5443 off` |
 
+Si le port 5173 est déjà pris par un autre programme, JARVIS en choisit un autre tout seul. L'adresse du téléphone ne
+change pas.
+
 ## Ce qui change par rapport au PC
 
 - Rien n'est ouvert sur le Wi-Fi : on y entre seulement par Tailscale. Tout appareil de ton réseau Tailscale peut
