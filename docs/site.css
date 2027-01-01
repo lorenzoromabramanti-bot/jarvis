@@ -107,3 +107,9 @@ footer a{color:var(--rose)}
   section{padding-top:80px;padding-bottom:80px}.marque{letter-spacing:.18em}}
 @media (max-width:360px){.marque span,.lien{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.monte{opacity:1;transform:none;transition:none}#panneau>*,.egal i{animation:none}}
+
+/* les cartes : la vraie interface dans un téléphone */
+#cartes{display:grid;justify-items:center;gap:36px}
+#cartes iframe{width:min(390px,100%);height:min(800px,88svh);border:0;border-radius:44px;background:#000;box-shadow:0 0 0 1px var(--trait),0 0 0 9px #0d0b12,0 30px 80px rgba(0,0,0,.45)}
+@media(min-width:960px){#cartes{grid-template-columns:1fr 390px;align-items:center;text-align:left;gap:72px}
+  #cartes .kicker,#cartes .actions{justify-content:flex-start}#cartes .intro{margin:0}}

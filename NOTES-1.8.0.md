@@ -18,7 +18,10 @@ yourself: see [ios/README.md](ios/README.md).
 your main PC is off: see [SERVEUR.md](SERVEUR.md).
 
 **New cards:** the weather, with sun, clouds, rain, snow or a storm, today and the next two days; your
-homework from Pronote, tests marked; and a sports car in dots, because why not.
+homework from Pronote, tests marked; your music, on a record that only spins while it plays; a quiz on any
+subject, with buttons, corrections and a score; and a sports car in dots, because why not.
+
+**Try it in your browser** before downloading: https://lorenzoromabramanti-bot.github.io/jarvis/cartes/cartes.html
 
 **New commands** (in French): "allume mon PC" wakes a PC on your network, once it is set up; "mon
 anniversaire est le 3 mai 2012" gets you a birthday card with one candle per year; "combien de
@@ -52,8 +55,12 @@ installer soi-même : voir [ios/README.md](ios/README.md).
 ton PC est éteint : voir [SERVEUR.md](SERVEUR.md).
 
 **De nouvelles cartes :** la météo, avec soleil, nuages, pluie, neige ou orage, pour aujourd'hui et les deux
-jours suivants ; tes devoirs Pronote, avec les contrôles signalés ; et une voiture de sport en points, pour
-le plaisir.
+jours suivants ; tes devoirs Pronote, avec les contrôles signalés ; ta musique, sur un vinyle qui ne tourne
+que si ça joue ; un quiz sur le sujet que tu veux, avec des boutons, la correction et ta note ; et une voiture
+de sport en points, pour le plaisir.
+
+**Essaie dans ton navigateur** avant de télécharger :
+https://lorenzoromabramanti-bot.github.io/jarvis/cartes/cartes.html
 
 **Nouvelles demandes :** « allume mon PC » réveille un PC de ton réseau, une fois réglé ; « mon anniversaire
 est le 3 mai 2012 » te vaut une carte avec une bougie par an ; « combien de téléchargements » lit le

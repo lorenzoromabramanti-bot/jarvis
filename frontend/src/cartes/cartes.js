@@ -3,7 +3,7 @@
 // Données externes : textContent uniquement, jamais innerHTML.
 import { appelerJarvis } from '../components/appel-jarvis.js';
 import { calm, drawWave, FONT, paint, shape } from './points.js';
-import { anniversaire, ciel, demandeOui, estEchec, lireLampe, lireMeteo, lirePrix, norm, trierDevoirs, veutCarteAnniv, veutDevoirs, veutVoiture } from './comprendre.js';
+import { anniversaire, ciel, demandeOui, estEchec, fonctionEteinte, lireLampe, lireMeteo, lirePrix, norm, trierDevoirs, veutCarteAnniv, veutDevoirs, veutMusique, veutVoiture } from './comprendre.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app'); const deck = $('#deck'); const input = $('#q');
@@ -64,7 +64,7 @@ function carte({ fond, encre = '#fff', genre = '', obj, pose = () => ({}) }) {
   };
   c.dire = (gros, petit = '', ...actions) => {
     c.texte = gros; c.recu = Date.now(); c.gros(gros); el.querySelector('.sub').textContent = petit;
-    el.querySelector('.acts').replaceChildren(...actions.map(([nom, faire]) => Object.assign(document.createElement('button'), { type: 'button', textContent: nom, onclick: faire })));
+    el.querySelector('.acts').replaceChildren(...actions.map(([nom, faire, classe = '']) => Object.assign(document.createElement('button'), { type: 'button', textContent: nom, onclick: faire, className: classe })));
     if (c === active) { $('#live').textContent = `${gros}. ${petit}`; reveiller(); }
   };
   // Nouveau texte de JARVIS alors que cette carte est à l'écran : vrai si elle l'a pris
@@ -115,6 +115,72 @@ function demanderLampe({ allumer, quoi }, phrase) {
   return c;
 }
 
+// Fonction éteinte sur cette installation : on propose de l'allumer, puis on refait la demande
+function carteActiver(titre, refaire) {
+  const c = carteErreur('L’activer ?', `« ${titre} » est éteint sur ce JARVIS`);
+  const memeTitre = (x) => x.titre.replace(/\u00a0/g, ' ') === titre;
+  const activer = async () => {
+    c.dire('Un instant…', 'JARVIS s’en occupe');
+    try {
+      const { capacites = [] } = await appelerJarvis('get_catalogue'); const voulue = capacites.find(memeTitre);
+      if (!voulue) throw new Error('fonction introuvable');
+      if (voulue.niveau >= 7) { c.dire('À faire sur le PC.', 'c’est une fonction sensible : active-la dans l’assistant d’installation (installeur.py)'); return; }
+      const r = await appelerJarvis('set_capacites', { cles: [...capacites.filter((x) => x.activee).map((x) => x.cle), voulue.cle], confirme: true });
+      if (!r.retenues?.includes(voulue.cle)) throw new Error((r.refusees || []).join(' ') || 'refusé');
+      if (c === active) refaire();
+    } catch (e) { c.dire('Pas activé.', e.message); }
+  };
+  c.dire('L’activer ?', `« ${titre} » est éteint sur ce JARVIS`, ['Activer', activer], ['Non merci', recommencer]);
+  c.suite = () => false; return c;
+}
+
+/* ---------- quiz : JARVIS pose, corrige et compte (revisions.py) ; ici on montre et on touche ---------- */
+let quiz = null;               // la carte du quiz en cours
+function carteQuiz() {
+  const c = carte({ fond: '', genre: 'quiz', obj: shape('ask'), pose: (t) => ({ rot: 0.4 * sin(t * 0.7 + 0.4), tilt: 0.05, amb: 0.34, px: 1.3 }) });
+  const teinte = (fond, encre, obj) => { c.el.style.setProperty('--bg', fond); c.el.style.setProperty('--ink', encre); c.obj = obj; };
+  const arreter = ['Arrêter', () => envoyerDiscret('stop révision', c), 'petit'];
+  c.repondre = (texte) => {
+    c.el.querySelectorAll('.acts button').forEach((b) => { b.disabled = true; });
+    c.el.querySelector('.sub').textContent = 'JARVIS corrige…'; envoyerDiscret(texte, c);
+  };
+  const poser = (d) => {
+    teinte('#ffd94d', '#1c1600', shape('relief', String(d.numero), [0.62, 0.34, 0.02]));
+    c.dire(d.question, `${d.matiere}, question ${d.numero} sur ${d.total}${d.choix.length ? '' : ' : écris ta réponse en bas'}`,
+      ...d.choix.map((x, i) => [`${'ABCD'[i]}. ${x}`, () => c.repondre('ABCD'[i]), 'choix']), ['Indice', () => envoyerDiscret('indice', c), 'petit'], arreter);
+    if (d.question.length > 14) c.el.querySelector('.big').style.setProperty('--fs', d.question.length > 90 ? '19px' : '24px');   // la place va aux choix
+  };
+  const noter = (d) => {
+    const reste = d.total - d.score; if (quiz === c) quiz = null;
+    teinte('#ffd94d', '#1c1600', shape('relief', String(d.score), [0.62, 0.34, 0.02]));
+    c.dire(`${d.score} sur ${d.total}`, reste ? 'JARVIS garde tes erreurs pour te les reposer' : 'sans faute, tu es prêt', ...(reste ? [['Revoir mes erreurs', () => envoyer('révise mes erreurs')]] : []));
+  };
+  c.montrerQuiz = (d) => {
+    c.muet = true;                                                        // JARVIS dit aussi la question en texte : déjà à l'écran
+    if (d.arret) { if (quiz === c) quiz = null; c.dire('À plus tard.', 'ton quiz est gardé', ['Le reprendre', () => envoyer('reprends la révision')]); return; }
+    const suite = () => (d.question ? poser(d) : noter(d));
+    if (d.cours) { teinte('#ffd94d', '#1c1600', shape('ask')); c.dire(propre(d.cours), '', ['Passer au quiz', suite], arreter); return; }
+    if (!d.correction) { suite(); return; }
+    const { juste, reponse, explication } = d.correction;
+    teinte(juste ? '#bfe8c4' : '#ffc9bd', juste ? '#0c2712' : '#33100a', shape('relief', juste ? 'oui' : 'non', juste ? [0.1, 0.5, 0.22] : [0.82, 0.2, 0.14]));
+    c.dire(juste ? 'Juste !' : 'Raté.', `${juste ? '' : `C’était : ${reponse}. `}${explication}`, [d.question ? 'Question suivante' : 'Voir ma note', suite]);
+  };
+  c.suite = (texte) => {
+    if (c.muet) { c.muet = false; return true; }
+    if (quiz !== c) return false;
+    c.el.querySelector('.sub').textContent = texte; return true;          // un indice
+  };
+  return c;
+}
+function recevoirQuiz(d) {
+  if (quiz && (quiz === active || quiz === enRoute)) { quiz.montrerQuiz(d); return; }
+  if (d.arret) return;
+  quiz = carteQuiz(); quiz.montrerQuiz(d);
+  const remplace = !reflexion && active?.run === run && Date.now() - active.recu < PATIENCE;   // « je prépare ça… »
+  if (!reflexion && !remplace) { run += 1; bulle(''); }
+  montrer(quiz, remplace);
+}
+
 /* ---------- cartes remplies par des données de JARVIS : météo, devoirs, anniversaire ---------- */
 // `preparer` lit les données et rend la carte. Ce que JARVIS dit pendant ce temps (demande faite au micro) est
 // gardé : si la lecture échoue, c'est sa phrase qu'on montre.
@@ -122,7 +188,8 @@ let silence = 0; let dite = '';
 async function avecDonnees(texte, preparer, auMicro = false) {
   reflechir(texte); const mien = run; silence = mien; dite = ''; let c;
   try { c = await preparer(); c.suite = () => auMicro && Date.now() - c.recu < SUITE; } catch (e) {
-    c = dite ? carteTexte(texte, dite) : /pas activé/.test(e.message) ? carteErreur('Pas encore activé.', propre(e.message)) : carteErreur('JARVIS ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => avecDonnees(texte, preparer)]);
+    const eteinte = fonctionEteinte(propre(e.message));
+    c = eteinte ? carteActiver(eteinte, () => avecDonnees(texte, preparer)) : dite ? carteTexte(texte, dite) : carteErreur('JARVIS ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => avecDonnees(texte, preparer)]);
   }
   if (silence === mien) silence = 0;
   if (mien === run) montrer(c);
@@ -160,6 +227,36 @@ async function carteDevoirs() {
   const n = tout.length; const k = tout.filter((x) => x.controle).length;
   c.dire(n ? `${n} à faire` : 'Rien à faire', n ? `${k ? `dont ${k} contrôle${k > 1 ? 's' : ''}` : 'aucun contrôle annoncé'}${n > 4 ? `, les 4 premiers ici` : ''}` : 'tout est coché dans Pronote');
   return c;
+}
+
+// La musique de la maison (Home Assistant). Le disque ne tourne que si ça joue vraiment.
+async function carteMusique() {
+  const r = await appelerJarvis('ha_get_states');
+  if (!r.states?.length) return carteErreur('Maison pas reliée.', 'la musique passe par Home Assistant, à régler sur ce JARVIS');
+  let angle = 0; let avantT = 0; let vitesse = 0; let lecteur = null;
+  const c = carte({ fond: '#ffb995', encre: '#2a0f05', genre: 'musique', obj: shape('vinyl'), pose: (t) => {
+    vitesse += ((lecteur?.state === 'playing' ? 2.1 : 0) - vitesse) * min(1, (t - avantT) * 2.5); angle -= (t - avantT) * vitesse; avantT = t;
+    return { rot: angle, tilt: 0.92, amb: 0.4, px: 1.35 };
+  } });
+  const choisir = (etats) => etats.filter((x) => x.entity_id.startsWith('media_player.') && ['playing', 'paused'].includes(x.state)).sort((a, b) => (b.state === 'playing') - (a.state === 'playing'))[0] || null;
+  const dessiner = () => {
+    if (!lecteur) { c.dire('Silence.', 'rien ne joue en ce moment'); return; }
+    const { media_title: titre, media_artist: artiste, media_album_name: album, friendly_name: nom } = lecteur.attributes || {};
+    const joue = lecteur.state === 'playing';
+    c.dire(titre || 'Titre inconnu', [joue ? '' : 'en pause', artiste || album, nom].filter(Boolean).join(', '),
+      ['Précédent', () => agir('media_previous_track')], [joue ? 'Pause' : 'Lecture', () => agir('media_play_pause')], ['Suivant', () => agir('media_next_track')]);
+  };
+  const relire = async () => { const x = (await appelerJarvis('ha_get_states')).states || []; lecteur = x.find((y) => y.entity_id === lecteur?.entity_id) || choisir(x); dessiner(); };
+  const agir = async (service) => {
+    c.el.querySelectorAll('.acts button').forEach((b) => { b.disabled = true; });
+    try {
+      const x = await appelerJarvis('ha_call_service', { domain: 'media_player', service, entity_id: lecteur.entity_id });
+      if (!x.success) throw new Error('refusé');
+      await attendre(900); await relire();                                // le lecteur met un instant à changer de titre
+    } catch { dessiner(); c.el.querySelector('.sub').textContent = 'la maison n’a pas répondu, rien n’a changé'; }
+  };
+  c.maison = (etat) => { if (etat?.entity_id === lecteur?.entity_id && [etat.state, etat.attributes?.media_title].join() !== [lecteur.state, lecteur.attributes?.media_title].join()) { lecteur = etat; dessiner(); } };
+  lecteur = choisir(r.states); dessiner(); return c;
 }
 
 const PEINTURES = [['rouge', [0.86, 0.1, 0.12]], ['bleue', [0.1, 0.35, 0.9]], ['orange', [1, 0.45, 0.05]], ['blanche', [0.93, 0.93, 0.95]], ['verte', [0.08, 0.5, 0.3]]];
@@ -257,6 +354,8 @@ function carteResultatCode({ projet, succes, changements = [], diff = '', phrase
 /* ---------- réponses de JARVIS ---------- */
 const ouiNon = () => [['Oui', () => envoyer('oui')], ['Non', () => envoyer('non')]];
 function carteReponse(demande, reponse) {
+  const eteinte = fonctionEteinte(reponse);
+  if (eteinte && demande) return carteActiver(eteinte, () => envoyer(demande));
   if (demandeOui(reponse)) {
     codeDemande = /\bprojet\b/i.test(reponse);
     const c = codeDemande ? carteCode('idle') : carteTexte(demande, reponse);
@@ -273,7 +372,7 @@ function carteReponse(demande, reponse) {
 }
 function recevoir(brut) {
   const texte = propre(brut);
-  if (!texte || texte.startsWith('[HUD]')) return;                        // journal technique, pas une réponse
+  if (!texte || texte.startsWith('[HUD]') || (!reflexion && !active && /^Révision arrêtée/.test(texte))) return;                        // journal technique, pas une réponse
   if (silence === run) { dite = dite ? `${dite}\n\n${texte}` : texte; return; }   // une carte de données arrive
   if (enRoute) { enRoute.suite(texte); return; }
   if (!reflexion && active?.suite(texte)) return;
@@ -312,6 +411,7 @@ async function montrer(c, remplace = false) {
   $('#live').textContent = c.el.querySelector('.txt').innerText; reveiller();
 }
 function recommencer() {
+  if (quiz) { quiz = null; poster('stop révision').catch(() => {}); }      // sinon JARVIS prendrait la suite pour des réponses
   run += 1; reflexion = 0; clearTimeout(tropLong); enRoute?.el.remove(); enRoute = null;
   partir(vieille); partir(active); vieille = active = null;
   app.classList.remove('talk', 'wait'); $('#live').textContent = ''; bougerOrbe(0, 900);
@@ -336,10 +436,11 @@ async function envoyerDiscret(texte, c) {          // un bouton de la carte : pa
 }
 function preparerDonnees(texte) {
   const meteo = lireMeteo(texte);
-  return meteo ? () => carteMeteo(meteo) : veutDevoirs(texte) ? carteDevoirs : veutCarteAnniv(texte) ? carteAnnivDemandee : null;
+  return meteo ? () => carteMeteo(meteo) : veutDevoirs(texte) ? carteDevoirs : veutMusique(texte) ? carteMusique : veutCarteAnniv(texte) ? carteAnnivDemandee : null;
 }
 function demander(texte) {
   input.value = ''; input.blur();
+  if (quiz && quiz === active) { quiz.repondre(texte); return; }
   const donnees = preparerDonnees(texte);
   if (donnees) { avecDonnees(texte, donnees); return; }
   if (veutVoiture(texte)) { reflechir(texte); montrer(carteVoiture()); return; }
@@ -369,7 +470,7 @@ function ecouterTelephone() {
   try { r.start(); } catch { auClavier(); }
 }
 $('#mic').addEventListener('click', surLePC ? ecouterPC : ecouterTelephone);
-$('#sug').append(...['Minuteur 7 minutes', 'Éteins le salon', 'Météo', 'Mes devoirs', 'Une voiture', 'Raconte-moi la Lune'].map((s) =>
+$('#sug').append(...['Minuteur 7 minutes', 'Éteins le salon', 'Météo', 'Ma musique', 'Une voiture', 'Interroge-moi sur les volcans'].map((s) =>
   Object.assign(document.createElement('button'), { type: 'button', textContent: s, onclick: () => demander(s) })));
 $('#jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -387,13 +488,15 @@ flux.onmessage = (message) => {
     } else if (minuteur) finirMinuteur('Annulé', 'minuteur arrêté');
     return;
   }
+  if (d.type === 'quiz') { recevoirQuiz(d.quiz); return; }
+  if (d.type === 'jarvis-event' && d.evenement?.type === 'ha_state_changed') { active?.maison?.(d.evenement.state); return; }
   if (d.type === 'jarvis-event' && d.evenement?.type === 'delegation_resultat') {
     if (!reflexion && !active?.attendCode) { run += 1; bulle(''); }
     montrer(carteResultatCode(d.evenement), !!active?.attendCode); return;
   }
   // Demande entendue au micro : tapée ici, elle est déjà à l'écran (JARVIS la coupe à 200 caractères)
   if (d.type === 'open-panel' && d.panel === 'demande') {
-    if (d.sub === dernierEnvoi.slice(0, 200)) return;
+    if (d.sub === dernierEnvoi.slice(0, 200) || (quiz && quiz === active)) return;
     const donnees = preparerDonnees(d.sub);
     if (donnees) avecDonnees(d.sub, donnees, true); else reflechir(d.sub);
     return;

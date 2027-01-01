@@ -204,6 +204,17 @@ const shapes = {
     }
     for (let i = 0; i < 7000; i++) { const t = rnd() * 2 * PI, u = sqrt(rnd()); add([cos(t) * u * 1.12, sol - .004, sin(t) * u * .56], [0, 1, 0], [0, 0, 0], 2, .5 * (1 - u)); }
   }),
+  // Vinyle posé à plat : les reflets et l'étiquette sont gravés dessus, on le voit donc tourner
+  vinyl: () => cloud(add => {
+    for (let i = 0; i < 70000; i++) {
+      const a = rnd() * 2 * PI, r = sqrt(rnd() * (.96 ** 2)), p = [r * cos(a), 0, r * sin(a)];
+      if (r < .025) continue;
+      if (r < .32) { const c = r > .295 || (r > .1 && r < .112) ? [.16, .1, .1] : abs(cos(a)) < .3 && r > .14 ? [1, .93, .8] : cos(a) > 0 ? [.93, .25, .3] : [.84, .17, .24]; add(p, [0, 1, 0], c, 3); continue; }
+      const plage = [.5, .68, .83].some(x => abs(r - x) < .006), g = sin(r * 210) * .4, l = hypot(1, g), eclat = max(0, cos(2 * a - .9)) ** 9;
+      add(p, [g * cos(a) / l, 1 / l, g * sin(a) / l], mix(plage ? [.03, .03, .04] : [.1, .1, .12], [.62, .62, .68], eclat * (.55 + .45 * sin(r * 130))), 3);
+    }
+    lathe(add, () => .96, -.03, 0, 4000, () => [.09, .09, .1], 0);
+  }),
   tag: label => cloud(add => {
     const w = 440, h = 620;
     stencil(w, h, g => {
@@ -217,9 +228,18 @@ const shapes = {
     });
     for (let i = 0; i < 1500; i++) { const u = rnd(); add([.05 * sin(u * PI) * (1 - u) + .006 * rnd(), .4 + u * 1.6, .03], [0, 0, 1], [.42, .1, .24], 3); }
   }),
-  ask: () => cloud(add => {
-    const ink = [.27, .29, .35];
-    stencil(420, 560, g => { g.font = `700 640px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('?', 210, 510); }, 42000, (x, y, _, on, px, py) => {
+  ask: () => shapes.relief('?', [.27, .29, .35]),
+  // Une lettre, un nombre, ou 'oui' / 'non' dessinés (une coche, une croix), en relief
+  relief: (quoi, ink) => cloud(add => {
+    stencil(quoi.length > 1 && quoi !== 'oui' && quoi !== 'non' ? 760 : 560, 560, g => {
+      const m = g.canvas.width / 2;
+      if (quoi === 'oui' || quoi === 'non') {
+        g.lineWidth = 96; g.lineCap = g.lineJoin = 'round'; g.beginPath();
+        if (quoi === 'oui') { g.moveTo(m - 190, 300); g.lineTo(m - 50, 440); g.lineTo(m + 200, 130); } else { g.moveTo(m - 150, 130); g.lineTo(m + 150, 430); g.moveTo(m + 150, 130); g.lineTo(m - 150, 430); }
+        g.stroke(); return;
+      }
+      g.font = `700 640px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(quoi, m, 510);
+    }, 42000, (x, y, _, on, px, py) => {
       let gx = 0, gy = 0;
       for (let a = 0; a < 8; a++) { const c = cos(a * PI / 4), s = sin(a * PI / 4); if (!on(px + 9 * c, py + 9 * s)) { gx += c; gy -= s; } }
       const edge = hypot(gx, gy);

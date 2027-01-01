@@ -55,6 +55,11 @@ export function trierDevoirs(r, jour = new Date()) {
 
 export const veutVoiture = (texte) => /^(?:jarvis )?(?:(?:montre|dessine|affiche|fais)(?:[- ]moi)? )?(?:une|la|ma) (?:belle )?voiture(?: de sport)?(?: en (?:3d|points))?$/.test(norm(texte).replace(/[?!.,]/g, '').trim());
 
+export const veutMusique = (texte) => /^(?:jarvis )?(?:(?:montre|affiche)(?:[- ]moi)? )?(?:la |ma )?musique$|\bce qui joue\b|\bqu'?est[- ]ce qui joue\b|\bc'est quoi (?:cette|la) (?:musique|chanson)\b/.test(norm(texte).replace(/[?!.,]/g, '').trim());
+
+// « Maison connectée » n'est pas activé… → le titre de la fonction éteinte (catalogue.refus)
+export const fonctionEteinte = (reponse) => /^«\s*(.+?)\s*» n['’]est pas activé/.exec(reponse)?.[1].replace(/\u00a0/g, ' ') || null;
+
 export const veutCarteAnniv = (texte) => /\bcarte\b.*\banniv(ersaire)?\b/.test(norm(texte));
 
 // « 2012-05-03 » → l'âge ce jour-là, et si c'est le jour (un 29 février se fête le 28 les autres années)

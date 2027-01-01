@@ -1,5 +1,5 @@
 // Interface « cartes » de bout en bout : page réelle (Vite) + serveur réel du HUD + faux JARVIS sur WebSocket.
-// Il faut Playwright (global ou npx). Usage : node _test_cartes.mjs [dossier_captures]. Deux moitiés en parallèle.
+// Il faut Playwright (global ou npx). Usage : node _test_cartes.mjs [dossier_captures]. Trois parties en parallèle.
 import assert from 'node:assert';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -7,14 +7,14 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { createServer } from 'vite';
-import { anniversaire, ciel, demandeOui, estEchec, lireLampe, lireMeteo, lirePrix, trierDevoirs, veutCarteAnniv, veutDevoirs, veutVoiture } from './src/cartes/comprendre.js';
+import { anniversaire, ciel, demandeOui, estEchec, fonctionEteinte, lireLampe, lireMeteo, lirePrix, trierDevoirs, veutCarteAnniv, veutDevoirs, veutMusique, veutVoiture } from './src/cartes/comprendre.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const captures = process.argv[2];
 const partie = Number(process.env.PARTIE || 0);
 if (!partie) {
-  const sorties = await Promise.all([1, 2].map((n) => new Promise((f) => spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, PARTIE: n } }).on('exit', f))));
+  const sorties = await Promise.all([1, 2, 3].map((n) => new Promise((f) => spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, PARTIE: n } }).on('exit', f))));
   process.exit(sorties.some(Boolean) ? 1 : 0);
 }
 const [WS, API, WEB] = [18765, 19999, 15173].map((p) => p + partie);
@@ -42,6 +42,9 @@ for (const s of ['aide-moi à faire mes devoirs de maths', "c'est quoi les devoi
 assert.ok(veutVoiture('Une voiture') && veutVoiture('dessine-moi une voiture en 3D !') && !veutVoiture('quelle est la voiture la plus rapide'));
 assert.deepEqual(trierDevoirs({ evaluations: [{ date: '2027-01-05', matiere: 'Maths', nom: 'Chapitre 4' }], devoirs: [{ date: '2027-01-05', matiere: 'Anglais', titre: 'Ex 2' }, { date: '2027-01-04', matiere: 'SVT', titre: 'DS' }, { date: '2027-01-04', fait: true }, { date: '2026-12-01' }, { date: '?' }] }, new Date(2027, 0, 1))
   .map((x) => [x.matiere, x.controle]), [['SVT', true], ['Maths', true], ['Anglais', false]]);
+for (const s of ['Ma musique', 'montre-moi la musique', "c'est quoi cette chanson ?", 'qu’est-ce qui joue ?']) assert.ok(veutMusique(s), s);
+for (const s of ['mets de la musique', 'coupe la musique', 'la musique baroque']) assert.ok(!veutMusique(s), s);
+assert.equal(fonctionEteinte("« Maison connectée » n'est pas activé sur cette installation. Vous pouvez l'activer."), 'Maison connectée'); assert.equal(fonctionEteinte('Bonjour'), null);
 assert.ok(demandeOui('Dites « oui » pour lancer, ou « non ».') && !demandeOui('Oui, bien sûr.'));
 assert.ok(estEchec("Je n'ai pas pu éteindre salon") && !estEchec("J'éteins salon."));
 
@@ -53,6 +56,13 @@ const texte = (t) => dire({ action: 'jarvis_text', text: t });
 const dans = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-'); };
 let meteo = { temperature: 27, code: 2, jours: [{ mini: 22, maxi: 30, code: 2, pluie: 20 }, { mini: 21, maxi: 26, code: 63, pluie: 85 }, { mini: 20, maxi: 29, code: 95, pluie: 60 }] };
 let devoirs = { raisons: [], evaluations: [{ date: dans(3), matiere: 'Mathématiques', nom: 'Théorème de Pythagore' }], devoirs: [{ date: dans(1), matiere: 'Anglais', titre: 'Apprendre les verbes irréguliers de la page 42 et faire l’exercice 3' }, { date: dans(4), matiere: 'Physique-chimie', titre: 'Exercices 5 et 6 page 88' }, { date: dans(6), matiere: 'Français', titre: '<b>Lire</b> le chapitre 2' }] };
+let actives = ['essentiel']; const TITRES = { essentiel: ['Essentiel', 3], revisions: ['Révisions avant une évaluation', 3], agenda_scolaire: ['Emploi du temps', 7] };
+const capacites = () => Object.entries(TITRES).map(([cle, [titre, niveau]]) => ({ cle, titre, niveau, activee: actives.includes(cle) }));
+let lecteur = null; let maisonMorte = false;
+const MORCEAUX = ['Clair de lune', 'Gymnopédie n° 1'];
+const QUESTIONS = [['Quelle roche vient d’un volcan ?', ['Le basalte', 'Le calcaire', 'Le grès', 'La craie'], 'A', 'La lave refroidie donne du basalte.'], ['Comment s’appelle la roche fondue sous la terre ?', [], 'magma', 'À l’air libre, elle devient de la lave.']];
+let q = -1; let score = 0;
+const envoyerQuiz = (plus = {}) => dire({ action: 'quiz', matiere: 'Les volcans', total: 2, score, ...(QUESTIONS[q] ? { numero: q + 1, question: QUESTIONS[q][0], choix: QUESTIONS[q][1] } : {}), ...plus });
 let reglages = {}; let ampouleMorte = false; let ecoutes = 0;
 wss.on('connection', (ws) => {
   prise = ws;
@@ -60,6 +70,15 @@ wss.on('connection', (ws) => {
     const m = JSON.parse(brut);
     if (m.token) { ws.send('{"type":"auth_ok"}'); return; }
     if (m.type === 'ecoute_directe') { ecoutes += 1; dire({ type: 'ecoute_directe_ok', muted: false }); return; }
+    if (m.type === 'get_catalogue') { dire({ type: 'catalogue', capacites: capacites() }); return; }
+    if (m.type === 'set_capacites') { actives = m.cles; dire({ type: 'capacites_definies', retenues: actives, refusees: [] }); return; }
+    if (m.type === 'ha_get_states') { dire({ type: 'ha_states', success: true, states: lecteur ? [{ entity_id: 'light.salon', state: 'on' }, lecteur] : [] }); return; }
+    if (m.type === 'ha_call_service') {
+      recus.push(`${m.domain}.${m.service} ${m.entity_id}`);
+      if (!maisonMorte && m.service === 'media_play_pause') lecteur.state = lecteur.state === 'playing' ? 'paused' : 'playing';
+      if (!maisonMorte && m.service === 'media_next_track') lecteur.attributes.media_title = MORCEAUX[1];
+      dire({ type: 'ha_service_result', success: !maisonMorte, state: null }); return;
+    }
     if (m.type === 'get_meteo') { dire({ type: 'meteo_data', data: meteo && { ...meteo, ville: m.ville ? 'Panama' : 'Nice' } }); return; }
     if (m.type === 'get_devoirs_notes' && !devoirs) { dire({ type: 'capacite_desactivee', demande: m.type, message: '« Emploi du temps » n’est pas activé sur cette installation.' }); return; }
     if (m.type === 'get_devoirs_notes') { dire({ type: 'devoirs_notes_data', ...devoirs }); return; }
@@ -68,6 +87,16 @@ wss.on('connection', (ws) => {
     recus.push(m.text);
     dire({ action: 'open_panel', panel: 'demande', sub: m.text.slice(0, 200) });
     await new Promise((f) => setTimeout(f, 300));
+    if (/volcans|révise mes erreurs/.test(m.text)) {
+      if (!actives.includes('revisions')) { texte("« Révisions avant une évaluation » n'est pas activé sur cette installation. Vous pouvez l'activer dans les réglages."); return; }
+      q = 0; score = 0; texte('Je prépare ça, quelques secondes.'); setTimeout(() => { envoyerQuiz({ cours: '' }); texte('Mode professeur : 2 questions.'); }, 900); return;
+    }
+    if (m.text === 'stop révision') { q = -1; dire({ action: 'quiz', arret: true }); texte('Révision arrêtée, Alex.'); return; }
+    if (q >= 0) {
+      if (m.text === 'indice') { texte('Indice : ce n’est ni B, ni D.'); return; }
+      const [, , bonne, explication] = QUESTIONS[q]; const juste = m.text === bonne; score += juste; q += 1; const fini = q === 2;
+      envoyerQuiz({ correction: { juste, reponse: bonne === 'A' ? 'Le basalte' : bonne, explication } }); texte(juste ? 'Juste !' : 'Faux.'); if (fini) q = -1; return;
+    }
     if (/ajoute 1 minute/.test(m.text)) { dire({ action: 'timer_set', duration: 480 }); texte('Ajouté : il reste 8 minutes.'); }
     else if (/annule minuteur/.test(m.text)) { dire({ action: 'timer_stop' }); texte('Minuteur arrêté.'); }
     else if (/minuteur/i.test(m.text)) { dire({ action: 'timer_start', duration: /2 s/.test(m.text) ? 2 : 420 }); texte('Minuteur de 7 minutes activé. Affichage HUD en cours.'); }
@@ -164,6 +193,28 @@ try {
   const parInternet = (h) => fetch(`http://localhost:${WEB}/api/status`, { headers: h }).then((r) => r.status);
   assert.equal(await parInternet({ 'Tailscale-Funnel-Request': '?1' }), 403); assert.notEqual(await parInternet({ 'Tailscale-User-Login': 'moi' }), 403);
 
+  } else if (partie === 3) {
+  // Musique
+  await ecrire('ma musique'); await gros('Maison pas reliée');
+  lecteur = { entity_id: 'media_player.salon', state: 'playing', attributes: { friendly_name: 'Enceinte du salon', media_title: MORCEAUX[0], media_artist: 'Claude Debussy' } };
+  await ecrire('ma musique'); await gros('Clair de lune'); await petit('Claude Debussy, Enceinte du salon'); await tient('musique'); await photo('musique');
+  await bouton('Pause'); await petit('en pause'); await bouton('Lecture'); await bouton('Pause'); await petit('en pause'); await bouton('Suivant'); await gros('Gymnopédie');
+  assert.ok(recus.every((x) => x.startsWith('media_player.media_') && x.endsWith('media_player.salon')));
+  maisonMorte = true; await bouton('Précédent'); await petit('rien n’a changé'); await gros('Gymnopédie');
+  dire({ type: 'ha_state_changed', entity_id: 'media_player.salon', state: { ...lecteur, attributes: { ...lecteur.attributes, media_title: 'Boléro' } } }); await gros('Boléro');
+  lecteur = { entity_id: 'media_player.salon', state: 'off', attributes: {} }; await ecrire('ma musique'); await gros('Silence');
+
+  // Quiz : d'abord éteint, on l'active depuis la carte, et la demande repart toute seule
+  await ecrire('interroge-moi sur les volcans'); await gros('L’activer ?'); await petit('Révisions avant une évaluation'); await photo('activer'); await bouton('Activer');
+  await gros('Quelle roche'); assert.deepEqual(actives, ['essentiel', 'revisions']); await petit('question 1 sur 2'); await tient('quiz'); await photo('quiz');
+  await bouton('Indice'); await petit('ni B, ni D'); await bouton('Le basalte'); await gros('Juste !'); await petit('basalte'); await tient('quiz juste'); await photo('quiz-juste');
+  await bouton('Question suivante'); await gros('roche fondue'); await petit('écris ta réponse'); assert.equal(await page.locator('.card.on .choix').count(), 0);
+  await ecrire('météo'); await gros('Raté'); await petit('C’était : magma'); await tient('quiz raté'); await photo('quiz-rate');       // pendant un quiz, tout ce qu'on écrit est une réponse
+  await bouton('Voir ma note'); await gros('1 sur 2'); await photo('quiz-note'); assert.equal(await page.locator('.card.on').count(), 1);
+  await bouton('Revoir mes erreurs'); await gros('Quelle roche'); await bouton('Arrêter'); await gros('À plus tard');
+  await ecrire('interroge-moi sur les volcans'); await gros('Quelle roche'); await page.tap('#again'); await page.waitForTimeout(1300);
+  assert.equal(q, -1, 'Recommencer arrête aussi le quiz de JARVIS'); assert.equal(await page.locator('.card').count(), 0);
+  await ecrire('météo'); await gros('27°');
   } else {
   // Météo, devoirs, voiture
   await ecrire('météo'); await gros('27°'); await petit('Nice, quelques nuages, 22° à 30°, pluie 20 %'); await tient('météo'); await photo('meteo');
@@ -174,7 +225,8 @@ try {
   assert.deepEqual(await page.locator('.card.on .ligne b').allTextContents(), ['Anglais', 'Mathématiques', 'Physique-chimie', 'Français']);
   assert.equal(await page.locator('.card.on .ligne').first().locator('i').textContent(), 'demain'); assert.equal(await page.locator('.card.on .ligne span b').count(), 0); await photo('devoirs');
   devoirs = { raisons: ['Home Assistant n’est pas configuré.'] }; await ecrire('mes devoirs'); await petit('Home Assistant');
-  devoirs = null; await ecrire('mes devoirs'); await gros('Pas encore activé'); await petit('Emploi du temps');
+  devoirs = null; await ecrire('mes devoirs'); await gros('L’activer ?'); await petit('Emploi du temps'); await bouton('Activer'); await gros('À faire sur le PC');
+  assert.deepEqual(actives, ['essentiel'], 'une fonction sensible ne s’active pas d’ici');
   await page.locator('#again').tap(); await page.waitForTimeout(900); await page.locator('#sug button', { hasText: 'voiture' }).tap(); await gros('Vroum'); await petit('rouge'); await tient('voiture'); await page.waitForTimeout(900); await photo('voiture');
   await bouton('Changer'); await petit('bleue'); await photo('voiture-bleue');
   // Au micro : JARVIS répond aussi en texte, une seule carte
@@ -197,5 +249,5 @@ try {
   }
   prise.close(); wss.close(); await page.waitForTimeout(400);
   await ecrire('tu es là ?'); await gros('JARVIS ne répond pas.'); await photo('panne');
-  assert.deepEqual(erreurs, []); console.log(`OK ${partie}/2`);
+  assert.deepEqual(erreurs, []); console.log(`OK ${partie}/3`);
 } catch (e) { code = 1; console.error(e); } finally { await nav.close(); serveur.kill(); await vite.close(); process.exit(code); }

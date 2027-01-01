@@ -226,6 +226,10 @@ const MESSAGES_AUTORISES = {
 
   // Mode agent : recensement des IA de la machine. Lecture pure -> niveau 1.
   // 60s : le scan parcourt tous les processus et sonde six ports.
+  // Fonctions activables. set_capacites est au-dessus du plafond : il faut un accord explicite, et JARVIS refuse
+  // de toute facon les fonctions sensibles sans sa phrase de confirmation (catalogue.changement_distant).
+  get_catalogue: { niveau: 1, reponse: 'catalogue' },
+  set_capacites: { niveau: 7, reponse: 'capacites_definies', champs: ['cles'] },
   get_agents: { niveau: 1, reponse: 'agents_list', timeout: 60000 },
   get_auto_diagnostic: { niveau: 1, reponse: 'auto_diagnostic', timeout: 45000 },
   get_propositions: { niveau: 1, reponse: 'propositions', timeout: 45000 },
@@ -488,6 +492,9 @@ function connecter() {
       case 'timer_stop':
       case 'timer_set':       // temps ajoute ou retire : le nouveau reste, en secondes
         broadcastEvent('minuteur', { ordre: msg.action.slice(6), duree: msg.duration });
+        break;
+      case 'quiz':            // question, choix, correction : revisions.ecran()
+        broadcastEvent('quiz', { quiz: msg });
         break;
       case 'set_theme':
         // « mets le mode sombre » (hud_commandes.py) : le thème choisi va au HUD, que verre.js applique.

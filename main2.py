@@ -10227,6 +10227,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     import professeur
     if revisions.quiz_actif() and revisions.reconnait_arret(texte_utilisateur):
         revisions.arreter()
+        send_web_broadcast_sync({"action": "quiz", "arret": True})
         await parler(f"Révision arrêtée, {nom_utilisateur()}. Dis « reprends la révision » pour continuer plus tard.")
         return
     _texte_quiz = None
@@ -10275,6 +10276,9 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     elif revisions.quiz_actif():
         _texte_quiz = await asyncio.to_thread(revisions.repondre, texte_utilisateur)
     if _texte_quiz:
+        _ecran_quiz = revisions.ecran()
+        if _ecran_quiz:
+            send_web_broadcast_sync({"action": "quiz", **_ecran_quiz})
         if mobile_ws and not target_pc:
             _skip_pc_audio = True
         await parler(_texte_quiz)

@@ -154,5 +154,21 @@ verifier("quiz fini : plus rien à reprendre", "Révision terminée" in t and no
 t, raison = lancer(("reprise", None), cerveau())
 verifier("reprise sans quiz en pause -> raison", t is None and "aucun quiz en pause" in raison)
 
+# 6. Ce que l'écran reçoit : la bonne réponse n'y est jamais avant d'avoir répondu
+t, raison = lancer(("quiz", "la Révolution française"), cerveau(QUIZ))
+e = r.ecran()
+verifier("écran : question, choix, numéro", e["numero"] == 1 and e["question"] and len(e["choix"]) == 4 and e["total"] == 10)
+verifier("écran : aucune réponse avant d'avoir répondu", "correction" not in e and "reponse" not in e)
+r.repondre("indice")
+verifier("écran : un indice ne change rien", r.ecran() is None)
+r.repondre("je ne sais pas")
+e = r.ecran()
+verifier("écran : correction, puis la question suivante", e["correction"]["juste"] is False and e["correction"]["reponse"]
+         and e["numero"] == 2 and e["score"] == 0)
+for _ in range(9):
+    r.repondre("1789")
+e = r.ecran()
+verifier("écran : à la fin, la note et plus de question", "question" not in e and e["total"] == 10 and "correction" in e)
+
 print("\n  %s" % ("Mode Professeur : conforme." if not echecs else "%d ECHEC(S)" % len(echecs)))
 sys.exit(1 if echecs else 0)
