@@ -1,7 +1,7 @@
 # JARVIS sur un petit PC toujours allumé
 
 Pour Linux Mint, Ubuntu ou Debian, sans écran ni micro. JARVIS répond alors au téléphone même quand le PC principal
-est éteint. Testé sous Debian ; pas encore sur un vrai Linux Mint.
+est éteint. Testé sous Ubuntu 24.04, la base de Linux Mint 22 ; pas encore sur un vrai Linux Mint.
 
 ## Installer
 
