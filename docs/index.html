@@ -3,31 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>J.A.R.V.I.S — desktop voice assistant</title>
+<title>JARVIS, a free voice assistant for your PC</title>
 <link rel="icon" type="image/svg+xml" href="images/logo-jarvis-icone.svg">
-<meta name="description" content="JARVIS — a free desktop voice assistant that answers, acts on your computer, and says so when it doesn't know.">
-<meta property="og:title" content="J.A.R.V.I.S">
+<meta name="description" content="JARVIS is a free desktop voice assistant that answers, acts on your computer, and says so when it doesn't know.">
+<meta property="og:title" content="JARVIS">
 <meta property="og:description" content="A free desktop voice assistant that answers, acts, and says so when it doesn't know.">
-<meta property="og:image" content="https://lorenzoromabramanti-bot.github.io/jarvis/images/hud-desktop.jpg">
-<meta name="theme-color" content="#f6f2fa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#08060d" media="(prefers-color-scheme: dark)">
+<meta property="og:image" content="https://lorenzoromabramanti-bot.github.io/jarvis/images/banniere.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="polices/archivo-condense-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
-<script>if (matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.classList.add("clair");</script>
 </head>
 <body>
-<canvas id="gl" aria-hidden="true"></canvas>
-<canvas id="halos" aria-hidden="true"></canvas>
-<div class="prog" id="prog"></div>
+<canvas id="points" aria-hidden="true"></canvas>
 
 <header>
-  <a class="marque" href="#haut"><img src="images/logo-jarvis-icone.svg" alt="" width="28" height="28"><span>J·A·R·V·I·S</span></a>
+  <a class="marque" href="#haut">JARVIS</a>
   <nav>
     <a href="#demo" data-i18n="nav_demo">Try it</a>
-    <a href="#fonctions" data-i18n="nav_quoi">Features</a>
     <a href="#installer" data-i18n="nav_installer">Install</a>
     <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    <a href="https://github.com/lorenzoromabramanti-bot/jarvis">GitHub</a>
   </nav>
-  <a class="lien" href="https://github.com/lorenzoromabramanti-bot/jarvis">GitHub</a>
   <select id="langue" aria-label="Language">
     <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
     <option value="zh">中文</option><option value="hi">हिन्दी</option><option value="pt">Português</option>
@@ -35,109 +32,125 @@
 </header>
 
 <main id="haut">
-  <section class="ecran">
-    <div class="ancre"></div>
-    <div class="kicker" data-i18n="hero_k">Desktop voice assistant</div>
-    <h1>J.A.R.V.I.S</h1>
-    <p class="intro" data-i18n="hero_p">Say “Jarvis”. It answers, acts on your computer and your home, and when it doesn't know, it says so.</p>
-    <div class="actions">
-      <a class="btn plein" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
-      <a class="btn vide" href="#demo" data-i18n="essayer">Try the demo</a>
-    </div>
-    <div class="note" data-i18n="hero_note">Free · code public on GitHub · Windows 10/11, Linux</div>
-  </section>
-
-  <section class="ecran" id="demo">
-    <div class="demo-tete">
-      <div class="kicker" data-i18n="demo_k">Demo</div>
-      <h2 data-i18n="demo_t">Talk to the orb.</h2>
-      <p class="intro" data-i18n="demo_p">Tap a request or type your own. This is a simulation in your browser, with made-up data: nothing is sent anywhere.</p>
-    </div>
-    <div class="demo-scene">
-      <div class="ancre"></div>
-      <p id="dit" role="status">I'm listening.</p>
-      <div id="panneau"></div>
-    </div>
-    <div class="demo-commandes">
-      <div class="puces">
-        <button type="button" data-cmd="meteo" data-i18n="d_meteo">Weather</button>
-        <button type="button" data-cmd="musique" data-i18n="d_musique">My music</button>
-        <button type="button" data-cmd="maison" data-i18n="d_maison">My devices</button>
-        <button type="button" data-cmd="agenda" data-i18n="d_agenda">My agenda</button>
-        <button type="button" data-cmd="heure" data-i18n="d_heure">What time is it?</button>
-        <button type="button" data-cmd="promesse" data-i18n="d_promesse">I'll do my maths tonight</button>
-        <button type="button" data-cmd="theme" data-i18n="d_theme">Light / dark</button>
+  <div id="pile">
+    <section class="carte accueil" data-fond="noir">
+      <h1>JARVIS</h1>
+      <div class="bas">
+        <p data-i18n="hero_p">Say “Jarvis”. It answers, acts on your computer and your home, and when it doesn't know, it says so.</p>
+        <div>
+          <div class="actions">
+            <a class="btn" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
+            <a class="btn vide" href="#demo" data-i18n="essayer">Try the demo</a>
+          </div>
+          <small data-i18n="hero_note">Free · code public on GitHub · Windows 10/11, Linux</small>
+        </div>
       </div>
-      <form id="saisie">
-        <input name="q" autocomplete="off" maxlength="80" aria-label="Request">
-        <button class="btn plein" data-i18n="d_envoyer">Send</button>
-      </form>
-      <button type="button" class="lien" id="voix" aria-pressed="false">🔇 Voice off</button>
+    </section>
+    <section class="carte" data-fond="bougie">
+      <div class="texte">
+        <p class="dialogue" lang="fr"><button type="button" class="demande" data-lumiere="bougie" aria-pressed="false">Minuteur 7 minutes</button><span class="reponse" id="compte">6:58</span></p>
+        <h2 data-i18n="c1_t">Answers fast</h2>
+        <p data-i18n="c1_p">Time, maths, conversions, your machine: local tools answer in 2 to 6 milliseconds, with no model at all.</p>
+      </div>
+    </section>
+    <section class="carte" data-fond="ampoule">
+      <div class="texte">
+        <p class="dialogue" lang="fr"><button type="button" class="demande" data-lumiere="ampoule" aria-pressed="false">Éteins le salon</button><span class="reponse">J’éteins le salon.</span></p>
+        <h2 data-i18n="c2_t">Acts for real</h2>
+        <p data-i18n="c2_p">Home Assistant lights and plugs, email sorting, updates, VPN, Spotify and Deezer, windows and apps.</p>
+      </div>
+    </section>
+    <section class="carte" data-fond="question">
+      <div class="texte">
+        <p class="dialogue" lang="fr"><span class="demande">Ouvre le garage</span><span class="reponse">Je ne sais pas faire ça.</span></p>
+        <h2 data-i18n="c3_t">Honest</h2>
+        <p data-i18n="c3_p">It never says “done” without doing it. A refused action is announced as a failure.</p>
+      </div>
+    </section>
+    <section class="carte" data-fond="code">
+      <div class="texte">
+        <p class="dialogue" lang="fr"><span class="demande">Corrige ce bug</span><span class="reponse">Je peux confier ça à OpenCode.</span></p>
+        <h2 data-i18n="c4_t">Codes with you</h2>
+        <p data-i18n="c4_p">It hands coding tasks to Claude Code, Codex, OpenCode, Cursor Agent or OpenClaw, or uses its own file agent.</p>
+      </div>
+    </section>
+    <section class="carte" data-fond="crayon">
+      <div class="texte">
+        <p class="dialogue" lang="fr"><span class="demande">Je ferai mes maths ce soir</span><span class="reponse">C’est noté.</span></p>
+        <h2 data-i18n="c5_t">Remembers</h2>
+        <p data-i18n="c5_p">“I'll do my maths tonight” becomes a reminder. Past conversations stay on your computer.</p>
+      </div>
+    </section>
+    <section class="carte" data-fond="lune">
+      <div class="texte">
+        <p class="dialogue" lang="fr"><span class="demande">Fais ça cette nuit</span><span class="reponse">Tu auras le compte rendu demain matin.</span></p>
+        <h2 data-i18n="c6_t">Works at night</h2>
+        <p data-i18n="c6_p">“Do this tonight”: the report arrives in the morning. Discord and Slack notifications when a task ends.</p>
+      </div>
+    </section>
+    <section class="carte" data-fond="voiture">
+      <div class="texte">
+        <p class="choix"><button type="button" data-objet="voiture" aria-pressed="true" data-i18n="ob_voiture">Car</button><button type="button" data-objet="orage" aria-pressed="false" data-i18n="ob_orage">Storm</button><button type="button" data-objet="vinyle" aria-pressed="false" data-i18n="ob_vinyle">Record</button><button type="button" data-objet="gateau" aria-pressed="false" data-i18n="ob_gateau">Cake</button></p>
+        <h2 data-i18n="pl_t">Tap. It transforms.</h2>
+        <p data-i18n="pl_p">Every object in JARVIS is made of thousands of dots, drawn live in your browser.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="essai" id="demo">
+    <div>
+      <h2 data-i18n="ca_t">One card per answer.</h2>
+      <p data-i18n="ca_p">Every object is drawn with thousands of dots. This is the real interface, with made-up answers, in French: tap “Une voiture” or “Météo”. It also runs on your phone.</p>
+      <div class="actions"><a class="btn vide" href="cartes/cartes.html" data-i18n="ca_plein">Open full screen</a></div>
     </div>
+    <iframe src="cartes/cartes.html" title="JARVIS" loading="lazy" allow="microphone"></iframe>
   </section>
 
-  <section class="monte" id="fonctions">
-    <div class="kicker" data-i18n="quoi_k">Features</div>
-    <h2 data-i18n="quoi_t">More than a chatbot.</h2>
-    <div class="grille">
-      <article class="carte"><span class="num">01</span><h3 data-i18n="c1_t">Answers fast</h3><p data-i18n="c1_p"></p></article>
-      <article class="carte"><span class="num">02</span><h3 data-i18n="c2_t">Acts for real</h3><p data-i18n="c2_p"></p></article>
-      <article class="carte"><span class="num">03</span><h3 data-i18n="c3_t">Honest</h3><p data-i18n="c3_p"></p></article>
-      <article class="carte"><span class="num">04</span><h3 data-i18n="c4_t">Codes with you</h3><p data-i18n="c4_p"></p></article>
-      <article class="carte"><span class="num">05</span><h3 data-i18n="c5_t">Remembers</h3><p data-i18n="c5_p"></p></article>
-      <article class="carte"><span class="num">06</span><h3 data-i18n="c6_t">Works at night</h3><p data-i18n="c6_p"></p></article>
+  <section class="orbe">
+    <div>
+      <h2 data-i18n="ui_t">A quiet screen.</h2>
+      <p data-i18n="ui_p">Just the orb, until you ask. Light or dark, on a computer or a phone, with a webcam “hands mode”. The older Glass Orb is still available.</p>
     </div>
+    <img src="images/hud-desktop.jpg" alt="JARVIS on a computer, showing the weather" loading="lazy" width="2000" height="1250">
   </section>
 
-  <section class="monte">
-    <div class="kicker" data-i18n="ui_k">Interface</div>
-    <h2 data-i18n="ui_t">A quiet screen.</h2>
-    <p class="intro" data-i18n="ui_p"></p>
-    <div class="photos">
-      <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-desktop-clair.jpg"><img src="images/hud-desktop.jpg" alt="JARVIS on a computer, showing the weather" loading="lazy" width="2000" height="1250"></picture>
-      <picture><source media="(prefers-color-scheme: light)" srcset="images/hud-mobile-clair.jpg"><img src="images/hud-mobile.jpg" alt="JARVIS on a phone" loading="lazy" width="780" height="1688"></picture>
-    </div>
-  </section>
-
-  <section class="monte" id="installer">
-    <div class="kicker" data-i18n="in_k">Install</div>
+  <section class="etapes" id="installer">
     <h2 data-i18n="in_t">Three steps.</h2>
-    <div class="grille">
-      <article class="carte"><span class="num">1</span><h3 data-i18n="e1_t">Download</h3><p data-i18n="e1_p"></p></article>
-      <article class="carte"><span class="num">2</span><h3 data-i18n="e2_t">Set up</h3><p data-i18n="e2_p"></p></article>
-      <article class="carte"><span class="num">3</span><h3 data-i18n="e3_t">Say “Jarvis”</h3><p data-i18n="e3_p"></p></article>
-    </div>
-    <p class="note" data-i18n="besoin">You need Python 3.10 to 3.13, and Node.js for the interface.</p>
+    <ol>
+      <li><h3 data-i18n="e1_t">Download</h3><p data-i18n="e1_p">The 11 MB installer. It fetches JARVIS instead of bundling it, so you can read the code first.</p></li>
+      <li><h3 data-i18n="e2_t">Set up</h3><p data-i18n="e2_p">The assistant asks which brain to use: a Gemini key or another provider. If it goes quiet, a local Ollama model can take over. Optional features start switched off.</p></li>
+      <li><h3 data-i18n="e3_t">Say “Jarvis”</h3><p data-i18n="e3_p">Or press Ctrl+Alt+J to type from any app.</p></li>
+    </ol>
+    <p class="besoin" data-i18n="besoin">You need Python 3.10 to 3.13, and Node.js for the interface.</p>
   </section>
 
-  <section class="monte" id="faq">
-    <div class="kicker" data-i18n="faq_k">FAQ</div>
+  <section class="faq" id="faq">
     <h2 data-i18n="faq_t">Before you install.</h2>
-    <div class="faq">
-      <details><summary data-i18n="q1">Is it free?</summary><p data-i18n="a1"></p></details>
-      <details><summary data-i18n="q2">Does it work without a key?</summary><p data-i18n="a2"></p></details>
-      <details><summary data-i18n="q3">Where does my data go?</summary><p data-i18n="a3"></p></details>
-      <details><summary data-i18n="q4">Which language does it speak?</summary><p data-i18n="a4"></p></details>
-      <details><summary data-i18n="q5">Linux or Mac?</summary><p data-i18n="a5"></p></details>
+    <div>
+      <details><summary data-i18n="q1">Is it free?</summary><p data-i18n="a1">JARVIS is free and its code is public. Some model providers charge for their own API keys.</p></details>
+      <details><summary data-i18n="q2">Does it work without a key?</summary><p data-i18n="a2">Partly: local tools answer on their own. For real conversations you need a model: an API key or Ollama.</p></details>
+      <details><summary data-i18n="q3">Where does my data go?</summary><p data-i18n="a3">Conversations, settings and email stay on your computer. Only what you configure is contacted: model, weather, Home Assistant and optional services.</p></details>
+      <details><summary data-i18n="q4">Which language does it speak?</summary><p data-i18n="a4">French. The voice commands are in French, even though this page is translated.</p></details>
+      <details><summary data-i18n="q5">Linux or Mac?</summary><p data-i18n="a5">It starts on Linux with fewer features. macOS has never been tried on a real Mac.</p></details>
     </div>
   </section>
 
-  <section class="ecran">
-    <div class="ancre"></div>
+  <section class="fin">
     <h2 data-i18n="fin_t">Give your computer a voice.</h2>
     <div class="actions">
-      <a class="btn plein" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
+      <a class="btn" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
       <a class="btn vide" href="https://github.com/lorenzoromabramanti-bot/jarvis#readme" data-i18n="guide">Installation guide</a>
     </div>
   </section>
 </main>
 
 <footer>
-  <div id="credits">Based on <a href="https://techenclair.fr">J.A.R.V.I.S. v9 — TechEnClair</a>.</div>
-  <div><a href="journal.html" data-i18n="journal">Project history</a> · <a href="https://github.com/lorenzoromabramanti-bot/jarvis">GitHub</a></div>
+  <p id="credits">Based on <a href="https://techenclair.fr">J.A.R.V.I.S. v9, TechEnClair</a>.</p>
+  <p><a href="journal.html" data-i18n="journal">Project history</a> <a href="https://github.com/lorenzoromabramanti-bot/jarvis">GitHub</a></p>
 </footer>
 
 <script src="textes.js"></script>
 <script src="site.js"></script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>

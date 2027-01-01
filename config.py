@@ -51,7 +51,7 @@ from pathlib import Path
 #
 # Un numéro de version n'est pas décoratif : sans lui, la vérification de
 # mise à jour n'a rien à comparer. Il doit monter à chaque publication.
-VERSION = "1.7.0"
+VERSION = "1.8.0"
 
 SYSTEME = platform.system()            # 'Windows' | 'Darwin' | 'Linux'
 EST_WINDOWS = SYSTEME == "Windows"
@@ -559,6 +559,9 @@ REGLAGES = (
      "Interface web servie sous un nom de domaine (ex. nom Tailscale en HTTPS) : "
      "noms acceptés par le WebSocket, séparés par des virgules.",
      "tailscale serve status"),
+    (("JARVIS_PC_MAC",), False,
+     "« Allume mon PC » : adresse MAC du PC à réveiller (Wake-on-LAN), quand JARVIS tourne sur une autre machine.",
+     "getmac sur ce PC"),
     (("JARVIS_DEPOT",), False,
      "Mises à jour : dépôt GitHub (propriétaire/nom) interrogé au lancement. "
      "Vide = aucune vérification.",

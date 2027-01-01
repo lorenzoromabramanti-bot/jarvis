@@ -16,12 +16,7 @@ email, software updates, VPN, launching apps, reading the screen.
 
 <sub>Based on <b>J.A.R.V.I.S.</b> v9 by <a href="https://techenclair.fr">TechEnClair</a> — see the <a href="#credits">credits</a>.</sub>
 
-<img src="docs/images/demo.gif" alt="Demo: the orb answers weather, music and smart home requests (browser simulation with made-up data)" width="580">
-
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/hud-desktop-clair.jpg">
-  <img src="docs/images/hud-desktop.jpg" alt="The JARVIS interface">
-</picture>
+<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="The JARVIS website: thousands of dots turn from a sphere into a candle, a light bulb, a car and the Moon" width="100%"></a>
 
 </div>
 
@@ -101,7 +96,7 @@ mode. Every setting is described in `.env.example`.
 
 **The Néa orb** (`frontend/orbe.html`) is JARVIS's everyday interface: a quiet screen with just the orb, until you ask. Say “montre ma musique”, “montre mon agenda” or “montre les appareils” (voice commands are in French) and the panel appears. Light and dark modes, its own settings, small animations for the weather, the time or the volume, and a webcam “hands mode” (“mode mains”) to move panels with your fingers.
 
-The **Glass Orb** (`frontend/verre.html`) is still there: to open it by default, set `"interface_page": "verre.html"` in `jarvis_config.json`.
+The **Glass Orb** (`frontend/verre.html`) is still there: to open it by default, set `"interface_page": "verre.html"` in `jarvis_config.json`. The **cards** (`frontend/cartes.html`) show one big card per answer, on black, and fit a phone: `"interface_page": "cartes.html"`. On an iPhone, through Tailscale: [ios/README.md](ios/README.md) (in French). On a small always-on Linux PC: [SERVEUR.md](SERVEUR.md) (in French).
 
 The **full dashboard** is one click away (the grid button in the corner): a *Data center* with tabs — tasks, skills, memory, schedule, media, daily life, home, security, settings, controls, agents and system. The **Agents** tab lists the AI tools found on the machine (coding assistants, MCP servers, model engines) and which ones are running.
 
@@ -239,7 +234,7 @@ Irreversible actions — sending an email, uninstalling software — require exp
 
 ## Updates
 
-Current version: **1.3.0**. What changed is described in [NOTES-1.3.0.md](NOTES-1.3.0.md).
+Current version: **1.8.0**. What changed is described in [NOTES-1.8.0.md](NOTES-1.8.0.md).
 
 On launch, JARVIS asks GitHub whether a newer version exists and reports it. It never
 installs anything by itself. Set `JARVIS_DEPOT` in `.env` to enable this check; leave it

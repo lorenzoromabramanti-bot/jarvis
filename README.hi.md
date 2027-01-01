@@ -16,10 +16,7 @@ Home Assistant, ईमेल, सॉफ़्टवेयर अपडेट, VP
 
 <sub><a href="https://techenclair.fr">TechEnClair</a> के <b>J.A.R.V.I.S.</b> v9 पर आधारित — <a href="#श्रेय">श्रेय</a> देखें।</sub>
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/hud-desktop-clair.jpg">
-  <img src="docs/images/hud-desktop.jpg" alt="JARVIS का इंटरफ़ेस">
-</picture>
+<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="JARVIS की वेबसाइट: हज़ारों बिंदु गोले से मोमबत्ती, बल्ब, कार और चाँद बनते हैं" width="100%"></a>
 
 </div>
 
@@ -95,7 +92,7 @@ VPN, सॉफ़्टवेयर हटाना, Spotify और Deezer क�
 
 **Néa गोला** (`frontend/orbe.html`) रोज़ के इस्तेमाल का इंटरफ़ेस है: शांत स्क्रीन पर सिर्फ़ गोला, जब तक आप कुछ न पूछें। “montre ma musique”, “montre mon agenda” या “montre les appareils” कहें (आवाज़ के आदेश फ़्रेंच में हैं) और पैनल खुल जाता है। हल्का और गहरा मोड, अपनी सेटिंग्स, छोटे एनिमेशन और कैमरे वाला “हाथ मोड”।
 
-**काँच का गोला** (`frontend/verre.html`) अब भी मौजूद है: इसे डिफ़ॉल्ट रूप से खोलने के लिए `jarvis_config.json` में `"interface_page": "verre.html"` डालें।
+**काँच का गोला** (`frontend/verre.html`) अब भी मौजूद है: इसे डिफ़ॉल्ट रूप से खोलने के लिए `jarvis_config.json` में `"interface_page": "verre.html"` डालें। **कार्ड** (`frontend/cartes.html`) काले बैकग्राउंड पर हर जवाब के लिए एक बड़ा कार्ड दिखाते हैं और फ़ोन पर भी ठीक बैठते हैं: `"interface_page": "cartes.html"`।
 
 **पूरा डैशबोर्ड** बस एक क्लिक दूर है (कोने में ग्रिड बटन): टैब वाला एक *डेटा सेंटर*: कार्य, कौशल, मेमोरी, शेड्यूल, मीडिया, दिनचर्या, घर, सुरक्षा, सेटिंग्स, नियंत्रण, एजेंट और सिस्टम। **Agents** टैब मशीन पर मिले AI टूल्स (कोडिंग असिस्टेंट, MCP सर्वर, मॉडल इंजन) और उनमें से कौन चल रहे हैं, यह दिखाता है।
 
@@ -223,7 +220,7 @@ Windows API पर निर्भर हैं। वे बीच में �
 
 ## अपडेट
 
-मौजूदा संस्करण: **1.3.0**। बदलाव [NOTES-1.3.0.md](NOTES-1.3.0.md) में लिखे हैं।
+मौजूदा संस्करण: **1.8.0**। बदलाव [NOTES-1.8.0.md](NOTES-1.8.0.md) में लिखे हैं।
 
 शुरू होने पर JARVIS GitHub से पूछता है कि नया संस्करण है या नहीं, और बताता है। यह खुद कुछ इंस्टॉल नहीं करता।
 यह जाँच चालू करने के लिए `.env` में `JARVIS_DEPOT` भरें; बंद करने के लिए खाली छोड़ दें।

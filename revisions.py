@@ -359,6 +359,26 @@ def en_pause():
     return None
 
 
+# Ce que la page des cartes affiche (question, choix, correction). La bonne réponse n'y est qu'une fois donnée.
+_ECRAN = None
+
+
+def _preparer_ecran(**plus):
+    global _ECRAN
+    quiz, i = _ETAT["quiz"], _ETAT["repondues"]
+    _ECRAN = {"matiere": _titre(quiz["matiere"]), "total": len(quiz["questions"]), "score": _ETAT["score"], **plus}
+    if i < len(quiz["questions"]):
+        q = quiz["questions"][i]
+        _ECRAN.update(numero=i + 1, question=q["q"], choix=q.get("choix") or [])
+
+
+def ecran():
+    """Ce qui vient de changer à l'écran, une seule fois ; None si rien (un indice, une question répétée)."""
+    global _ECRAN
+    change, _ECRAN = _ECRAN, None
+    return change
+
+
 def reprendre():
     """Relance le quiz interrompu à sa question. None s'il n'y en a pas."""
     pause = en_pause()
@@ -366,6 +386,7 @@ def reprendre():
         return None
     quiz, i, score = pause
     _ETAT.update(quiz=quiz, repondues=i, score=score, vu=time.time())
+    _preparer_ecran()
     return "On reprend : %s, question %d sur %d%s.\n%s" % (
         _titre(quiz["matiere"]), i + 1, len(quiz["questions"]),
         ", score %d sur %d" % (score, i) if i else "", _question(i))
@@ -388,6 +409,7 @@ def indice(q):
 def demarrer(quiz, intro=None):
     """Passe en mode quiz. `intro` remplace l'annonce du quiz Pronote (Mode Professeur)."""
     _ETAT.update(quiz=quiz, repondues=0, score=0, vu=time.time())
+    _preparer_ecran(cours=quiz.get("cours") or "")
     _sauver()
     if intro is None:
         intro = ("Mode révision : %s, %s du %s, %d questions. Dis « stop révision » pour arrêter."
@@ -473,6 +495,7 @@ def repondre(reponse, juge=None):
     except Exception as e:                  # les cartes ne doivent jamais casser le quiz
         print("[REVISIONS] cartes mémoire : %r" % (e,))
     _ETAT.update(repondues=i + 1, score=_ETAT["score"] + juste, vu=time.time())
+    _preparer_ecran(correction={"juste": bool(juste), "reponse": q["reponse"], "explication": q["explication"]})
     texte = ("Juste ! " if juste else "Faux. La réponse était : %s. " % q["reponse"]) + q["explication"]
     texte += " Score : %d sur %d." % (_ETAT["score"], i + 1)
     if i + 1 < total:

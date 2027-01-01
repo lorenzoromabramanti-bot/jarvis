@@ -1,0 +1,36 @@
+# Construit l'app iPhone avec xtool sur un Mac de GitHub : pas besoin d'Xcode à la maison.
+# L'app n'est pas signée : « xtool install JARVIS.ipa » la signe avec ton compte Apple (voir ios/README.md).
+name: App iPhone
+on:
+  push:
+    branches: [main, master]
+    paths: ['ios/**', '.github/workflows/app-iphone.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/app-iphone.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Installer xtool
+        run: |
+          curl -fsSL -o xtool.zip https://github.com/xtool-org/xtool/releases/download/1.27.0/xtool.app.zip
+          ditto -xk xtool.zip "$RUNNER_TEMP"
+          ls "$RUNNER_TEMP/xtool.app/Contents" "$RUNNER_TEMP/xtool.app/Contents/Resources" "$RUNNER_TEMP/xtool.app/Contents/MacOS"
+          find "$RUNNER_TEMP/xtool.app" -path '*bin/xtool' -exec dirname {} \; | head -1 >> "$GITHUB_PATH"
+      - name: Construire l'app
+        working-directory: ios
+        run: |
+          xtool --version
+          xtool dev build --configuration release --ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-iPhone
+          path: ios/xtool/JARVIS.ipa
+          if-no-files-found: error

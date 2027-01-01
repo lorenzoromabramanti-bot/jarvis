@@ -13,5 +13,7 @@ export default defineConfig({
       },
     },
   },
+  // Toutes les pages : sans ca, le build ne contenait que le tableau de bord.
+  build: { rollupOptions: { input: ['index.html', 'orbe.html', 'verre.html', 'cartes.html'] } },
   assetsInclude: ['**/*.glb', '**/*.gltf'],
 });

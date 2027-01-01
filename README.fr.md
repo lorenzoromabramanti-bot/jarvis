@@ -17,10 +17,7 @@ l'écran.
 
 <sub>Parti du <b>J.A.R.V.I.S.</b> v9 de <a href="https://techenclair.fr">TechEnClair</a> — voir les <a href="#crédits">crédits</a>.</sub>
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/hud-desktop-clair.jpg">
-  <img src="docs/images/hud-desktop.jpg" alt="L'interface de JARVIS">
-</picture>
+<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="Le site de JARVIS : des milliers de points passent d'une sphère à une bougie, une ampoule, une voiture et la Lune" width="100%"></a>
 
 </div>
 
@@ -102,7 +99,7 @@ n'apparaissent qu'en mode avancé. Chaque réglage est décrit dans `.env.exampl
 
 **L'orbe Néa** (`frontend/orbe.html`) est l'interface de tous les jours : un écran calme, avec l'orbe et rien d'autre, tant que vous ne demandez rien. Dites « montre ma musique », « montre mon agenda » ou « montre les appareils » et le panneau apparaît. Un mode clair et un mode sombre, ses propres réglages, de petites animations pour la météo, l'heure ou le volume, et un « mode mains » à la webcam pour déplacer les panneaux avec les doigts.
 
-L'**Orbe de verre** (`frontend/verre.html`) est toujours là : pour l'ouvrir par défaut, mettez `"interface_page": "verre.html"` dans `jarvis_config.json`.
+L'**Orbe de verre** (`frontend/verre.html`) est toujours là : pour l'ouvrir par défaut, mettez `"interface_page": "verre.html"` dans `jarvis_config.json`. Les **cartes** (`frontend/cartes.html`) montrent une grande carte par réponse, sur fond noir, et tiennent sur un téléphone : `"interface_page": "cartes.html"`. Sur iPhone, par Tailscale : [ios/README.md](ios/README.md). Sur un petit PC Linux toujours allumé : [SERVEUR.md](SERVEUR.md).
 
 Le **tableau de bord complet** est à un clic (le bouton en grille, dans le coin) : un *Data center* à onglets : tâches, compétences, mémoire, planning, médias, quotidien, maison, sécurité, réglages, contrôles, agents et système. L'onglet **Agents** liste les outils d'IA trouvés sur la machine (assistants de code, serveurs MCP, moteurs de modèles) et lesquels tournent.
 
@@ -244,7 +241,7 @@ explicite et **montrent exactement ce qui va partir** avant de le faire.
 
 ## Mises à jour
 
-Version actuelle : **1.3.0**. Ce qui change est décrit dans [NOTES-1.3.0.md](NOTES-1.3.0.md).
+Version actuelle : **1.8.0**. Ce qui change est décrit dans [NOTES-1.8.0.md](NOTES-1.8.0.md).
 
 Au lancement, JARVIS demande à GitHub s'il existe une version plus récente et le signale. Il
 n'installe rien tout seul. Renseignez `JARVIS_DEPOT` dans `.env` pour activer cette

@@ -16,10 +16,7 @@ Assistant, e-mail, atualizações de software, VPN, abrir aplicativos, ler a tel
 
 <sub>Baseado no <b>J.A.R.V.I.S.</b> v9 de <a href="https://techenclair.fr">TechEnClair</a> — veja os <a href="#créditos">créditos</a>.</sub>
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/hud-desktop-clair.jpg">
-  <img src="docs/images/hud-desktop.jpg" alt="A interface do JARVIS">
-</picture>
+<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="O site do JARVIS: milhares de pontos passam de uma esfera a uma vela, uma lâmpada, um carro e a Lua" width="100%"></a>
 
 </div>
 
@@ -100,7 +97,7 @@ só aparecem no modo avançado. Cada configuração está descrita no `.env.exam
 
 **A esfera Néa** (`frontend/orbe.html`) é a interface do dia a dia: uma tela calma, só com a esfera, até você pedir algo. Diga “montre ma musique”, “montre mon agenda” ou “montre les appareils” (os comandos de voz são em francês) e o painel aparece. Modo claro e escuro, ajustes próprios, pequenas animações e um “modo mãos” com a câmera.
 
-A **Esfera de vidro** (`frontend/verre.html`) continua disponível: para abri-la por padrão, coloque `"interface_page": "verre.html"` em `jarvis_config.json`.
+A **Esfera de vidro** (`frontend/verre.html`) continua disponível: para abri-la por padrão, coloque `"interface_page": "verre.html"` em `jarvis_config.json`. Os **cartões** (`frontend/cartes.html`) mostram um grande cartão por resposta, em fundo preto, e cabem no celular: `"interface_page": "cartes.html"`.
 
 O **painel completo** está a um clique (o botão de grade, no canto): um *Data center* com abas: tarefas, habilidades, memória, agenda, mídia, dia a dia, casa, segurança, configurações, controles, agentes e sistema. A aba **Agents** lista as ferramentas de IA encontradas na máquina (assistentes de código, servidores MCP, motores de modelos) e quais estão rodando.
 
@@ -238,7 +235,7 @@ Ações irreversíveis — enviar um e-mail, desinstalar um programa — pedem a
 
 ## Atualizações
 
-Versão atual: **1.3.0**. As mudanças estão descritas em [NOTES-1.3.0.md](NOTES-1.3.0.md).
+Versão atual: **1.8.0**. As mudanças estão descritas em [NOTES-1.8.0.md](NOTES-1.8.0.md).
 
 Ao iniciar, o JARVIS pergunta ao GitHub se existe uma versão mais recente e avisa. Ele nunca
 instala nada sozinho. Preencha `JARVIS_DEPOT` no `.env` para ativar essa verificação; deixe vazio

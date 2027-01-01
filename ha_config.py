@@ -384,9 +384,9 @@ def get_meteo_structuree(ville=None):
                 "latitude" : lat, "longitude": lon,
                 "current"  : "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weathercode",
                 "hourly"   : "temperature_2m,precipitation_probability",
-                "daily"    : "temperature_2m_max,temperature_2m_min",
-                "forecast_days": 2,
-                "timezone" : "Europe/Paris",
+                "daily"    : "temperature_2m_max,temperature_2m_min,weathercode,precipitation_probability_max",
+                "forecast_days": 3,
+                "timezone" : "auto",   # l'heure de la ville demandée, pas celle de Paris
             },
             timeout=8
         )
@@ -412,6 +412,11 @@ def get_meteo_structuree(ville=None):
             meteo["pluie"] = max([p for p in h["precipitation_probability"][i:i + 6] if p is not None], default=0)
             meteo["mini"] = round(j["temperature_2m_min"][0])
             meteo["maxi"] = round(j["temperature_2m_max"][0])
+            # Aujourd'hui, demain, après-demain (page cartes.html)
+            meteo["jours"] = [{"mini": round(a), "maxi": round(b), "code": c, "pluie": p or 0,
+                               "description": CODES_METEO.get(c, "inconnu")}
+                              for a, b, c, p in zip(j["temperature_2m_min"], j["temperature_2m_max"],
+                                                    j["weathercode"], j["precipitation_probability_max"])]
         except (KeyError, ValueError, IndexError, TypeError):
             pass
         return meteo
@@ -447,6 +452,12 @@ def get_meteo_actuelle(ville=None, jour=0):
             timeout=8
         )
         data = r.json()
+        if jour:
+            # Le jour demandé était reçu puis oublié : « demain » répondait la température de maintenant.
+            j = data["daily"]
+            desc = CODES_METEO.get(j["weathercode"][jour], "conditions inconnues")
+            return (f"{('Demain', 'Après-demain')[jour - 1]} à {nom_affiche}, entre {round(j['temperature_2m_min'][jour])} "
+                    f"et {round(j['temperature_2m_max'][jour])} degrés, ciel {desc}.")
         cur  = data["current"]
         code = cur.get("weathercode", 0)
         desc = CODES_METEO.get(code, "conditions inconnues")

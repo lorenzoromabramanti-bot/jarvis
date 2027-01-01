@@ -2200,6 +2200,9 @@ DERNIERE_MAJ_INFO = None  # Stocke l'info si une MAJ est détectée
 
 # Chargement des variables d'environnement
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+# JARVIS_SERVEUR=1 (installer_serveur.sh) : machine toujours allumee, sans ecran ni micro. Pas de fenetre, pas
+# d'extinction quand la page se ferme, et rien d'ouvert sur le Wi-Fi : on y entre par « tailscale serve ».
+MODE_SERVEUR = os.environ.get("JARVIS_SERVEUR") == "1"
 
 def get_local_ip():
     import socket
@@ -6621,6 +6624,35 @@ def _volume_get_interface():
         return None
 
 
+def _duree_dite(secondes):
+    """90 -> « 1 minute 30 », 7200 -> « 2 heures »."""
+    h, m, s = secondes // 3600, secondes % 3600 // 60, secondes % 60
+    mots = [f"{n} {mot}{'s' if n > 1 else ''}" for n, mot in ((h, "heure"), (m, "minute"), (s, "seconde")) if n]
+    return f"{m} minute{'s' if m > 1 else ''} {s}" if m and s and not h else " ".join(mots)
+
+
+def _armer_minuterie(nom, duree):
+    """(Re)lance la sonnerie de la minuterie `nom` dans `duree` secondes."""
+    def _sonner():
+        _minuteries.pop(nom, None)
+        import random
+        reponses = [
+            f"{nom_utilisateur()}, le protocole de compte à rebours est arrivé à échéance.",
+            f"{nom_utilisateur()}, la temporisation est terminée. J'espère que vous n'avez rien oublié.",
+            f"Alerte : Le minuteur a atteint zéro. Tout est en ordre, {nom_utilisateur()} ?",
+            f"Fin du décompte, {nom_utilisateur()}. Je reste à votre entière disposition."
+        ]
+        loop2 = asyncio.new_event_loop()
+        loop2.run_until_complete(parler(random.choice(reponses), urgent=True))
+        loop2.close()
+
+    timer = threading.Timer(duree, _sonner)
+    timer.daemon = True
+    timer.fin = time.time() + duree
+    timer.start()
+    _minuteries[nom] = timer
+
+
 async def resoudre_extras_locaux(texte):
     global LAST_SHOWN_RESTAURANTS
     """
@@ -6632,68 +6664,9 @@ async def resoudre_extras_locaux(texte):
     t = texte.lower().replace("?", "").strip()
 
     # ══ MINUTERIE ══════════════════════════════════════════════
-    if any(k in t for k in ["minuteur", "minuterie", "timer", "rappelle-moi dans",
-                             "rappelle moi dans", "alarme dans", "alerte dans",
-                             "lance un minuteur", "active le minuteur",
-                             "previens-moi dans", "previens moi dans"]):
-        duree = _parse_duree_secondes(t)
-        if duree:
-            # Envoi au frontend
-            if CONNECTED_CLIENTS:
-                async def _send_timer():
-                    msg = json.dumps({"action": "timer_start", "duration": duree})
-                    await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-                lancer_tache_arriere_plan(_send_timer())
-
-            # Ancienne logique de sonnerie conservée pour la voix (Style Iron Man)
-            nom = f"timer_{len(_minuteries)+1}"
-            def _sonner(nom=nom, duree=duree):
-                _minuteries.pop(nom, None)
-                import random
-                reponses = [
-                    f"{nom_utilisateur()}, le protocole de compte à rebours est arrivé à échéance.",
-                    f"{nom_utilisateur()}, la temporisation est terminée. J'espère que vous n'avez rien oublié.",
-                    f"Alerte : Le minuteur a atteint zéro. Tout est en ordre, {nom_utilisateur()} ?",
-                    f"Fin du décompte, {nom_utilisateur()}. Je reste à votre entière disposition."
-                ]
-                loop2 = asyncio.new_event_loop()
-                loop2.run_until_complete(parler(random.choice(reponses), urgent=True))
-                loop2.close()
-
-            timer = threading.Timer(duree, _sonner)
-            timer.daemon = True
-            timer.start()
-            _minuteries[nom] = timer
-
-            mins = duree // 60
-            return f"Minuteur de {mins} minutes activé. Affichage HUD en cours."
-        return "Précisez la durée, par exemple : 'Mets un minuteur de 10 minutes'."
-
-    # AJOUTER / RETIRER DU TEMPS
-    if any(k in t for k in ["ajoute", "rajoute", "augmente"]) and "minute" in t:
-        try:
-            extra = int(re.search(r'\d+', t).group()) * 60
-            if CONNECTED_CLIENTS:
-                async def _send_add():
-                    msg = json.dumps({"action": "timer_add", "duration": extra})
-                    await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-                lancer_tache_arriere_plan(_send_add())
-            return f"J'ai ajouté {extra//60} minutes au minuteur."
-        except: pass
-
-    if any(k in t for k in ["retire", "enlève", "diminue", "supprime"]) and "minute" in t:
-        try:
-            less = int(re.search(r'\d+', t).group()) * 60
-            if CONNECTED_CLIENTS:
-                async def _send_rem():
-                    msg = json.dumps({"action": "timer_remove", "duration": less})
-                    await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-                lancer_tache_arriere_plan(_send_rem())
-            return f"J'ai retiré {less//60} minutes au minuteur."
-        except: pass
-
-    if any(k in t for k in ["annuler minuteur", "annule minuteur", "stop minuteur", "stop le minuteur",
-                             "annuler minuterie", "annule le timer", "arrête le minuteur", "arrête le minute",
+    # L'arrêt d'abord : « annule minuteur » contient « minuteur » et tombait dans la création.
+    if any(k in t for k in ["annuler minuteur", "annule minuteur", "annule le minuteur", "stop minuteur", "stop le minuteur",
+                             "annuler minuterie", "annule le timer", "supprime le minuteur", "arrête le minuteur", "arrête le minute",
                              "stop le chrono", "arrête le chrono"]):
         if CONNECTED_CLIENTS:
             async def _send_stop():
@@ -6707,6 +6680,40 @@ async def resoudre_extras_locaux(texte):
             _minuteries.clear()
             return f"Minuteur arrêté, {nom_utilisateur()}."
         return "Aucun minuteur actif."
+
+    # Ajouter ou retirer du temps, avant la création pour la même raison. « Ajoute UN minuteur » en crée un.
+    _sens = (1 if re.search(r"\b(?:r?ajoute|augmente)", t) else
+             -1 if re.search(r"\b(?:retire|enl[èe]ve|diminue)", t) else 0)
+    _ecart = _parse_duree_secondes(t) if _sens else None
+    if _ecart and not re.search(r"\bune? (?:autre |nouveau |nouvelle )?(?:minuteur|minuterie|timer)", t):
+        if _minuteries:
+            nom, timer = list(_minuteries.items())[-1]
+            reste = round(timer.fin - time.time()) + _sens * _ecart
+            if reste <= 0:
+                return f"Il reste moins de {_duree_dite(_ecart)} : je ne change rien."
+            timer.cancel()
+            _armer_minuterie(nom, reste)
+            send_web_broadcast_sync({"action": "timer_set", "duration": reste})
+            return f"{'Ajouté' if _sens > 0 else 'Retiré'} : il reste {_duree_dite(reste)}."
+        if re.search(r"minuteur|minuterie|timer", t):
+            return "Aucun minuteur actif."
+
+    if any(k in t for k in ["minuteur", "minuterie", "timer", "rappelle-moi dans",
+                             "rappelle moi dans", "alarme dans", "alerte dans",
+                             "lance un minuteur", "active le minuteur",
+                             "previens-moi dans", "previens moi dans"]):
+        duree = _parse_duree_secondes(t)
+        if duree:
+            # Envoi au frontend
+            if CONNECTED_CLIENTS:
+                async def _send_timer():
+                    msg = json.dumps({"action": "timer_start", "duration": duree})
+                    await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
+                lancer_tache_arriere_plan(_send_timer())
+
+            _armer_minuterie(f"timer_{len(_minuteries)+1}", duree)
+            return f"Minuteur de {_duree_dite(duree)} activé. Affichage HUD en cours."
+        return "Précisez la durée, par exemple : 'Mets un minuteur de 10 minutes'."
 
     if any(k in t for k in ["minuteur actif", "minuteries actives", "combien de minuteurs"]):
         if _minuteries:
@@ -9887,8 +9894,8 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     # Reset du flag audio au début de chaque commande
     _skip_pc_audio = False
 
-    # L'orbe anime chaque demande (micro, clavier, mode direct) : tout passe ici.
-    if CONNECTED_CLIENTS and _charger_config().get("interface_page", "orbe.html") == "orbe.html":
+    # L'orbe et les cartes montrent chaque demande (micro, clavier, mode direct) : tout passe ici.
+    if CONNECTED_CLIENTS and _charger_config().get("interface_page", "orbe.html") in ("orbe.html", "cartes.html"):
         send_web_broadcast_sync({"action": "open_panel", "panel": "demande", "sub": str(texte_utilisateur)[:200]})
 
     # « garder_phrases »: true dans jarvis_config.json : chaque phrase est gardée dans jarvis_phrases.jsonl
@@ -10220,6 +10227,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     import professeur
     if revisions.quiz_actif() and revisions.reconnait_arret(texte_utilisateur):
         revisions.arreter()
+        send_web_broadcast_sync({"action": "quiz", "arret": True})
         await parler(f"Révision arrêtée, {nom_utilisateur()}. Dis « reprends la révision » pour continuer plus tard.")
         return
     _texte_quiz = None
@@ -10268,6 +10276,9 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     elif revisions.quiz_actif():
         _texte_quiz = await asyncio.to_thread(revisions.repondre, texte_utilisateur)
     if _texte_quiz:
+        _ecran_quiz = revisions.ecran()
+        if _ecran_quiz:
+            send_web_broadcast_sync({"action": "quiz", **_ecran_quiz})
         if mobile_ws and not target_pc:
             _skip_pc_audio = True
         await parler(_texte_quiz)
@@ -12875,7 +12886,7 @@ def start_ia():
         # Sans jeton, le WebSocket n'a aucune authentification : on ne
         # l'ouvre alors qu'a cette machine. Le reseau (telephone, autre PC)
         # exige JARVIS_ACCESS_TOKEN.
-        _hote_ws = "0.0.0.0" if jeton_acces() else "127.0.0.1"
+        _hote_ws = "0.0.0.0" if jeton_acces() and not MODE_SERVEUR else "127.0.0.1"
         print(f"[WEB] Serveur WebSocket demarre sur ws://{_hote_ws}:8765")
         if jeton_acces():
             print(f"[WEB] Accessible depuis le reseau : ws://{LOCAL_IP}:8765")
@@ -12951,7 +12962,8 @@ def start_ia():
 
     loop.run_until_complete(parler(startup_msg))
     loop.close()
-    ecouter()
+    if not MODE_SERVEUR:
+        ecouter()
 
 # ==========================================
 # LANCEMENT — MODE CONSOLE + FRONTEND WEB
@@ -13353,7 +13365,7 @@ def main():
     frontend_process = None
     FRONTEND_URL = f"http://localhost:{INTERFACE_PORT}"
     # 1.5 : la page qu'ouvre la fenêtre. « interface_page » (jarvis_config.json) ou JARVIS_INTERFACE_PAGE :
-    # "verre.html" = l'Orbe de verre ; vide = le tableau de bord complet (index.html), comme avant.
+    # "verre.html" = l'Orbe de verre ; "cartes.html" = les cartes ; vide = le tableau de bord complet (index.html), comme avant.
     _page = str(os.environ.get("JARVIS_INTERFACE_PAGE") or _charger_config().get("interface_page") or "orbe.html")
     PAGE_ACCUEIL = f"{FRONTEND_URL}/{_page.strip().lstrip('/')}" if _page.strip() else FRONTEND_URL
 
@@ -13414,9 +13426,12 @@ def main():
                 print(f"[JARVIS] npm install a échoué : {e}")
         # Tentative 1 : Vite (npm run dev)
         try:
-            print("[JARVIS] Tentative de lancement Vite (npm run dev)...")
+            # Une chaîne, pas une liste : avec shell=True, Linux ne lançait que « npm » tout court.
+            _cmd_hud = "npm run serveur" if MODE_SERVEUR else "npm run dev"
+            print(f"[JARVIS] Tentative de lancement de l'interface ({_cmd_hud})...")
+            _env_hud = {**os.environ, "PORT": str(INTERFACE_PORT), "HOST": "127.0.0.1"} if MODE_SERVEUR else None
             frontend_process = subprocess.Popen(
-                ["npm", "run", "dev"], cwd=frontend_dir, shell=True,
+                _cmd_hud, cwd=frontend_dir, shell=True, env=_env_hud,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
             )
             _etat_vite = attendre_vite(frontend_process, _vite_repond, 15.0)
@@ -13478,6 +13493,10 @@ def main():
     if not vite_ok:
         print("[JARVIS] ATTENTION : l'interface visuelle ne sera pas disponible.")
         print("[JARVIS] JARVIS reste fonctionnel en mode vocal uniquement.")
+
+    if MODE_SERVEUR:
+        print(f"[JARVIS] Mode serveur : {PAGE_ACCUEIL}")
+        threading.Event().wait()   # jusqu'à l'arrêt du service
 
     # Choisir le mode d'affichage
     if _WEBVIEW_OK and webview is not None:

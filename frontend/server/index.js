@@ -36,8 +36,6 @@ try {
 }
 
 const GATEWAY_URL = process.env.GATEWAY_URL || config.server.gatewayUrl;
-const GATEWAY_TOKEN = process.env.GATEWAY_TOKEN;
-if (!GATEWAY_TOKEN) { console.error('[JARVIS] GATEWAY_TOKEN env is required'); process.exit(1); }
 const PORT = process.env.PORT || config.server.port;
 const SERVE_STATIC = process.env.SERVE_STATIC !== 'false';
 const SESSION_KEY = config.agent.sessionKey;
@@ -50,6 +48,10 @@ const app = express();
 // echouerait en 413 sans message comprehensible. Borne quand meme :
 // au-dela, c'est une anomalie et non une capture.
 app.use(express.json({ limit: '12mb' }));
+
+// Tailscale Funnel publie sur tout Internet, et ces routes pilotent le PC sans mot de passe : refuse.
+// « tailscale serve » (tes appareils seulement) ne pose pas cet en-tete et passe.
+app.use((req, res, next) => (req.headers['tailscale-funnel-request'] ? res.status(403).json({ error: 'acces par Internet refuse' }) : next()));
 
 // 共享 sessionKey 供路由使用
 app.locals.sessionKey = SESSION_KEY;
@@ -90,10 +92,11 @@ if (SERVE_STATIC) {
 
 // ── 初始化 ──
 initTTS(config.tts);
-initGateway({ url: GATEWAY_URL, token: GATEWAY_TOKEN, sessionKey: SESSION_KEY, onChat: broadcastChat });
+initGateway({ url: GATEWAY_URL, sessionKey: SESSION_KEY, onChat: broadcastChat });
 startSystemMonitor();
 
-app.listen(PORT, () => {
+// HOST=127.0.0.1 en mode serveur : seul Tailscale, sur la meme machine, y accede.
+app.listen(PORT, process.env.HOST, () => {
   console.log(`[JARVIS] API server on http://localhost:${PORT}`);
   if (SERVE_STATIC) console.log(`[JARVIS] Serving static files from dist/`);
 });

@@ -29,7 +29,7 @@ router.post('/jarvis/:type', async (req, res) => {
     }
     // Message refuse par la liste blanche -> 403, pas 502 : ce n'est pas une
     // panne, c'est un refus deliberé.
-    const code = (msg.startsWith('message non autorise')
+    const code = (err.desactivee || msg.startsWith('message non autorise')
                   || msg.startsWith('service domotique non autorise')) ? 403 : 502;
     res.status(code).json({ error: msg });
   }

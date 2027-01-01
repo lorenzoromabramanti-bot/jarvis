@@ -16,10 +16,7 @@
 
 <sub>基于 <a href="https://techenclair.fr">TechEnClair</a> 的 <b>J.A.R.V.I.S.</b> v9 —— 见<a href="#致谢">致谢</a>。</sub>
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/hud-desktop-clair.jpg">
-  <img src="docs/images/hud-desktop.jpg" alt="JARVIS 界面">
-</picture>
+<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="JARVIS 网站：成千上万个点从球体变成蜡烛、灯泡、汽车和月亮" width="100%"></a>
 
 </div>
 
@@ -91,7 +88,7 @@ Ollama 服务器读取。
 
 **Néa 球**（`frontend/orbe.html`）是每天使用的界面：屏幕很安静，只有一个球，直到你开口。说“montre ma musique”、“montre mon agenda”或“montre les appareils”（语音命令为法语），对应面板就会出现。支持浅色和深色模式、独立设置、小动画，以及摄像头“手势模式”。
 
-**玻璃球**（`frontend/verre.html`）依然可用：要默认打开它，请在 `jarvis_config.json` 中设置 `"interface_page": "verre.html"`。
+**玻璃球**（`frontend/verre.html`）依然可用：要默认打开它，请在 `jarvis_config.json` 中设置 `"interface_page": "verre.html"`。**卡片界面**（`frontend/cartes.html`）以黑色背景为每个回答显示一张大卡片，也适合手机：`"interface_page": "cartes.html"`。
 
 **完整仪表板**只需点一下（角落里的网格按钮）：带标签页的*数据中心*：任务、技能、记忆、日程、媒体、日常、家居、安全、设置、控制、代理和系统。**Agents** 标签页会列出本机找到的 AI 工具（编程助手、MCP 服务器、模型引擎）以及哪些正在运行。
 
@@ -215,7 +212,7 @@ config.py
 
 ## 更新
 
-当前版本：**1.3.0**。更新内容见 [NOTES-1.3.0.md](NOTES-1.3.0.md)。
+当前版本：**1.8.0**。更新内容见 [NOTES-1.8.0.md](NOTES-1.8.0.md)。
 
 启动时，JARVIS 会询问 GitHub 是否有更新的版本并提示你。它从不自动安装任何东西。在 `.env` 中填写
 `JARVIS_DEPOT` 以启用此检查；留空即可禁用。
