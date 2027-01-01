@@ -1,0 +1,4 @@
+version: 1
+bundleID: fr.jarvis.mobile
+infoPath: Info.plist
+iconPath: Icone.png

@@ -251,12 +251,26 @@ function demander(texte) {
 }
 $('#form').addEventListener('submit', (e) => { e.preventDefault(); const t = input.value.trim(); if (t) demander(t); });
 $('#again').addEventListener('click', recommencer);
-$('#mic').addEventListener('click', async () => {  // l'oreille de JARVIS prend la prochaine phrase, sans le mot d'éveil
+// Sur le PC, l'oreille de JARVIS prend la prochaine phrase. Ailleurs (téléphone), elle écouterait la maison :
+// c'est le navigateur qui écoute, et sinon le micro du clavier.
+const surLePC = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+async function ecouterPC() {
   try {
     const r = await appelerJarvis('ecoute_directe');
     noter(r.muted ? 'Mon micro est coupé : réactive-le pour me parler.' : 'Je t’écoute…', 30000);
   } catch (e) { noter(`Je n’arrive pas à t’écouter (${e.message}).`, 8000); }
-});
+}
+function ecouterTelephone() {
+  const auClavier = () => { input.focus(); noter('Appuie sur le micro du clavier et parle.', 8000); };
+  const Reconnaissance = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Reconnaissance) { auClavier(); return; }
+  const r = new Reconnaissance(); r.lang = 'fr-FR';
+  r.onstart = () => noter('Je t’écoute…', 30000);
+  r.onresult = (e) => { const t = e.results[0][0].transcript.trim(); if (t) demander(t); };
+  r.onerror = (e) => { if (e.error === 'no-speech') noter('Je n’ai rien entendu.', 5000); else auClavier(); };
+  try { r.start(); } catch { auClavier(); }
+}
+$('#mic').addEventListener('click', surLePC ? ecouterPC : ecouterTelephone);
 $('#sug').append(...['Minuteur 7 minutes', 'Éteins le salon', 'Météo de demain', 'Raconte-moi la Lune', '−30 % sur 89 €'].map((s) =>
   Object.assign(document.createElement('button'), { type: 'button', textContent: s, onclick: () => demander(s) })));
 $('#jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });

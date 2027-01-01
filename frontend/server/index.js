@@ -51,6 +51,10 @@ const app = express();
 // au-dela, c'est une anomalie et non une capture.
 app.use(express.json({ limit: '12mb' }));
 
+// Tailscale Funnel publie sur tout Internet, et ces routes pilotent le PC sans mot de passe : refuse.
+// « tailscale serve » (tes appareils seulement) ne pose pas cet en-tete et passe.
+app.use((req, res, next) => (req.headers['tailscale-funnel-request'] ? res.status(403).json({ error: 'acces par Internet refuse' }) : next()));
+
 // 共享 sessionKey 供路由使用
 app.locals.sessionKey = SESSION_KEY;
 

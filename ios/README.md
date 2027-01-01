@@ -1,140 +1,39 @@
-# JARVIS — app iOS native
+# JARVIS sur iPhone
 
-Client natif du **vrai JARVIS** qui tourne sur le PC : mêmes capacités que le
-HUD web (`mobile/`), par WebSocket direct sur le port 8765 (`main2.py`).
-Ce n'est plus un modèle embarqué sur le téléphone — c'est un écran de plus
-pour parler au JARVIS qui tourne déjà.
+L'app affiche l'interface **cartes** du PC (`frontend/cartes.html`) en plein écran, à travers Tailscale. Il n'y a
+qu'une interface : la changer sur le PC change l'app. Le PC doit être allumé, avec JARVIS lancé.
 
-## Ce que fait cette app
+## 1. Sur le PC : ouvrir l'accès
 
-- **Discussion** — chat texte avec JARVIS, comme le HUD web.
-- **Capacités** — les 16 capacités du catalogue (`catalogue.py`), avec la
-  possibilité d'en retirer une (protection) ou d'en activer une, toujours
-  après un avertissement affiché à l'écran.
-- **Réglages** — saisie manuelle des clés API (Gemini, Groq, Anthropic…),
-  envoyées chiffrées sur le fil et jamais réaffichées en clair — seule une
-  version masquée (`••••abcd`) revient du serveur.
+1. Tailscale installé et connecté au même compte sur le PC et sur l'iPhone.
+2. JARVIS lancé.
+3. Double-clic sur `ACCES_TELEPHONE.bat`. Il affiche l'adresse, par exemple
+   `https://mon-pc.tail1234.ts.net:5443/cartes.html`. La première fois, Tailscale peut donner un lien pour activer HTTPS.
 
-Trois fichiers dans `JarvisLocal/` :
+**Ne partage pas ton réseau Tailscale avec n'importe qui** : tout appareil qui y a accès peut piloter JARVIS sans mot
+de passe. N'utilise jamais `tailscale funnel`, qui publie sur Internet (JARVIS refuse ces visites).
 
-| Fichier | Rôle |
-|---|---|
-| `JarvisClient.swift` | Le contrat réseau — connexion, auth, catalogue, chat, réglages |
-| `ContentView.swift` | Les trois écrans (connexion, puis les 3 onglets) |
-| `JarvisLocalApp.swift` | Point d'entrée SwiftUI |
+## 2. Sur l'iPhone, le plus simple : sans app
 
-## Le protocole (vérifié, pas deviné)
+Ouvre l'adresse dans Safari, puis **Partager → Sur l'écran d'accueil**. Plein écran, avec une icône, et rien à refaire.
 
-Chaque message ci-dessous a été testé par un round-trip réel contre le
-serveur qui tourne — pas lu dans le code puis supposé correct.
+## 3. Ou la vraie app, avec xtool
 
-1. À la connexion : `{"token": "…"}` → `{"type": "auth_ok"}` ou `"auth_failed"`.
-2. `{"type": "get_catalogue"}` → la liste réelle des capacités, avec pour
-   chacune `disponible` (la config nécessaire est là) et `activee` (choix
-   actuel de l'utilisateur) — deux choses différentes.
-3. `{"type": "set_capacites", "cles": [...], "mode": "avance"}` pour changer
-   ce qui est actif.
-4. `{"type": "mobile_command", "text": "…"}` pour parler. La réponse
-   n'arrive **pas** en retour direct : elle arrive plus tard, en diffusion,
-   sous la forme `{"action": "jarvis_text", "text": "…"}`.
-5. `{"type": "update_settings", "settings": {"api_keys": {"NOM": "valeur"}}}`
-   pour écrire une clé API dans `.env` côté serveur, à chaud.
+[xtool](https://github.com/xtool-org/xtool) construit et installe une app iPhone sans Mac. Ici, GitHub construit
+l'app : inutile de télécharger Xcode.
 
-Ce que le Swift, lui, n'a **pas** été vérifié : il n'a jamais compilé, faute
-de Mac disponible lors de son écriture. À tester en premier avant tout le reste.
+1. Sur GitHub, onglet **Actions → App iPhone**, ouvre la dernière exécution et télécharge **JARVIS-iPhone** ;
+   décompresse pour avoir `JARVIS.ipa`.
+2. Dans WSL, installe `usbmuxd` et xtool, et relie l'iPhone en USB :
+   [guide officiel](https://xtool.sh/documentation/xtooldocs/installation-linux). Les étapes Swift et Xcode ne servent pas.
+3. `xtool auth login`, puis `xtool install JARVIS.ipa`.
+4. Sur l'iPhone : Réglages → Général → VPN et gestion de l'appareil → faire confiance. Puis ouvre JARVIS et écris
+   l'adresse du PC.
 
-## État du client iOS
+Avec un compte Apple gratuit, l'app s'arrête au bout de **7 jours** : refais l'étape 3. La version Safari n'a pas
+cette limite. xtool conseille un compte Apple à part pour se connecter par mot de passe.
 
-Ajout non vérifié depuis l'écriture initiale : la **lampe torche**, premier
-exemple d'un nouveau pattern (« commande sur le téléphone », différent des
-commandes domotique qui visent la maison).
+## Ce que l'app ne fait pas
 
-- Serveur (`main2.py`) : nouvelle action `torche_telephone` — le modèle la
-  déclenche si on demande la torche, envoie `{"action": "device_command",
-  "command": "torche_on"/"torche_off"}` **directement sur le websocket du
-  téléphone qui a parlé** (pas une diffusion à tous les clients). Si aucun
-  téléphone n'est connecté, dit-le honnêtement au lieu de prétendre avoir
-  réussi (même règle que le fix domotique du même soir : jamais annoncer
-  une action qui n'a pas eu lieu).
-- App (`JarvisClient.swift`) : nouvelle méthode `executerCommandeAppareil()`,
-  utilise `AVFoundation` (`AVCaptureDevice`) pour vraiment allumer/éteindre
-  la torche. **Jamais compilé.** À vérifier en premier :
-  - Est-ce que `import AVFoundation` suffit, ou faut-il une clé dans
-    `Info.plist` (`NSCameraUsageDescription`) ? En théorie, piloter juste la
-    torche (sans démarrer de session de capture) n'en a pas besoin — pas
-    garanti sur toutes les versions d'iOS, à tester en vrai.
-  - Est-ce que `appareil.lockForConfiguration()` plante sur un appareil
-    sans torche (iPad, simulateur) ? Le code le gère (`guard hasTorch`),
-    mais jamais exécuté pour de vrai.
-
-**Discuté mais PAS commencé** (idées du 15/08, à reprendre à froid) :
-- Faire ressembler l'app iOS le plus possible au JARVIS desktop (parité de
-  fonctionnalités).
-- App Intents / Siri Shortcuts, pour déclencher JARVIS depuis les
-  raccourcis iOS natifs (pas juste l'inverse — JARVIS qui pilote le
-  téléphone).
-- Modèle local embarqué (Gemma 4 E4B via LiteRT, ~3.66 Go, non gated,
-  licence Apache 2.0 — https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm)
-  pour un mode hors-ligne (avion, etc.) — un complément à l'app, pas un
-  remplacement du client WebSocket qui reste le mode principal.
-
-**Priorité recommandée pour la prochaine session sur le Mac** :
-1. Créer le projet Xcode (voir plus bas), compiler tel quel, corriger les
-   éventuelles erreurs de compilation Swift avant d'ajouter quoi que ce soit.
-2. Vérifier la torche en conditions réelles (demander "allume la torche" via
-   l'app connectée à JARVIS).
-3. Seulement après : discuter du reste (parité desktop, Shortcuts, modèle
-   local) — probablement un vrai découpage en plusieurs sessions, pas un
-   seul gros chantier.
-
-## Se connecter à JARVIS
-
-Il faut que le téléphone puisse atteindre le PC sur le port 8765 :
-
-- **Même Wi-Fi** : l'IP locale du PC (`ipconfig` → IPv4).
-- **À distance** : passer par le même mécanisme Tailscale déjà utilisé pour
-  Home Assistant (voir la doc HA) — évite d'ouvrir le port sur Internet.
-
-Le jeton d'accès est `JARVIS_ACCESS_TOKEN` dans le `.env` du PC.
-
-## Compilation — sur un Mac (Xcode)
-
-### 1. Créer le projet
-
-Xcode → **File > New > Project** → **iOS > App**
-
-| Champ | Valeur |
-|---|---|
-| Product Name | `JarvisLocal` |
-| Interface | SwiftUI |
-| Language | Swift |
-| Minimum Deployment | iOS 17.0 |
-
-### 2. Ajouter les sources
-
-Glisser les 3 fichiers du dossier `JarvisLocal/` dans le navigateur de projet
-Xcode, en cochant la cible. Remplacer `ContentView.swift` et
-`JarvisLocalApp.swift` générés par le modèle. Aucune dépendance externe —
-`URLSessionWebSocketTask` est dans le SDK iOS de base.
-
-### 3. Signer
-
-Onglet **Signing & Capabilities** → **Automatically manage signing** →
-choisir son équipe (un Apple ID gratuit suffit).
-
-### 4. Installer
-
-iPhone branché en USB → le sélectionner comme destination → **⌘R**.
-
-Au premier lancement : Réglages → Général → VPN et gestion de l'appareil →
-faire confiance au certificat développeur.
-
-## Garder l'app installée sans corvée
-
-Un Apple ID gratuit signe pour **7 jours**. La méthode qui tient dans la
-durée : **AltStore + AltServer sur le PC**, qui re-signe automatiquement en
-tâche de fond tant que l'iPhone est sur le même Wi-Fi — transparent, puisque
-le PC tourne déjà en permanence pour JARVIS.
-
-Le certificat est le tien, contrairement aux certificats d'entreprise
-partagés : Apple ne peut pas le révoquer.
+- La lampe torche, les capacités et les clés API de l'ancienne app : ces écrans n'existent plus.
+- Répondre à voix haute : la réponse s'affiche. Le bouton micro écoute sur l'iPhone, ou ouvre le clavier pour dicter.

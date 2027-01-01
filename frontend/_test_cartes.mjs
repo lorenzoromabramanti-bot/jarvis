@@ -28,13 +28,13 @@ const recus = []; let prise;
 const wss = new WebSocketServer({ port: 18765 });
 const dire = (o) => prise.send(JSON.stringify(o));
 const texte = (t) => dire({ action: 'jarvis_text', text: t });
-let ampouleMorte = false;
+let ampouleMorte = false; let ecoutes = 0;
 wss.on('connection', (ws) => {
   prise = ws;
   ws.on('message', async (brut) => {
     const m = JSON.parse(brut);
     if (m.token) { ws.send('{"type":"auth_ok"}'); return; }
-    if (m.type === 'ecoute_directe') { dire({ type: 'ecoute_directe_ok', muted: false }); return; }
+    if (m.type === 'ecoute_directe') { ecoutes += 1; dire({ type: 'ecoute_directe_ok', muted: false }); return; }
     if (m.type !== 'user_input') return;
     recus.push(m.text);
     dire({ action: 'open_panel', panel: 'demande', sub: m.text.slice(0, 200) });
@@ -116,6 +116,22 @@ try {
   await ecrire('silence'); await page.locator('.wait').waitFor(); await page.tap('#again'); await page.waitForTimeout(1200);
   assert.equal(await page.locator('.card, .talk').count(), 0);
   texte('Rappel : tes devoirs de maths.'); await gros('Rappel'); assert.equal(await page.locator('#bub').isVisible(), false);
+
+  // Comme depuis le téléphone : autre nom que localhost, donc jamais le micro du PC
+  for (const avecReconnaissance of [true, false]) {
+    const tel = await nav.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); tel.setDefaultTimeout(8000);
+    await tel.addInitScript((oui) => {
+      window.SpeechRecognition = undefined;
+      window.webkitSpeechRecognition = oui ? class { start() { setTimeout(() => this.onresult({ results: [[{ transcript: 'raconte-moi la lune' }]] }), 50); } } : undefined;
+    }, avecReconnaissance);
+    await tel.goto('http://iphone.localhost:15173/cartes.html'); await tel.waitForTimeout(800); await tel.tap('#mic');
+    if (avecReconnaissance) await tel.locator('.card.on .big', { hasText: '384 400 km' }).waitFor();
+    else { await tel.locator('#etat', { hasText: 'micro du clavier' }).waitFor(); assert.equal(await tel.evaluate(() => document.activeElement.id), 'q'); }
+    await tel.close();
+  }
+  assert.equal(ecoutes, 1, 'seul le bouton du PC ouvre le micro du PC');
+  const parInternet = (h) => fetch('http://localhost:15173/api/status', { headers: h }).then((r) => r.status);
+  assert.equal(await parInternet({ 'Tailscale-Funnel-Request': '?1' }), 403); assert.notEqual(await parInternet({ 'Tailscale-User-Login': 'moi' }), 403);
 
   prise.close(); wss.close(); await page.waitForTimeout(400);
   await ecrire('tu es là ?'); await gros('JARVIS ne répond pas.'); await photo('panne');
