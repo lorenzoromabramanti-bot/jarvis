@@ -1,0 +1,192 @@
+// Objets en milliers de points fins (sphère, Lune, bougie, ampoule, étiquette, point d'interrogation) et onde de
+// réflexion, pour cartes.js. WebGL natif, aucune librairie. Même moteur que maquettes/jarvis-opencode.html.
+export const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const DPR = Math.min(devicePixelRatio || 1, 2.5);
+const { PI, random: rnd, sin, cos, sqrt, max, min, abs, hypot } = Math;
+export const FONT = '"Archivo","Helvetica Neue",Arial,sans-serif';
+
+/* ---------- Nuages de points ----------
+   Un point = position, normale, couleur, hasard + genre.
+   Genres : 0 surface éclairée, 1 flamme, 2 volume (sphère), 3 mat, 4 verre qui s'allume, 5 filament */
+function cloud(fill) {
+  const d = [];
+  fill((p, n, c, kind, a = rnd()) => d.push(...p, ...n, ...c, rnd(), a, rnd(), kind));
+  return {data: new Float32Array(d), count: d.length / 13};
+}
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const step = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const onBall = () => { const y = rnd() * 2 - 1, a = rnd() * 2 * PI, r = sqrt(1 - y * y); return [r * cos(a), y, r * sin(a)]; };
+
+// Surface de révolution : rayon r(y), couleur col(y, angle)
+function lathe(add, r, y0, y1, n, col, kind) {
+  for (let i = 0; i < n; i++) {
+    const y = y0 + rnd() * (y1 - y0), a = rnd() * 2 * PI, R = r(y, a), s = (r(y + .01, a) - r(y - .01, a)) / .02, l = hypot(1, s);
+    add([R * cos(a), y, R * sin(a)], [cos(a) / l, -s / l, sin(a) / l], col(y, a), kind);
+  }
+}
+// Dessin 2D échantillonné en points ; put(x, y, rouge) avec y vers le haut, unité = demi-hauteur
+function stencil(w, h, draw, n, put) {
+  const cv = Object.assign(document.createElement('canvas'), {width: w, height: h}), g = cv.getContext('2d', {willReadFrequently: true});
+  draw(g);
+  const px = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[((y | 0) * w + (x | 0)) * 4 + 3] > 127;
+  for (let i = 0, guard = 0; i < n && guard < n * 40; guard++) {
+    const x = rnd() * w, y = rnd() * h;
+    if (!on(x, y)) continue;
+    i++;
+    put((x - w / 2) / (h / 2), (h / 2 - y) / (h / 2), px[((y | 0) * w + (x | 0)) * 4], on, x, y);
+  }
+}
+
+const shapes = {
+  orb: (c = [1, 1, 1], n = 4200) => cloud(add => {
+    for (let i = 0; i < n; i++) {
+      const r = i < n * .62 ? .92 * rnd() ** .62 : .8 + .42 * rnd() ** 1.8, p = onBall();   // cœur dense, bord qui s'effiloche
+      add(p.map(v => v * r), p, c, 2, r < .9 ? .45 + .55 * rnd() : .35 * rnd() * (1.3 - r) + .05);
+    }
+  }),
+  moon: () => cloud(add => {
+    const craters = Array.from({length: 90}, () => [onBall(), .035 + .2 * rnd() ** 3.2]);
+    const seas = [[-.45, .45, .75, .42], [.1, .5, .85, .3], [.42, .3, .85, .3], [-.6, .02, .8, .4], [.62, .02, .75, .24], [-.15, -.3, .9, .22]];
+    for (let i = 0; i < 140000; i++) {
+      const p = onBall(); let n = [...p], g = .7 + .1 * rnd();
+      for (const [x, y, z, r] of seas) {
+        const l = hypot(x, y, z), d = sqrt((p[0] - x / l) ** 2 + (p[1] - y / l) ** 2 + (p[2] - z / l) ** 2) + .05 * sin(p[0] * 17 + p[1] * 11);
+        g -= .27 * (1 - step(r * .6, r, d));
+      }
+      for (const [c, r] of craters) {
+        const v0 = p[0] - c[0], v1 = p[1] - c[1], v2 = p[2] - c[2], d = sqrt(v0 * v0 + v1 * v1 + v2 * v2) / r;
+        if (d > 1.25) continue;
+        const v = [v0, v1, v2];
+        const k = d < 1 ? -d * 1.1 : (1.25 - d) * 2.4;   // cuvette, puis rebord
+        n = n.map((x, j) => x + v[j] / r * k);
+        g += d < .8 ? -.06 : .09;
+      }
+      const l = hypot(...n);
+      g = max(.26, g);
+      add(p.map(x => x * .96), n.map(x => x / l), [g, g, g * 1.02], 0);
+    }
+  }),
+  candle: () => cloud(add => {
+    const top = .2, gold = [.93, .68, .24], pale = [1, .88, .55];
+    const drips = Array.from({length: 9}, (_, i) => [i / 9 * 2 * PI + rnd() * .4, .12 + rnd() * .5]);
+    const bump = (y, a) => { let b = 0; for (const [d, l] of drips) { const u = abs(((a - d + 3 * PI) % (2 * PI)) - PI); if (y > top - l) b = max(b, .04 * (1 - step(.06, .17, u))); } return b; };
+    lathe(add, (y, a) => .36 + bump(y, a) + .012 * sin(a * 3 + y * 5), -1, top, 46000, y => mix(mix(gold, [.72, .46, .15], step(.1, -1, y)), pale, step(-.35, top, y)), 0);
+    for (let i = 0; i < 6000; i++) { const a = rnd() * 2 * PI, r = .37 * sqrt(rnd()); add([r * cos(a), top - .05 * (1 - (r / .37) ** 2), r * sin(a)], [0, .8, .6], mix([1, .95, .72], pale, r / .37), 3); }
+    for (let i = 0; i < 260; i++) add([.02 * rnd() - .01, top - .04 + .16 * rnd(), 0], [0, 0, 1], [.28, .16, .08], 3);
+    for (let i = 0; i < 9000; i++) {
+      const h = rnd(), w = .155 * sin(PI * h ** .62) ** .85 * (1 - .25 * h), u = sqrt(rnd()), a = rnd() * 2 * PI;
+      const core = u * .75 + h * .3;
+      add([w * u * cos(a), top + .07 + h * .66, w * u * sin(a)], [0, 0, 1], core < .5 ? mix([1, 1, .9], [1, .9, .45], core * 2) : mix([1, .9, .45], [1, .5, .1], min(1, core * 2 - 1)), 1, h);
+    }
+  }),
+  bulb: () => cloud(add => {
+    const glass = y => y > -.08 ? sqrt(max(0, .4 - (y - .3) ** 2)) : .26 + .245 * step(-.5, -.05, y), warm = [1, .7, .1];
+    lathe(add, glass, -.46, .932, 34000, y => mix(warm, [1, .84, .36], step(-.1, .7, y)), 4);
+    lathe(add, y => .25 + .022 * sin(y * 52), -.84, -.47, 13000, () => [.55, .53, .52], 0);
+    lathe(add, y => .25 * sqrt(max(0, 1 - ((y + .84) / .14) ** 2)), -.975, -.84, 3000, () => [.3, .29, .29], 0);
+    for (let i = 0; i < 1300; i++) { const u = rnd(); add([-.2 + .4 * u, .3 + .07 * sin(u * 26), .05 * cos(u * 26)], [0, 0, 1], [.95, .38, .02], 5); }
+    for (const s of [-1, 1]) for (let i = 0; i < 420; i++) { const u = rnd(); add([s * (.07 + .13 * u), -.46 + .76 * u, 0], [0, 0, 1], [.5, .42, .36], 3); }
+  }),
+  tag: label => cloud(add => {
+    const w = 440, h = 620;
+    stencil(w, h, g => {
+      g.fillStyle = '#100'; g.beginPath();
+      g.moveTo(130, 130); g.lineTo(310, 130); g.lineTo(400, 225); g.arcTo(400, 600, 360, 600, 34); g.arcTo(40, 600, 40, 560, 34); g.lineTo(40, 225); g.closePath(); g.fill();
+      g.fillStyle = '#fff'; g.font = `700 ${label.length > 5 ? 96 : 112}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 220, 405, 320);
+      g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(220, 190, 21, 0, 7); g.fill();
+    }, 52000, (x, y, red) => {
+      const z = .1 * sin(x * 3.2 + .5) + .06 * y * y, s = -.32 * cos(x * 3.2 + .5), l = hypot(s, 1);   // papier un peu courbé
+      add([x, y, z], [s / l, -.12 * y, 1 / l], red > 127 ? [1, .97, .98] : [.93, .2, .47], 3);
+    });
+    for (let i = 0; i < 1500; i++) { const u = rnd(); add([.05 * sin(u * PI) * (1 - u) + .006 * rnd(), .4 + u * 1.6, .03], [0, 0, 1], [.42, .1, .24], 3); }
+  }),
+  ask: () => cloud(add => {
+    const ink = [.27, .29, .35];
+    stencil(420, 560, g => { g.font = `700 640px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('?', 210, 510); }, 42000, (x, y, _, on, px, py) => {
+      let gx = 0, gy = 0;
+      for (let a = 0; a < 8; a++) { const c = cos(a * PI / 4), s = sin(a * PI / 4); if (!on(px + 9 * c, py + 9 * s)) { gx += c; gy -= s; } }
+      const edge = hypot(gx, gy);
+      if (edge > .5 && rnd() < .75) add([x, y, .17 * (rnd() * 2 - 1)], [gx / edge * .95, gy / edge * .95, .3], ink, 0);
+      else add([x, y, .17], [0, 0, 1], ink, 0);
+    });
+  })
+};
+
+// Calculés une seule fois, et d'avance, pour ne pas figer l'onde de réflexion
+const made = {};
+export const shape = (name, ...a) => made[name + a] ??= shapes[name](...a);
+
+/* ---------- Rendu : un seul WebGL hors écran, recopié dans la toile visible ---------- */
+const glCv = document.createElement('canvas'), gl = glCv.getContext('webgl', {alpha: true, antialias: false});
+let U, prog;
+if (gl) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); };
+  prog = gl.createProgram();
+  sh(gl.VERTEX_SHADER, `
+attribute vec3 p,n,c; attribute vec4 r; varying vec4 v;
+uniform vec2 size,mid; uniform float unit,t,form,gone,rot,tilt,swing,lit,px,amb;
+void main(){
+  float k=r.w; vec3 q=p,m=n,col=c; float a=1.;
+  float fl=step(.5,k)*step(k,1.5);
+  q.x+=fl*(sin(t*5.+p.y*5.)*.035+sin(t*11.+p.y*9.)*.014)*r.y*r.y*2.;
+  q.y+=fl*(r.y*.05*sin(t*7.3)+(1.-lit)*(.2+r.x*.5)); q.x+=fl*(1.-lit)*(r.z-.5)*.5; a*=mix(1.,lit,fl);
+  float cy=cos(rot),sy=sin(rot),cx=cos(tilt),sx=sin(tilt);
+  q=vec3(cy*q.x+sy*q.z,q.y,cy*q.z-sy*q.x); m=vec3(cy*m.x+sy*m.z,m.y,cy*m.z-sy*m.x);
+  q=vec3(q.x,cx*q.y-sx*q.z,sx*q.y+cx*q.z); m=vec3(m.x,cx*m.y-sx*m.z,sx*m.y+cx*m.z);
+  float cs=cos(swing),ss=sin(swing); q.y-=2.; q.xy=vec2(cs*q.x-ss*q.y,ss*q.x+cs*q.y); q.y+=2.;
+  float face=smoothstep(-.02,.22,m.z), lum=amb+(1.08-amb)*max(dot(normalize(m),vec3(-.48,.56,.67)),0.);
+  if(k<.5){a*=face;col*=lum;}
+  else if(k>1.5&&k<2.5){a*=r.y*(.62+.38*q.z);}
+  else if(k>2.5&&k<3.5){col*=.72+.34*lum;}
+  else if(k>3.5&&k<4.5){a*=mix(.3,1.,face)*mix(.6,1.,lit);col=mix(vec3(.5,.5,.52),col,lit)*(.5+.6*lum);}
+  else if(k>4.5){col=mix(vec3(.4,.37,.35),col,lit);}
+  // Formation : le haut se pose d'abord, le bas reste en poussière plus longtemps
+  float e=clamp((form-.32*(1.-clamp(p.y*.5+.5,0.,1.))-.16*r.x)/.52,0.,1.), o=pow(1.-e,3.);
+  q+=vec3((r.x-.5)*2.,-.35-r.z*1.3,(r.z-.5))*o; a*=smoothstep(0.,.45,e);
+  // Quelques grains se détachent toujours du bas
+  float w=step(.975,r.z)*step(k,.5)*step(0.,-p.y), s=fract(t*.09+r.x); q+=vec3((r.x-.5)*.5,-.55,0.)*w*s; a*=1.-w*s;
+  // Départ : poussière vers le haut
+  float g=clamp(gone*1.5-r.x*.5,0.,1.); q+=vec3((r.z-.5)*3.4*g+sin(r.x*40.+g*4.)*.3*g,(1.2+r.x*3.6)*g*g+g*.4,0.); a*=pow(1.-g,1.6);
+  vec2 at=mid+q.xy*unit*(1.+q.z*.1);
+  gl_Position=vec4(at/size*2.-1.,0.,1.); gl_PointSize=px*(.85+.75*r.z); v=vec4(col,a);
+}`);
+  sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec4 v;
+void main(){float a=v.a*smoothstep(.55,.3,length(gl_PointCoord-.5)); gl_FragColor=vec4(v.rgb*a,a);}`);
+  ['p', 'n', 'c', 'r'].forEach((a, i) => gl.bindAttribLocation(prog, i, a));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  U = Object.fromEntries(['size', 'mid', 'unit', 't', 'form', 'gone', 'rot', 'tilt', 'swing', 'lit', 'px', 'amb'].map(u => [u, gl.getUniformLocation(prog, u)]));
+  [0, 1, 2, 3].forEach(i => gl.enableVertexAttribArray(i));
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+function fit(cv) {
+  const w = Math.round(cv.clientWidth * DPR), h = Math.round(cv.clientHeight * DPR);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return [w, h];
+}
+export function paint(cv, obj, o) {
+  const [w, h] = fit(cv);
+  if (!gl || !w || !h || gl.isContextLost()) return;
+  if (glCv.width < w || glCv.height < h) { glCv.width = max(w, glCv.width); glCv.height = max(h, glCv.height); }
+  if (!obj.buf) { obj.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, obj.buf); gl.bufferData(gl.ARRAY_BUFFER, obj.data, gl.STATIC_DRAW); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, obj.buf);
+  [[3, 0], [3, 12], [3, 24], [4, 36]].forEach(([n, off], i) => gl.vertexAttribPointer(i, n, gl.FLOAT, false, 52, off));
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(U.size, w, h); gl.uniform2f(U.mid, o.x * DPR, h - o.y * DPR);
+  const u = {t: 0, form: 1, gone: 0, rot: 0, tilt: 0, swing: 0, lit: 1, amb: .2, ...o, unit: o.unit * DPR, px: (o.px || 1.15) * DPR};
+  for (const k in U) if (k !== 'size' && k !== 'mid') gl.uniform1f(U[k], u[k]);
+  gl.drawArrays(gl.POINTS, 0, obj.count);
+  const c = cv.getContext('2d');
+  c.clearRect(0, 0, w, h); c.drawImage(glCv, 0, glCv.height - h, w, h, 0, 0, w, h);
+}
+export function drawWave(cv, t) {
+  const [W, H] = fit(cv), c = cv.getContext('2d'), gap = 4.5 * DPR;
+  const n = Math.floor(W / gap), head = calm.matches ? .5 : (t / 850) % 1.35 - .12, wide = calm.matches ? .4 : .17;
+  c.clearRect(0, 0, W, H);
+  for (let i = 0; i < n; i++) {
+    const x = i / n, e = Math.exp(-(((x - head) / wide) ** 2)), a = abs(sin(i * 1.73 + t * .011) * .6 + sin(i * .61 - t * .008) * .4);
+    const h = max(2 * DPR, H * e * (.25 + .75 * a));
+    const rgb = x < .5 ? mix([62, 214, 255], [139, 104, 255], x * 2) : mix([139, 104, 255], [255, 104, 184], x * 2 - 1);
+    c.fillStyle = `rgba(${rgb.map(Math.round)},${.16 + .84 * e})`;
+    c.fillRect(i * gap, (H - h) / 2, 2 * DPR, h);
+  }
+}

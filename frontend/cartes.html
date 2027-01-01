@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS</title>
+<link rel="icon" type="image/svg+xml" href="/orbe-icone.svg">
+<link rel="stylesheet" href="/src/cartes/cartes.css">
+</head>
+<body>
+<main id="app">
+  <div id="stage">
+    <section id="home">
+      <canvas id="orbCv" aria-hidden="true"></canvas>
+      <h1><span>JARVIS</span><span class="o" id="jour"></span></h1>
+      <div id="orb"></div>
+      <p>On travaille sur quoi ?</p>
+    </section>
+    <section id="deck" aria-label="Réponse">
+      <div id="bub"><span></span></div>
+      <div id="think"><canvas aria-hidden="true"></canvas></div>
+    </section>
+  </div>
+  <form id="form" autocomplete="off">
+    <input id="q" type="text" maxlength="2000" enterkeyhint="send" placeholder="Demande à JARVIS…" aria-label="Demande à JARVIS">
+    <div class="tools">
+      <button type="button" id="mic" aria-label="Parler à JARVIS"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+      <button id="send" aria-label="Envoyer"><span><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></button>
+    </div>
+  </form>
+  <div id="under"><nav id="sug" aria-label="Suggestions"></nav><button id="again" type="button">Recommencer</button></div>
+  <p id="etat" role="status"></p>
+  <p id="live" class="sr" role="status"></p>
+</main>
+<script type="module" src="/src/cartes/cartes.js"></script>
+</body>
+</html>

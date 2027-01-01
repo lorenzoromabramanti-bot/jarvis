@@ -273,6 +273,7 @@ const EVENEMENTS_RELAYES = new Set([
   'ask_website_model', 'close_website_model_selector',
   'generation_loading', 'hide_generation_loading', 'coding_started', 'coding_finished',
   'show_generated_image', 'show_generated_video', 'show_generated_prompt',
+  'delegation_resultat',   // code confie a un agent : fichiers touches et diff, pour la page cartes.html
 ]);
 
 // Index inverse : types de reponse qu'un jarvis.send peut attendre.
@@ -475,6 +476,11 @@ function connecter() {
         // par lequel JARVIS peut faire basculer un onglet du HUD sans
         // action de souris/clavier.
         broadcastEvent('open-panel', { panel: msg.panel, sub: msg.sub });
+        break;
+      case 'timer_start':
+      case 'timer_stop':
+        // timer_add / timer_remove ne sont pas relayes : main2.py ne decale pas la sonnerie, l'ecran mentirait.
+        broadcastEvent('minuteur', { ordre: msg.action.slice(6), duree: msg.duration });
         break;
       case 'set_theme':
         // « mets le mode sombre » (hud_commandes.py) : le thème choisi va au HUD, que verre.js applique.

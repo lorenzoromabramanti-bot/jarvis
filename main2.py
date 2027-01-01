@@ -6632,6 +6632,23 @@ async def resoudre_extras_locaux(texte):
     t = texte.lower().replace("?", "").strip()
 
     # ══ MINUTERIE ══════════════════════════════════════════════
+    # L'arrêt d'abord : « annule minuteur » contient « minuteur » et tombait dans la création.
+    if any(k in t for k in ["annuler minuteur", "annule minuteur", "annule le minuteur", "stop minuteur", "stop le minuteur",
+                             "annuler minuterie", "annule le timer", "arrête le minuteur", "arrête le minute",
+                             "stop le chrono", "arrête le chrono"]):
+        if CONNECTED_CLIENTS:
+            async def _send_stop():
+                msg = json.dumps({"action": "timer_stop"})
+                await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
+            lancer_tache_arriere_plan(_send_stop())
+
+        if _minuteries:
+            for nom, timer in list(_minuteries.items()):
+                timer.cancel()
+            _minuteries.clear()
+            return f"Minuteur arrêté, {nom_utilisateur()}."
+        return "Aucun minuteur actif."
+
     if any(k in t for k in ["minuteur", "minuterie", "timer", "rappelle-moi dans",
                              "rappelle moi dans", "alarme dans", "alerte dans",
                              "lance un minuteur", "active le minuteur",
@@ -6691,22 +6708,6 @@ async def resoudre_extras_locaux(texte):
                 lancer_tache_arriere_plan(_send_rem())
             return f"J'ai retiré {less//60} minutes au minuteur."
         except: pass
-
-    if any(k in t for k in ["annuler minuteur", "annule minuteur", "stop minuteur", "stop le minuteur",
-                             "annuler minuterie", "annule le timer", "arrête le minuteur", "arrête le minute",
-                             "stop le chrono", "arrête le chrono"]):
-        if CONNECTED_CLIENTS:
-            async def _send_stop():
-                msg = json.dumps({"action": "timer_stop"})
-                await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-            lancer_tache_arriere_plan(_send_stop())
-
-        if _minuteries:
-            for nom, timer in list(_minuteries.items()):
-                timer.cancel()
-            _minuteries.clear()
-            return f"Minuteur arrêté, {nom_utilisateur()}."
-        return "Aucun minuteur actif."
 
     if any(k in t for k in ["minuteur actif", "minuteries actives", "combien de minuteurs"]):
         if _minuteries:
@@ -9887,8 +9888,8 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     # Reset du flag audio au début de chaque commande
     _skip_pc_audio = False
 
-    # L'orbe anime chaque demande (micro, clavier, mode direct) : tout passe ici.
-    if CONNECTED_CLIENTS and _charger_config().get("interface_page", "orbe.html") == "orbe.html":
+    # L'orbe et les cartes montrent chaque demande (micro, clavier, mode direct) : tout passe ici.
+    if CONNECTED_CLIENTS and _charger_config().get("interface_page", "orbe.html") in ("orbe.html", "cartes.html"):
         send_web_broadcast_sync({"action": "open_panel", "panel": "demande", "sub": str(texte_utilisateur)[:200]})
 
     # « garder_phrases »: true dans jarvis_config.json : chaque phrase est gardée dans jarvis_phrases.jsonl
@@ -13353,7 +13354,7 @@ def main():
     frontend_process = None
     FRONTEND_URL = f"http://localhost:{INTERFACE_PORT}"
     # 1.5 : la page qu'ouvre la fenêtre. « interface_page » (jarvis_config.json) ou JARVIS_INTERFACE_PAGE :
-    # "verre.html" = l'Orbe de verre ; vide = le tableau de bord complet (index.html), comme avant.
+    # "verre.html" = l'Orbe de verre ; "cartes.html" = les cartes ; vide = le tableau de bord complet (index.html), comme avant.
     _page = str(os.environ.get("JARVIS_INTERFACE_PAGE") or _charger_config().get("interface_page") or "orbe.html")
     PAGE_ACCUEIL = f"{FRONTEND_URL}/{_page.strip().lstrip('/')}" if _page.strip() else FRONTEND_URL
 

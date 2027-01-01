@@ -1,0 +1,308 @@
+// Interface « cartes » de JARVIS : une sphère, puis une grande carte par réponse. Même pont que orbe.js :
+// /api/events (SSE), /api/chat, appelerJarvis. Une carte ne montre que ce que JARVIS a vraiment répondu.
+// Données externes : textContent uniquement, jamais innerHTML.
+import { appelerJarvis } from '../components/appel-jarvis.js';
+import { calm, drawWave, FONT, paint, shape } from './points.js';
+import { demandeOui, estEchec, lireLampe, lirePrix, norm } from './comprendre.js';
+
+const $ = (s) => document.querySelector(s);
+const app = $('#app'); const deck = $('#deck'); const input = $('#q');
+const { max, min, sin } = Math;
+const attendre = (ms) => new Promise((f) => setTimeout(f, ms));
+const PATIENCE = 90000;          // au-delà, on le dit au lieu de laisser l'onde tourner
+const SUITE = 15000;             // un texte qui arrive si vite après le précédent en est la suite
+
+/* ---------- boucle d'affichage ---------- */
+const orbe = { obj: shape('orb'), gone: 1, de: 1, vers: 0, t0: 0, ms: 900, vue: true };
+let active = null; let vieille = null; let enRoute = null; let reflexion = 0; let image = 0; let avant = 0;
+const reveiller = () => { if (!image && !document.hidden) image = requestAnimationFrame(dessiner); };
+const bougerOrbe = (vers, ms) => { Object.assign(orbe, { de: orbe.gone, vers, ms, t0: performance.now(), vue: true }); reveiller(); };
+function dessiner(t) {
+  image = 0;
+  const dt = min(50, max(0, t - avant)); const fixe = calm.matches; avant = t;
+  if (orbe.vue) {
+    const k = fixe ? 1 : min(1, max(0, (t - orbe.t0) / orbe.ms));
+    orbe.gone = orbe.de + (orbe.vers - orbe.de) * k;
+    const b = $('#orb'); const r = b.offsetWidth / 2;
+    paint($('#orbCv'), orbe.obj, { x: b.offsetLeft + r, y: b.offsetTop + r, unit: r, gone: orbe.gone, rot: fixe ? 0.4 : t / 5200, tilt: 0.25, px: 1 });
+    if (k === 1 && orbe.vers === 1) orbe.vue = false;
+  }
+  if (reflexion) drawWave($('#think canvas'), t - reflexion);
+  for (const c of [active, vieille]) if (c?.travaille) drawWave(c.onde, t - c.ne);
+  if (active?.obj) {
+    const c = active; const w = c.el.clientWidth; const texte = c.el.querySelector('.txt').offsetTop;
+    c.place = c.place && !fixe ? c.place + (texte - c.place) * min(1, dt / 180) : texte;
+    c.t += dt / 1000;
+    c.lumiere = fixe ? c.cible : c.lumiere + (c.cible - c.lumiere) * min(1, dt / 160);
+    paint(c.toile, c.obj, { x: w / 2, y: c.place / 2 + 10, unit: min(c.place / 2 * 0.84, w * 0.37), t: fixe ? 0 : c.t,
+      form: fixe ? 1 : min(1, (t - c.ne) / 950), lit: c.lumiere, ...c.pose(fixe ? 0 : c.t) });
+  }
+  if (!fixe && (orbe.vue || reflexion || active?.obj || active?.travaille || vieille?.travaille)) reveiller();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(image); image = 0; } else reveiller(); });
+calm.addEventListener('change', reveiller);
+
+/* ---------- cartes ---------- */
+const regle = document.createElement('canvas').getContext('2d');
+// Sans marques Markdown, et avec les espaces insécables du français : « 384 400 km » ne se coupe pas
+const propre = (s) => String(s).replace(/\*\*|__|^#+\s*/gm, '').trim()
+  .replace(/(\d) (?=\d{3}\b|(?:km|cm|mm|m|kg|g|h|min|s|°C)\b)| (?=[:;!?»%€])/g, '$1\u00a0').replace(/« /g, '«\u00a0');
+function carte({ fond, encre = '#fff', genre = '', obj, pose = () => ({}) }) {
+  const el = document.createElement('article');
+  el.className = `card ${genre}`; el.style.cssText = `--bg:${fond};--ink:${encre}`;
+  el.innerHTML = `${obj ? '<canvas aria-hidden="true"></canvas>' : ''}<div class="body"></div><div class="txt" tabindex="-1"><p class="big"></p><p class="sub"></p></div><div class="acts"></div>`;
+  const c = { el, obj, pose, toile: el.firstElementChild, t: 0, lumiere: 1, cible: 1, ne: 0, recu: 0, run };
+  c.gros = (s) => {
+    const b = el.querySelector('.big'); const ligne = s.length < 15;      // court : une ligne, aussi grand que possible
+    b.textContent = s; b.style.whiteSpace = ligne ? 'nowrap' : '';
+    el.classList.toggle('long', s.length > 110);
+    regle.font = `700 100px ${FONT}`;
+    b.style.setProperty('--fs', `${ligne ? min(84, Math.floor((deck.clientWidth - 52) / (regle.measureText(s).width / 100 - 0.035 * s.length)))
+      : s.length < 60 ? 36 : s.length <= 110 ? 26 : 18}px`);
+  };
+  c.dire = (gros, petit = '', ...actions) => {
+    c.texte = gros; c.recu = Date.now(); c.gros(gros); el.querySelector('.sub').textContent = petit;
+    el.querySelector('.acts').replaceChildren(...actions.map(([nom, faire]) => Object.assign(document.createElement('button'), { type: 'button', textContent: nom, onclick: faire })));
+    if (c === active) { $('#live').textContent = `${gros}. ${petit}`; reveiller(); }
+  };
+  // Nouveau texte de JARVIS alors que cette carte est à l'écran : vrai si elle l'a pris
+  c.suite = (texte) => {
+    if (Date.now() - c.recu > SUITE) return false;
+    c.dire(`${c.texte}\n\n${texte}`); return true;
+  };
+  return c;
+}
+const LAVANDE = { fond: '#ddd7f2', encre: '#17132a' };
+const CREME = { fond: '#f3ead9', encre: '#1d1913' };
+const balance = (a, tilt = 0) => (t) => ({ rot: a * sin(t * 0.5 + 0.6), tilt });
+
+function carteTexte(demande, reponse) {
+  const lune = /\blune\b/.test(norm(demande));
+  const c = lune ? carte({ ...LAVANDE, obj: shape('moon'), pose: (t) => ({ rot: t * 0.07, tilt: 0.1, amb: 0.13, px: 1.5 }) })
+    : carte({ ...LAVANDE, obj: shape('orb', [0.2, 0.15, 0.38], 20000), pose: (t) => ({ rot: t * 0.2, tilt: 0.25, px: 1.3 }) });
+  c.dire(reponse);
+  return c;
+}
+function carteErreur(gros, petit, ...actions) {
+  const c = carte({ fond: '#f4f4f2', encre: '#16171a', obj: shape('ask'), pose: balance(0.55) });
+  c.dire(gros, petit, ...actions); return c;
+}
+function cartePrix([p, v]) {
+  const euros = (n) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  const gain = Math.round(v * p) / 100;
+  const c = carte({ fond: '#ffd9e6', encre: '#1a0a11', obj: shape('tag', `−${String(p).replace('.', ',')} %`), pose: (t) => ({ rot: 0.38 * sin(t * 0.55 + 0.5), swing: 0.045 * sin(t * 0.9), amb: 0.35 }) });
+  c.dire(euros(v - gain), `tu économises ${euros(gain)}`); return c;
+}
+
+// La lampe ne change qu'avec la réponse de JARVIS : s'il échoue, elle reste comme elle était.
+const ampoule = () => carte({ ...CREME, obj: shape('bulb'), pose: balance(0.5, 0.12) });
+function repondreLampe(c, allumer, reponse) {
+  const rate = estEchec(reponse) || demandeOui(reponse);
+  c.cible = +(rate ? !allumer : allumer);
+  c.dire(reponse, '', ...(demandeOui(reponse) ? ouiNon() : []));
+}
+function demanderLampe({ allumer, quoi }, phrase) {
+  const c = ampoule(); c.lumiere = c.cible = +!allumer;
+  c.dire(`${allumer ? 'Allumer' : 'Éteindre'} ${quoi} ?`, 'confirmation avant action',
+    [allumer ? 'Allumer' : 'Éteindre', () => {
+      c.dire('Un instant…', 'JARVIS s’en occupe');
+      c.suite = (r) => { c.suite = () => false; repondreLampe(c, allumer, r); return true; };
+      envoyerDiscret(phrase, c);
+    }],
+    [allumer ? 'Garder éteint' : 'Garder allumé', () => c.dire('Je ne touche à rien', 'rien n’a été envoyé')]);
+  return c;
+}
+
+/* ---------- minuteur : il tourne dans JARVIS, ici on l'affiche ---------- */
+let minuteur = null;
+const reste = () => { const n = max(0, Math.ceil((minuteur.fin - Date.now()) / 1000)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+function carteMinuteur(duree) {
+  const c = carte({ fond: '#0d2b1d', obj: shape('candle'), pose: (t) => ({ rot: t * 0.12, tilt: 0.2, amb: 0.3 }) });
+  clearInterval(minuteur?.iv);
+  minuteur = { fin: Date.now() + duree * 1000, c, iv: setInterval(battre, 200) };
+  c.dire(reste(), 'déjà lancé', ['Annuler', () => { c.dire(reste(), 'j’annule…'); envoyerDiscret('annule minuteur', c); }]);
+  c.suite = () => minuteur?.c === c && Date.now() - c.recu < SUITE;      // « minuteur activé » : la carte le montre déjà
+  return c;
+}
+function finirMinuteur(gros, petit) {
+  const { c } = minuteur; clearInterval(minuteur.iv); minuteur = null; noter('');
+  c.cible = 0; c.dire(gros, petit);
+  c.suite = (texte) => { c.dire(gros, texte); c.suite = () => false; return true; };
+}
+function battre() {
+  if (Date.now() >= minuteur.fin) { finirMinuteur('Terminé', 'le temps est écoulé'); return; }
+  minuteur.c.gros(reste());
+  if (minuteur.c !== active) noter(`Minuteur ${reste()}`);               // carte partie : le temps reste visible en bas
+}
+
+/* ---------- code : proposition de JARVIS, travail en cours, puis le diff ---------- */
+let codeDemande = false;
+function carteCode(genre = '') {
+  const c = carte({ fond: '#16233d', genre: `code ${genre}` });
+  const barre = document.createElement('div'); barre.className = 'bar';
+  barre.append(document.createElement('i'), document.createElement('i'), document.createElement('i'), 'Code');
+  c.titre = (s) => { barre.lastChild.textContent = s; };
+  c.onde = document.createElement('canvas'); c.onde.className = 'wave';
+  c.el.querySelector('.body').append(barre, c.onde);
+  return c;
+}
+function carteResultatCode({ projet, succes, changements = [], diff = '', phrase }) {
+  const c = carteCode('idle'); c.titre(`Code · ${projet}`);
+  const ligne = (classe, ...x) => { const d = document.createElement('div'); d.className = classe; d.append(...x); return d; };
+  const pre = document.createElement('pre');
+  for (const l of diff.split('\n').slice(0, 200)) {
+    if (/^(diff |index |---|\+\+\+|new file|deleted file|similarity|rename )/.test(l)) continue;
+    pre.append(ligne(l[0] === '+' ? 'p' : l[0] === '-' ? 'm' : '', l || ' '));
+  }
+  c.el.querySelector('.body').append(...changements.slice(0, 3).map(([code, nom]) => {
+    const b = document.createElement('b'); b.textContent = { M: 'modifié', '??': 'nouveau', A: 'nouveau', D: 'supprimé' }[code] || code;
+    return ligne('file', nom, b);
+  }), pre);
+  const n = changements.length;
+  c.dire(succes ? (n ? `${n} fichier${n > 1 ? 's' : ''}` : 'Rien changé') : 'Échec', propre(phrase));
+  c.suite = () => Date.now() - c.recu < SUITE;                            // JARVIS dit ensuite la même phrase à voix haute
+  return c;
+}
+
+/* ---------- réponses de JARVIS ---------- */
+const ouiNon = () => [['Oui', () => envoyer('oui')], ['Non', () => envoyer('non')]];
+function carteReponse(demande, reponse) {
+  if (demandeOui(reponse)) {
+    codeDemande = /\bprojet\b/i.test(reponse);
+    const c = codeDemande ? carteCode('idle') : carteTexte(demande, reponse);
+    c.dire(reponse, '', ...ouiNon()); return c;
+  }
+  if (codeDemande && /^C'est parti/.test(reponse)) {
+    codeDemande = false;
+    const c = carteCode(); c.travaille = true; c.dire('En cours', reponse); c.attendCode = true; return c;
+  }
+  codeDemande = false;
+  const lampe = lireLampe(demande);
+  if (lampe) { const c = ampoule(); c.lumiere = +!lampe.allumer; repondreLampe(c, lampe.allumer, reponse); return c; }
+  return carteTexte(demande, reponse);
+}
+function recevoir(brut) {
+  const texte = propre(brut);
+  if (!texte || texte.startsWith('[HUD]')) return;                        // journal technique, pas une réponse
+  if (enRoute) { enRoute.suite(texte); return; }
+  if (!reflexion && active?.suite(texte)) return;
+  if (!reflexion) { run += 1; bulle(''); }                                // JARVIS parle de lui-même
+  montrer(carteReponse(reflexion ? demande : '', texte));
+}
+
+/* ---------- mise en scène ---------- */
+let run = 0; let demande = ''; let dernierEnvoi = ''; let tropLong = 0;
+const partir = (c) => { if (!c) return; c.travaille = false; c.el.classList.add('gone'); setTimeout(() => c.el.remove(), 800); };
+function bulle(texte) { $('#bub span').textContent = texte; $('#bub').hidden = !texte; }
+function ranger() {
+  if (!active) return;
+  partir(vieille); vieille = active; active = null;
+  vieille.el.classList.replace('on', 'old'); vieille.el.inert = true;
+}
+function reflechir(texte) {
+  run += 1; demande = texte; enRoute?.el.remove(); enRoute = null;
+  if (!app.classList.contains('talk')) bougerOrbe(1, 600);
+  ranger(); bulle(texte); noter('');
+  app.classList.add('talk', 'wait'); reflexion = performance.now(); reveiller();
+  clearTimeout(tropLong);
+  tropLong = setTimeout(() => montrer(carteErreur('Toujours pas de réponse.', 'JARVIS n’a rien renvoyé depuis 90 secondes', ['Réessayer', () => envoyer(texte)])), PATIENCE);
+}
+// remplace : la carte affichée devient celle-ci, sans passer dans la pile
+async function montrer(c, remplace = false) {
+  const mien = run; clearTimeout(tropLong);
+  enRoute?.el.remove(); enRoute = c; c.el.inert = true; $('#think').before(c.el);
+  if (reflexion) await attendre(max(60, 450 - (performance.now() - reflexion))); else await attendre(30);
+  if (mien !== run || enRoute !== c) { c.el.remove(); return; }
+  enRoute = null; reflexion = 0;
+  if (!app.classList.contains('talk')) { bougerOrbe(1, 600); app.classList.add('talk'); }
+  if (remplace && active) { active.el.remove(); active = null; } else ranger();
+  active = c; c.ne = performance.now();
+  app.classList.remove('wait'); c.el.inert = false; c.el.classList.add('on');
+  $('#live').textContent = c.el.querySelector('.txt').innerText; reveiller();
+}
+function recommencer() {
+  run += 1; reflexion = 0; clearTimeout(tropLong); enRoute?.el.remove(); enRoute = null;
+  partir(vieille); partir(active); vieille = active = null;
+  app.classList.remove('talk', 'wait'); $('#live').textContent = ''; bougerOrbe(0, 900);
+}
+let oubli = 0;
+function noter(s, ms = 0) { clearTimeout(oubli); $('#etat').textContent = s; if (ms) oubli = setTimeout(() => { $('#etat').textContent = ''; }, ms); }
+
+/* ---------- parler à JARVIS ---------- */
+async function poster(texte) {
+  dernierEnvoi = texte;
+  const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: texte }) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+}
+async function envoyer(texte) {
+  reflechir(texte); const mien = run;
+  try { await poster(texte); } catch (e) {
+    if (mien === run) montrer(carteErreur('JARVIS ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => envoyer(texte)]));
+  }
+}
+async function envoyerDiscret(texte, c) {          // un bouton de la carte : pas de nouvelle carte
+  try { await poster(texte); } catch (e) { c.dire('JARVIS ne répond pas.', `rien n’a changé (${e.message})`); }
+}
+function demander(texte) {
+  input.value = ''; input.blur();
+  const prix = lirePrix(texte); const lampe = lireLampe(texte);
+  if (!prix && !lampe) { envoyer(texte); return; }
+  reflechir(texte); montrer(prix ? cartePrix(prix) : demanderLampe(lampe, texte));
+}
+$('#form').addEventListener('submit', (e) => { e.preventDefault(); const t = input.value.trim(); if (t) demander(t); });
+$('#again').addEventListener('click', recommencer);
+$('#mic').addEventListener('click', async () => {  // l'oreille de JARVIS prend la prochaine phrase, sans le mot d'éveil
+  try {
+    const r = await appelerJarvis('ecoute_directe');
+    noter(r.muted ? 'Mon micro est coupé : réactive-le pour me parler.' : 'Je t’écoute…', 30000);
+  } catch (e) { noter(`Je n’arrive pas à t’écouter (${e.message}).`, 8000); }
+});
+$('#sug').append(...['Minuteur 7 minutes', 'Éteins le salon', 'Météo de demain', 'Raconte-moi la Lune', '−30 % sur 89 €'].map((s) =>
+  Object.assign(document.createElement('button'), { type: 'button', textContent: s, onclick: () => demander(s) })));
+$('#jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+const flux = new EventSource('/api/events');
+flux.onerror = () => noter('JARVIS ne répond pas, je réessaie…');
+flux.onmessage = (message) => {
+  let d; try { d = JSON.parse(message.data); } catch { return; }
+  if (d.type === 'connected') { if ($('#etat').textContent.startsWith('JARVIS ne')) noter(''); return; }
+  if (d.type === 'minuteur') {
+    if (d.ordre === 'start') {
+      const c = carteMinuteur(d.duree);
+      if (!reflexion && !(active && active.run === run && Date.now() - active.recu < 3000)) { run += 1; bulle(''); montrer(c); }
+      else montrer(c, !reflexion);                                        // la phrase de JARVIS est arrivée avant : on la remplace
+    } else if (minuteur) finirMinuteur('Annulé', 'minuteur arrêté');
+    return;
+  }
+  if (d.type === 'jarvis-event' && d.evenement?.type === 'delegation_resultat') {
+    if (!reflexion && !active?.attendCode) { run += 1; bulle(''); }
+    montrer(carteResultatCode(d.evenement), !!active?.attendCode); return;
+  }
+  // Demande entendue au micro : tapée ici, elle est déjà à l'écran (JARVIS la coupe à 200 caractères)
+  if (d.type === 'open-panel' && d.panel === 'demande') { if (d.sub !== dernierEnvoi.slice(0, 200)) reflechir(d.sub); return; }
+  if (typeof d.text === 'string' && d.text && d.role !== 'user') recevoir(d.text);
+};
+
+/* ---------- taille et clavier du téléphone ---------- */
+let haut = 0; let large = 0;
+function mesurer() {
+  const v = window.visualViewport; const h = v ? v.height : innerHeight;
+  if (innerWidth !== large) { large = innerWidth; haut = 0; }
+  haut = max(haut, h);
+  const clavier = document.activeElement === input && h < haut - 120;
+  app.classList.toggle('kb', clavier);
+  app.style.setProperty('--vh', `${h}px`); app.style.top = `${v ? v.offsetTop : 0}px`;
+  const place = deck.clientHeight;
+  app.style.setProperty('--H', `${Math.round(clavier ? place : min(h * 0.62, place - 80))}px`);
+  reveiller();
+}
+window.visualViewport?.addEventListener('resize', mesurer);
+window.visualViewport?.addEventListener('scroll', mesurer);
+addEventListener('resize', mesurer);
+input.addEventListener('blur', () => setTimeout(mesurer, 60));
+mesurer(); bougerOrbe(0, 900);
+// Préparés d'avance, un par un, pour ne pas figer l'onde à la première demande
+(async () => {
+  await attendre(1000);
+  for (const a of [['bulb'], ['candle'], ['orb', [0.2, 0.15, 0.38], 20000], ['moon'], ['ask']]) { await attendre(120); shape(...a); }
+})();

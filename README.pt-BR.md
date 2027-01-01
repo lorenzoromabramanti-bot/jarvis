@@ -100,7 +100,7 @@ só aparecem no modo avançado. Cada configuração está descrita no `.env.exam
 
 **A esfera Néa** (`frontend/orbe.html`) é a interface do dia a dia: uma tela calma, só com a esfera, até você pedir algo. Diga “montre ma musique”, “montre mon agenda” ou “montre les appareils” (os comandos de voz são em francês) e o painel aparece. Modo claro e escuro, ajustes próprios, pequenas animações e um “modo mãos” com a câmera.
 
-A **Esfera de vidro** (`frontend/verre.html`) continua disponível: para abri-la por padrão, coloque `"interface_page": "verre.html"` em `jarvis_config.json`.
+A **Esfera de vidro** (`frontend/verre.html`) continua disponível: para abri-la por padrão, coloque `"interface_page": "verre.html"` em `jarvis_config.json`. Os **cartões** (`frontend/cartes.html`) mostram um grande cartão por resposta, em fundo preto, e cabem no celular: `"interface_page": "cartes.html"`.
 
 O **painel completo** está a um clique (o botão de grade, no canto): um *Data center* com abas: tarefas, habilidades, memória, agenda, mídia, dia a dia, casa, segurança, configurações, controles, agentes e sistema. A aba **Agents** lista as ferramentas de IA encontradas na máquina (assistentes de código, servidores MCP, motores de modelos) e quais estão rodando.
 

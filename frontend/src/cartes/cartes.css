@@ -1,0 +1,97 @@
+/* Interface « cartes » : fond noir, sphère en points, une grande carte par réponse. Polices : Archivo (OFL), servies en local. */
+@font-face{font-family:Archivo;src:url(polices/archivo-400.woff2) format('woff2');font-weight:400;font-stretch:100%;font-display:swap}
+@font-face{font-family:Archivo;src:url(polices/archivo-700.woff2) format('woff2');font-weight:500 800;font-stretch:100%;font-display:swap}
+@font-face{font-family:Archivo;src:url(polices/archivo-condense-600.woff2) format('woff2');font-weight:600;font-stretch:75%;font-display:swap}
+:root{--ease:cubic-bezier(.16,.84,.3,1);--H:420px;--think:112px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;color:#fff;font:400 15px/1.4 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+p,h1,ol{margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#app{position:fixed;top:0;left:0;right:0;height:var(--vh,100dvh);margin:auto;max-width:560px;display:flex;flex-direction:column;padding-bottom:18px}
+#stage{position:relative;flex:1;min-height:0}
+
+/* Accueil */
+#home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+#home canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+h1{width:82%;padding-top:clamp(20px,9vh,84px);font-size:34px;line-height:1.02;font-weight:600;font-stretch:75%;letter-spacing:-.005em}
+h1 span{display:block}
+h1 .o{color:#ff6a00}
+#orb{width:84px;height:84px;margin-top:auto}
+#home p{margin:26px 0 clamp(24px,7vh,64px);font-size:15px}
+h1,#home p,#sug{transition:opacity .45s ease-out}
+
+/* Cartes */
+#deck{position:absolute;inset:0 14px 12px;overflow:hidden;visibility:hidden}
+.talk #deck{visibility:visible}
+.card{position:absolute;left:0;right:0;bottom:0;height:var(--H);border-radius:28px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 10px;transform:translateY(calc(100% + 12px));transition:transform .8s var(--ease),opacity .6s ease-out}
+.card.on{transform:none}
+.card.old{transform:translateY(calc(-100% - 60px));opacity:.5}
+.card.gone{transform:translateY(calc(-200% - 60px));opacity:0}
+.card>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.txt{position:relative;max-height:calc(var(--H) - 150px);overflow:hidden auto;scrollbar-width:none;transition:transform .8s var(--ease)}
+/* Réponse longue : texte de lecture, qui défile dans la carte */
+.long .big{font-weight:400;letter-spacing:0;line-height:1.42;text-wrap:pretty}
+.old .txt:has(+.acts:not(:empty)){transform:translateY(38px)}
+.big{font-weight:700;font-size:min(var(--fs,64px),calc(var(--H)*.17));white-space:pre-line;overflow-wrap:anywhere;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;text-wrap:balance}
+.sub{margin-top:8px;font-size:13px;opacity:.78}
+.acts{position:relative;display:flex;justify-content:flex-end;gap:6px;height:48px;margin:4px -10px 0;transition:opacity .3s}
+.old .acts{opacity:0}
+.acts:empty{height:16px;margin:0}
+.acts button{min-height:44px;min-width:44px;padding:0 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.acts button+button{font-weight:400}
+.body{position:relative;flex:1;min-height:0;margin:0 -24px 10px;overflow:hidden;transition:opacity .4s}
+.wave{display:block;width:calc(100% - 48px);height:44px;margin:0 24px;transition:opacity .4s,height .5s var(--ease)}
+.idle .wave{opacity:0}
+
+/* Bulle et réflexion */
+#bub{position:absolute;right:0;bottom:calc(var(--H) + 8px);max-width:84%;display:flex;align-items:center;min-height:36px;padding:5px 15px;border-radius:20px;background:#161616;border:1px solid #2e2e2e;font-size:13px;line-height:1.25;transition:transform .8s var(--ease),opacity .3s}
+#bub[hidden]{display:none}
+#bub span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.wait #bub{transform:translateY(calc(var(--H) - var(--think)));transition:opacity .3s}
+#think{pointer-events:none;position:absolute;left:0;right:0;bottom:0;height:var(--think);padding:22px 24px;border-radius:28px;background:#171717;opacity:0;transform:translateY(12px);transition:opacity .25s ease-out,transform .5s var(--ease)}
+.wait #think{opacity:1;transform:none}
+#think canvas{display:block;width:100%;height:100%}
+
+/* Code */
+.code .body{display:flex;flex-direction:column;-webkit-mask:linear-gradient(to top,transparent,#000 24px);mask:linear-gradient(to top,transparent,#000 24px)}
+.bar{flex:none;display:flex;align-items:center;gap:7px;height:42px;padding:0 20px;background:#223252;font-size:12.5px;color:#c9d4ea}
+.bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}
+.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840;margin-right:8px}
+.code .wave{flex:none;height:34px;margin:10px 24px 2px}
+.code.idle .wave{height:0}
+.file{flex:none;display:flex;gap:8px;padding:5px 24px;font-size:13px;color:#dfe7f6}
+.file b{margin-left:auto;font-weight:500;color:#7fd6a0}.file b+b{margin:0;color:#f08f97}
+pre{margin:8px 0 0;font:11.5px/1.75 ui-monospace,Menlo,Consolas,monospace;color:#b9c6df;overflow:hidden}
+pre div{padding:0 24px;white-space:pre}
+pre .p{background:#7fd6a01c;color:#a5e3bd}pre .m{background:#f08f971c;color:#f2adb3}
+
+/* Barre de prompt : même place à l'accueil et en conversation */
+form{position:relative;flex:none;width:calc(100% - 28px);max-width:532px;margin:0 auto;height:94px;border-radius:14px;background:#171717;overflow:hidden}
+form::after{content:"";position:absolute;inset:auto 0 0;height:30px;pointer-events:none;opacity:.34;background:linear-gradient(90deg,transparent,#2fae78 18%,#d6a63a 50%,#8258d8 82%,transparent);-webkit-mask:linear-gradient(to top,#000,transparent);mask:linear-gradient(to top,#000,transparent)}
+input{display:block;width:100%;height:48px;padding:6px 16px 0;border:0;background:none;color:#fff;font:inherit;font-size:16px;caret-color:#fff}
+input:focus-visible{outline:0}
+input::placeholder{color:#8a8a8a;opacity:1}
+form:has(input:focus){box-shadow:inset 0 0 0 1px #3a3a3a}
+.tools{position:relative;z-index:1;display:flex;justify-content:flex-end;padding:0 4px}
+.tools button{width:44px;height:44px;display:grid;place-items:center;color:#a5a5a5}
+.tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#send span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#000;transition:opacity .2s}
+#send svg{width:17px;height:17px;stroke-width:2}
+.wait #send span{opacity:.4}
+
+#under{position:relative;flex:none;height:90px;margin-top:2px}
+#sug{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;column-gap:4px;padding:0 8px}
+#sug button{height:44px;padding:0 8px;font-size:13px;color:#949494;white-space:nowrap}
+#again{position:absolute;left:50%;top:0;height:44px;padding:0 16px;transform:translateX(-50%);font-size:13px;color:#949494;opacity:0;visibility:hidden;transition:opacity .4s .3s}
+.talk #again{opacity:1;visibility:visible}
+.talk h1,.talk #home p,.talk #sug{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#etat{flex:none;min-height:18px;text-align:center;font-size:12px;color:#949494;font-variant-numeric:tabular-nums}
+@media(hover:hover){#sug button:hover,#again:hover,.tools button:hover{color:#fff}}
+/* Clavier ouvert : toute la hauteur restante va à la carte */
+.kb #under,.kb #etat,.kb #bub,.kb .old{display:none}
+.kb h1{padding-top:12px}.kb #home p{margin:14px 0 18px}
+@media(prefers-reduced-motion:reduce){*,*::after{transition-duration:.01ms!important;transition-delay:0s!important}}
