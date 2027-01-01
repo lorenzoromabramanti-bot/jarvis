@@ -546,7 +546,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
   <div class="partie">
     <div class="kicker">partie 2 · les versions</div>
     <h2>Ce qui a été publié depuis</h2>
-    <p>De la 1.2.0 à la 1.7.0 : des résumés de version écrits après coup, pas des commits.</p>
+    <p>De la 1.2.0 à la 1.8.0 : des résumés de version écrits après coup, pas des commits.</p>
   </div>
 
   <!-- VERSION 1.2.0 -->
@@ -746,6 +746,34 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
     </div>
   </article>
 
+  <!-- VERSION 1.8.0 -->
+  <article class="commit" id="version-1-8-0">
+    <div class="commit-meta">
+      <span class="idx tnum">version 1.8.0</span>
+      <button class="hashbtn" data-hash="v1.8.0">v1.8.0</button>
+      <span class="date tnum">2027-01</span>
+      <span class="author">résumé de version, pas un commit</span>
+    </div>
+    <h2 class="commit-title">1.8.0 : les cartes, JARVIS sur le téléphone et sur un petit serveur</h2>
+    <div class="commit-body">
+      <p>Une nouvelle interface au choix, <b>les cartes</b> : une grande carte par réponse, sur fond noir, avec des objets en points fins. Elle tient sur un téléphone et s'ouvre à travers Tailscale.</p>
+      <p>JARVIS peut aussi tourner sur un <b>petit PC Linux toujours allumé</b>, sans écran ni micro, et répondre quand le PC principal est éteint.</p>
+      <p>Corrigé, et c'était grave : sur une <b>installation neuve</b>, le serveur de l'interface s'arrêtait à cause d'un réglage que rien ne créait. L'écran s'ouvrait, mais ne pouvait pas parler à JARVIS.</p>
+    </div>
+    <div class="box diffstat texte">
+      <div class="box-head">ce que la version change</div>
+      <ul>
+        <li><span class="file">interface : les cartes</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">accès par téléphone, à travers Tailscale</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">mode serveur pour Linux</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">allumer un PC à distance, carte d'anniversaire</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">installation neuve : interface reliée à JARVIS</span><span class="cnt"><span class="a">corrigé</span></span></li>
+        <li><span class="file">« annule le minuteur »</span><span class="cnt"><span class="a">corrigé</span></span></li>
+        <li><span class="file">interface sous Linux</span><span class="cnt"><span class="a">corrigé</span></span></li>
+      </ul>
+    </div>
+  </article>
+
 
 </div>
 </main>
@@ -769,7 +797,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
       <div class="pied-cote">
         <div class="note">
           <p>Cette page est une lecture du journal. Aucun texte de commit n'a été retouché, sauf les noms d'appareils de la maison, remplacés par des noms génériques.</p>
-          <p>Les versions 1.2.0 à 1.7.0 ne sont pas des commits : ce sont des résumés de version, écrits après coup.</p>
+          <p>Les versions 1.2.0 à 1.8.0 ne sont pas des commits : ce sont des résumés de version, écrits après coup.</p>
           <p class="tnum">5 commits · 12–13 août 2026 · 2049 lignes changées · auteur : JARVIS &lt;jarvis@local&gt;</p>
         </div>
         <a class="ghlink" href="https://github.com/lorenzoromabramanti-bot/jarvis" target="_blank" rel="noopener noreferrer">
@@ -781,7 +809,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
 
     <div class="pied-bas tnum">
       <span>git log — écrit par la machine</span>
-      <span>v1.7.0 · fin du journal</span>
+      <span>v1.8.0 · fin du journal</span>
     </div>
   </div>
 </footer>
@@ -858,6 +886,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
     "v1.5.1 — les faux appels d'outil ne sont plus jamais dits",
     "v1.6.0 — choisir son cerveau à l'installation, barre rapide complète",
     "v1.7.0 — l'orbe Néa",
+    "v1.8.0 — les cartes, et JARVIS dans la poche",
     "NE JAMAIS DEVINER"
   ];
   var ligne = ITEMS.map(function (t) { return t + "  ·  "; }).join("");

@@ -239,7 +239,7 @@ Irreversible actions — sending an email, uninstalling software — require exp
 
 ## Updates
 
-Current version: **1.3.0**. What changed is described in [NOTES-1.3.0.md](NOTES-1.3.0.md).
+Current version: **1.8.0**. What changed is described in [NOTES-1.8.0.md](NOTES-1.8.0.md).
 
 On launch, JARVIS asks GitHub whether a newer version exists and reports it. It never
 installs anything by itself. Set `JARVIS_DEPOT` in `.env` to enable this check; leave it

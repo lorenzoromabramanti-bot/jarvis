@@ -238,7 +238,7 @@ Ações irreversíveis — enviar um e-mail, desinstalar um programa — pedem a
 
 ## Atualizações
 
-Versão atual: **1.3.0**. As mudanças estão descritas em [NOTES-1.3.0.md](NOTES-1.3.0.md).
+Versão atual: **1.8.0**. As mudanças estão descritas em [NOTES-1.8.0.md](NOTES-1.8.0.md).
 
 Ao iniciar, o JARVIS pergunta ao GitHub se existe uma versão mais recente e avisa. Ele nunca
 instala nada sozinho. Preencha `JARVIS_DEPOT` no `.env` para ativar essa verificação; deixe vazio
