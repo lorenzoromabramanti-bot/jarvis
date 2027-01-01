@@ -16,10 +16,7 @@ Assistant, e-mail, atualizações de software, VPN, abrir aplicativos, ler a tel
 
 <sub>Baseado no <b>J.A.R.V.I.S.</b> v9 de <a href="https://techenclair.fr">TechEnClair</a> — veja os <a href="#créditos">créditos</a>.</sub>
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/hud-desktop-clair.jpg">
-  <img src="docs/images/hud-desktop.jpg" alt="A interface do JARVIS">
-</picture>
+<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="O site do JARVIS: milhares de pontos passam de uma esfera a uma vela, uma lâmpada, um carro e a Lua" width="100%"></a>
 
 </div>
 

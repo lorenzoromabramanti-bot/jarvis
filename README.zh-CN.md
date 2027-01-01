@@ -16,10 +16,7 @@
 
 <sub>基于 <a href="https://techenclair.fr">TechEnClair</a> 的 <b>J.A.R.V.I.S.</b> v9 —— 见<a href="#致谢">致谢</a>。</sub>
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/hud-desktop-clair.jpg">
-  <img src="docs/images/hud-desktop.jpg" alt="JARVIS 界面">
-</picture>
+<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="JARVIS 网站：成千上万个点从球体变成蜡烛、灯泡、汽车和月亮" width="100%"></a>
 
 </div>
 

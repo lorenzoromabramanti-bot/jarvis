@@ -8,38 +8,25 @@
 <meta name="description" content="git log — écrit par la machine. Le vrai journal git de JARVIS : cinq commits, texte non retouché, puis les versions publiées depuis.">
 <meta property="og:title" content="J.A.R.V.I.S — git log">
 <meta property="og:description" content="Le vrai journal git de JARVIS : cinq commits, texte non retouché, puis les versions publiées depuis.">
-<meta property="og:image" content="images/hud-desktop.jpg">
-<meta name="theme-color" content="#EEF2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
+<meta property="og:image" content="https://lorenzoromabramanti-bot.github.io/jarvis/images/banniere.jpg">
+<meta name="theme-color" content="#000000">
 <script>document.documentElement.classList.add("js")</script>
 <style>
+@font-face{font-family:Archivo;src:url(polices/archivo-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Archivo;src:url(polices/archivo-700.woff2) format("woff2");font-weight:500 800;font-display:swap}
 :root{
-  color-scheme:light dark;
-  --fond:#EEF2F7; --degrade:radial-gradient(ellipse at 50% 18%,#FFFFFF 0%,#EEF2F7 62%);
-  --texte:#0E1726; --doux:#4A5A70; --carte:rgba(255,255,255,.72); --bord:#FFFFFF; --ombre:0 18px 44px rgba(14,23,38,.08);
-  --accent:#1F6FC4; --sur-accent:#FFFFFF; --pastille:#EAF2FB; --ligne:rgba(31,111,196,.22);
-  --halo:rgba(45,212,191,.24); --halo2:rgba(139,92,246,.14);
-  --orbe:radial-gradient(circle at 34% 28%,#FFFFFF 0%,#E4EFFB 30%,#BCD5F0 66%,#8FB4E0 100%);
-  --orbe-ombre:0 40px 80px rgba(31,111,196,.20),inset 0 -24px 50px rgba(31,111,196,.22),inset 0 10px 30px rgba(255,255,255,.9);
-  --orbe-bord:#FFFFFF; --reflet:rgba(255,255,255,.9);
-  --creux:rgba(14,23,38,.045); --creux-bord:rgba(31,111,196,.15);
-  --vite:#15803D; --lent:#C62828;
+  color-scheme:dark;
+  --fond:#000; --degrade:#000;
+  --texte:#fff; --doux:#b4b4b4; --carte:#141414; --bord:#242424; --ombre:none;
+  --accent:#fff; --sur-accent:#000; --pastille:#262626; --ligne:#333;
+  --halo:rgba(255,255,255,.07); --halo2:transparent;
+  --orbe:radial-gradient(circle at 34% 28%,#fff 0%,#b9b9b9 26%,#4a4a4a 64%,#111 100%);
+  --orbe-ombre:inset 0 -24px 50px rgba(0,0,0,.5); --orbe-bord:transparent; --reflet:rgba(255,255,255,.5);
+  --creux:#0a0a0a; --creux-bord:#2a2a2a;
+  --vite:#7fd6a0; --lent:#ff8f86;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-  --sans:Inter,"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;
+  --sans:Archivo,"Helvetica Neue",Arial,sans-serif;
   --gout:44px;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --fond:#0B0D12; --degrade:radial-gradient(ellipse at 50% 18%,#151B28 0%,#0B0D12 62%);
-    --texte:#E8EDF5; --doux:#9AA7BA; --carte:rgba(255,255,255,.07); --bord:rgba(255,255,255,.14); --ombre:none;
-    --accent:#7FB8F5; --sur-accent:#0B0D12; --pastille:rgba(127,184,245,.16); --ligne:rgba(127,184,245,.25);
-    --halo:rgba(45,212,191,.36); --halo2:rgba(139,92,246,.28);
-    --orbe:radial-gradient(circle at 34% 28%,#C9E0FA 0%,#5E8DC4 28%,#233E66 66%,#101B2E 100%);
-    --orbe-ombre:0 40px 90px rgba(127,184,245,.18),inset 0 -24px 50px rgba(0,0,0,.45),inset 0 10px 30px rgba(255,255,255,.25);
-    --orbe-bord:rgba(255,255,255,.25); --reflet:rgba(255,255,255,.55);
-    --creux:rgba(255,255,255,.05); --creux-bord:rgba(255,255,255,.11);
-    --vite:#4ADE80; --lent:#F87171;
-  }
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -320,7 +307,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
       <div><dt>période</dt><dd>12–13 août 2026</dd></div>
       <div><dt>commits</dt><dd>5</dd></div>
       <div><dt>lignes changées</dt><dd>2049</dd></div>
-      <div><dt>versions résumées</dt><dd>6</dd></div>
+      <div><dt>versions résumées</dt><dd>9</dd></div>
     </dl>
     <div class="statut entre tnum" data-delay="800">
       <span>branche : <b>main</b></span>

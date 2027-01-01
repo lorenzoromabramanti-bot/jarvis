@@ -16,12 +16,7 @@ email, software updates, VPN, launching apps, reading the screen.
 
 <sub>Based on <b>J.A.R.V.I.S.</b> v9 by <a href="https://techenclair.fr">TechEnClair</a> — see the <a href="#credits">credits</a>.</sub>
 
-<img src="docs/images/demo.gif" alt="Demo: the orb answers weather, music and smart home requests (browser simulation with made-up data)" width="580">
-
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/hud-desktop-clair.jpg">
-  <img src="docs/images/hud-desktop.jpg" alt="The JARVIS interface">
-</picture>
+<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="The JARVIS website: thousands of dots turn from a sphere into a candle, a light bulb, a car and the Moon" width="100%"></a>
 
 </div>
 

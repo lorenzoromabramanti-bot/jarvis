@@ -16,10 +16,7 @@ Home Assistant, ईमेल, सॉफ़्टवेयर अपडेट, VP
 
 <sub><a href="https://techenclair.fr">TechEnClair</a> के <b>J.A.R.V.I.S.</b> v9 पर आधारित — <a href="#श्रेय">श्रेय</a> देखें।</sub>
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/hud-desktop-clair.jpg">
-  <img src="docs/images/hud-desktop.jpg" alt="JARVIS का इंटरफ़ेस">
-</picture>
+<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="JARVIS की वेबसाइट: हज़ारों बिंदु गोले से मोमबत्ती, बल्ब, कार और चाँद बनते हैं" width="100%"></a>
 
 </div>
 
