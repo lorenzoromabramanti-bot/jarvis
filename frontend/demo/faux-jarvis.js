@@ -14,7 +14,7 @@ const QUESTIONS = [
   ['Comment s’appelle la roche fondue, tant qu’elle est sous la terre ?', ['La lave', 'La cendre', 'Le magma', 'Le geyser'], 'C', 'À l’air libre, le magma prend le nom de lave.'],
   ['Le Vésuve a détruit quelle ville romaine ?', ['Pompéi', 'Rome', 'Marseille', 'Carthage'], 'A', 'C’était en l’an 79.'],
 ];
-const meteo = { ville: 'Nice', temperature: 24, code: 2, jours: [{ mini: 18, maxi: 26, code: 2, pluie: 10 }, { mini: 16, maxi: 21, code: 63, pluie: 80 }, { mini: 15, maxi: 22, code: 95, pluie: 60 }] };
+const meteo = { ville: 'Paris', temperature: 24, code: 2, jours: [{ mini: 18, maxi: 26, code: 2, pluie: 10 }, { mini: 16, maxi: 21, code: 63, pluie: 80 }, { mini: 15, maxi: 22, code: 95, pluie: 60 }] };
 const devoirs = { raisons: [], evaluations: [{ date: dans(3), matiere: 'Mathématiques', nom: 'Théorème de Pythagore' }],
   devoirs: [{ date: dans(1), matiere: 'Anglais', titre: 'Verbes irréguliers, page 42' }, { date: dans(4), matiere: 'Physique-chimie', titre: 'Exercices 5 et 6' }] };
 let morceau = 0; let joue = true; let question = -1; let score = 0; let anniversaire;

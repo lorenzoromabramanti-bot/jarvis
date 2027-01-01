@@ -18,7 +18,7 @@ export function lireLampe(texte) {
   return { allumer: m[1] === 'allume', quoi: texte.trim().replace(/[ .!]+$/, '').slice(-m[2].length) };
 }
 
-// « météo de demain », « quel temps fait-il à Panama » → { jour: 0|1|2, ville }. Un autre jour : JARVIS répond.
+// « météo de demain », « quel temps fait-il à Tokyo » → { jour: 0|1|2, ville }. Un autre jour : JARVIS répond.
 export function lireMeteo(texte) {
   const t = norm(texte).replace(/[?!.]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!/\bmeteo\b|\bquel temps (?:il )?(?:fait|fera)\b/.test(t) || /\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semaine|week|hier|alerte|pourquoi|comment)\b/.test(t)) return null;
