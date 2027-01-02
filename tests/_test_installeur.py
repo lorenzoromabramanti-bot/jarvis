@@ -255,7 +255,33 @@ def verifier():
     print("  OK  jeton d'acces genere dans un .env vide, jamais renvoye ni ecrase")
 
 
+def verifier_lancement():
+    """« Lancer Bramio » ne faisait que fermer la fenetre : rien ne demarrait."""
+    import runpy
+    import subprocess
+    import types
+    vrai_popen, vrai_webview, lances = subprocess.Popen, sys.modules.get("webview"), []
+    subprocess.Popen = lambda argv, **_k: lances.append(argv[1:])
+    try:
+        for bouton, attendu in ((True, [["main2.py"]]), (False, [])):  # le bouton, puis la croix de la fenetre
+            api = []
+            sys.modules["webview"] = types.SimpleNamespace(
+                create_window=lambda **k: api.append(k["js_api"]) or types.SimpleNamespace(destroy=lambda: None),
+                start=lambda **_k: bouton and api[0].terminer())
+            lances.clear()
+            runpy.run_path(installeur.__file__, run_name="__main__")
+            assert lances == attendu, (bouton, lances)
+    finally:
+        subprocess.Popen = vrai_popen
+        if vrai_webview is None:
+            sys.modules.pop("webview", None)
+        else:
+            sys.modules["webview"] = vrai_webview
+    print("  OK  « Lancer Bramio » lance Bramio, la croix non")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     verifier()
+    verifier_lancement()
     print("\n  Assistant de configuration : conforme.")
