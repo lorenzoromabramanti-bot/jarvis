@@ -91,3 +91,5 @@ finally:
     else:
         os.killpg(jarvis.pid, signal.SIGTERM)
     journal.close()
+    with open(journal.name, encoding="utf-8", errors="replace") as f:
+        print("----- fin du journal de JARVIS -----\n" + "".join(f.readlines()[-60:]), flush=True)
