@@ -198,7 +198,12 @@ class Fenetre:
                     pady=(4, 18))
 
         python, version, avertissement = amorceur.meilleur_python()
-        if python:
+        absents = amorceur.manquants()
+        if absents:
+            texte = "%s : inclus avec Bramio" % " et ".join(absents)
+            couleur, python = OK, True
+            avertissement = "Une copie à part, dans le dossier de Bramio. Aucun droit d'administrateur."
+        elif python:
             texte = "Python %d.%d détecté" % version
             couleur = OK if not avertissement else ALERTE
         else:
@@ -229,10 +234,9 @@ class Fenetre:
             self.corps, variable=self.avec_voix, bg=FOND, fg=TEXTE,
             activebackground=FOND, activeforeground=TEXTE, selectcolor=FOND_CARTE,
             font=POLICE, highlightthickness=0, bd=0, anchor="w",
-            text="Installer aussi la reconnaissance vocale")
+            text="Installer aussi la reconnaissance vocale hors ligne")
         case.pack(anchor="w")
-        self._texte("Plusieurs gigaoctets. Le micro marche déjà sans, avec Google ; "
-                    "elle sert à parler à Bramio quand Internet manque.",
+        self._texte("Plusieurs gigaoctets, pour parler sans Internet. Le micro marche déjà sans.",
                     police=PETITE, padx=(24, 0))
 
     def _ecran_travail(self):

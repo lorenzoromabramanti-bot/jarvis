@@ -28,6 +28,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import threading
 
@@ -400,10 +401,16 @@ def lancer():
     return api.termine
 
 
+def demarrer_bramio():
+    """Le bouton « Lancer Bramio » de la fin. Dans sa propre fenêtre : c'est là qu'il dit quoi faire et montre le QR code."""
+    subprocess.Popen([sys.executable, "main2.py"], cwd=os.path.dirname(os.path.abspath(__file__)),
+                     creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if "--donnees" in sys.argv:
         import json
         print(json.dumps(Api().donnees("avance"), ensure_ascii=False, indent=2)[:1800])
-    else:
-        lancer()
+    elif lancer():
+        demarrer_bramio()

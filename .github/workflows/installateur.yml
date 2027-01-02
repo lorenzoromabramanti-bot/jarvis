@@ -3,9 +3,9 @@ name: Installateur Windows
 on:
   push:
     branches: [main, master]
-    paths: ['amorceur/**', 'jarvis.ico', '.github/workflows/installateur.yml']
+    paths: ['amorceur/**', 'requirements.txt', 'jarvis.ico', '.github/workflows/installateur.yml']
   pull_request:
-    paths: ['amorceur/**', 'jarvis.ico', '.github/workflows/installateur.yml']
+    paths: ['amorceur/**', 'requirements.txt', 'jarvis.ico', '.github/workflows/installateur.yml']
   workflow_dispatch:
   workflow_call:   # publier.yml
 permissions:
@@ -39,3 +39,78 @@ jobs:
         with:
           name: Installer-Bramio
           path: dist/
+
+  # Un PC sans Python ni Node.js : on clique sur « Installer » dans le vrai .exe, puis on démarre Bramio avec ce qu'il a posé.
+  nu:
+    needs: exe
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Installer-Bramio
+          path: dist
+      - name: Cacher Python et Node.js
+        run: |
+          Remove-Item C:\Windows\py.exe, C:\Windows\pyw.exe -ErrorAction SilentlyContinue
+          "PATH=C:\Windows\System32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0;C:\Program Files\PowerShell\7" | Out-File $env:GITHUB_ENV -Append
+      - name: Cliquer sur Installer
+        run: |
+          foreach ($n in 'python', 'python3', 'py', 'node', 'npm') { if (Get-Command $n -ErrorAction SilentlyContinue | Where-Object { $_.Source -notlike '*WindowsApps*' }) { throw "$n est encore la" } }
+          Add-Type -TypeDefinition @"
+          using System; using System.Runtime.InteropServices;
+          public class S { [StructLayout(LayoutKind.Sequential)] public struct R { public int g, h, d, b; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr f, out R r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr f);
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint a, uint x, uint y, uint c, IntPtr e); }
+          "@
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Photo($nom) { $z = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $z.Width, $z.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\nu\$nom.png") }
+          New-Item nu -ItemType Directory -Force | Out-Null
+          Start-Process dist\Installer-Bramio.exe; Start-Sleep 20
+          $f = (Get-Process Installer-Bramio | Where-Object MainWindowTitle).MainWindowHandle
+          $r = New-Object S+R; [S]::GetWindowRect($f, [ref]$r) | Out-Null; [S]::SetForegroundWindow($f) | Out-Null; Photo accueil
+          [S]::SetCursorPos($r.d - 110, $r.b - 45) | Out-Null; Start-Sleep 1; [S]::mouse_event(2, 0, 0, 0, 0); [S]::mouse_event(4, 0, 0, 0, 0)
+          Start-Sleep 15; Photo travail
+          $lien = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Bramio.lnk"   # posé en dernier
+          for ($k = 0; $k -lt 110 -and -not (Test-Path $lien); $k++) { Start-Sleep 5 }
+          Start-Sleep 3; Photo fin
+          if (-not (Test-Path $lien)) { throw "l'installation ne se termine pas" }
+          # « Configurer » a pris la place d'« Installer » : l'assistant doit s'ouvrir avec le Python apporté.
+          [S]::SetForegroundWindow($f) | Out-Null; [S]::mouse_event(2, 0, 0, 0, 0); [S]::mouse_event(4, 0, 0, 0, 0)
+          for ($c = 0; $c -lt 30 -and -not ($assistant = Get-Process python | Where-Object MainWindowTitle -eq 'Configuration de Bramio'); $c++) { Start-Sleep 2 }
+          Start-Sleep 5; Photo configurer
+          if (-not $assistant) { throw "l'assistant de configuration ne s'ouvre pas" }
+          "Assistant ouvert : " + $assistant.MainWindowTitle
+          Get-Process Installer-Bramio, python -ErrorAction SilentlyContinue | Stop-Process -Force
+          $b = "$env:LOCALAPPDATA\Bramio"
+          "Place prise : {0:N1} Go" -f ((Get-ChildItem $b -Recurse -Force -File | Measure-Object Length -Sum).Sum / 1GB)
+          "Installé en $($k * 5 + 15) s ; Python : $(& $b\venv\Scripts\python.exe -c 'import sys; print(sys.version.split()[0], sys.base_prefix)') ; Node : $(& $b\.node\node.exe --version)"
+      - name: Démarrer Bramio avec ce code-ci, et lui parler
+        run: |
+          $b = "$env:LOCALAPPDATA\Bramio"   # l'installateur a pris la dernière version publiée
+          Copy-Item *.py, requirements.txt $b -Force; Copy-Item tools\* $b\tools -Recurse -Force; Copy-Item frontend\* $b\frontend -Recurse -Force
+          Copy-Item .env.example $b\.env; Add-Content $b\.env "`nJARVIS_ACCESS_TOKEN=essai-sans-valeur"
+          function Attendre($quoi) {
+            $vu = $false; for ($k = 0; $k -lt 90 -and -not $vu; $k++) { Start-Sleep 2; try { $vu = (Invoke-WebRequest http://localhost:5173/cartes.html -TimeoutSec 3).StatusCode -eq 200 } catch { } }
+            if (-not $vu) { throw "$quoi ne lance rien" }
+            "$quoi : l'interface répond en $($k * 2) s"
+            Get-Process python, node, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 4
+          }
+          Push-Location $b; venv\Scripts\python.exe -c "import installeur; installeur.demarrer_bramio()"; Pop-Location
+          Attendre "Bouton Lancer Bramio"
+          Start-Process "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Bramio.lnk"
+          Attendre "Raccourci du menu Démarrer"
+          & $b\venv\Scripts\python.exe $b\essai_demarrage.py "$PWD\nu"
+          if ($LASTEXITCODE) { throw "Bramio ne démarre pas" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nu
+          path: nu/

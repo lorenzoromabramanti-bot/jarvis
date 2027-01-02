@@ -110,4 +110,6 @@ jarvis_tts_quota.json
 
 # installer_serveur.sh : Node.js prive ; .claude-flow : memoire locale d'un plugin.
 .node/
+# amorceur.py : Python prive, si le PC n'en a pas.
+.python/
 .claude-flow/

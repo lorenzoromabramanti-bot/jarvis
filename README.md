@@ -120,7 +120,7 @@ de **JincocoDev** (licence ISC, voir [`frontend/LICENSE`](frontend/LICENSE)), lu
 le [Three.js Orb Visualizer](https://codepen.io/filipz/pen/yyyRgry) de **Filip Zrnzevic**. Elle
 a été rebranchée pour parler directement à Bramio.
 
-Il faut **Node.js** (22 LTS conseillé, 20.19 minimum). Au premier lancement, Bramio installe
+L'interface utilise **Node.js** (apporté par l'installeur Windows ; ailleurs, 22 LTS conseillé, 20.19 minimum). Au premier lancement, Bramio installe
 lui-même ses paquets (`npm install`, une à deux minutes). Sans Node.js, Bramio marche quand
 même à la voix et avec la barre rapide.
 
@@ -141,9 +141,11 @@ Pour l'arrêter : « quitter bramio », ou le menu de cette icône.
 
 ## Installation
 
-1. Installez **[Python 3.12](https://www.python.org/downloads/windows/)** et **[Node.js 22 LTS](https://nodejs.org/fr/download)**.
-2. Téléchargez l'installeur depuis la page des [versions](../../releases/latest), et lancez-le. Il récupère la dernière
-   version, prépare tout, puis ouvre l'assistant de configuration.
+**Sous Windows, rien à installer avant.** Téléchargez l'installeur depuis la page des [versions](../../releases/latest), et
+lancez-le. Il récupère la dernière version, prépare tout, puis ouvre l'assistant de configuration.
+
+Si votre PC n'a pas Python ou Node.js, il en pose une copie officielle dans le dossier de Bramio, vérifiée par son
+empreinte : aucun droit d'administrateur, rien d'autre ne change sur le PC.
 
 Windows peut afficher un avertissement (SmartScreen), parce que l'installeur n'est pas signé et encore peu téléchargé.
 Comparez d'abord son empreinte SHA-256 avec celle de la page des versions.
@@ -157,7 +159,7 @@ L'installeur pèse 11 Mo : il télécharge Bramio plutôt que de l'embarquer. Vo
 lire le code avant qu'il ne s'installe — ce qui compte pour un programme qui pilote votre
 machine.
 
-Il faut **Python 3.10 à 3.13**. La 3.14 est trop récente : plusieurs dépendances n'ont pas
+Pour installer à la main, ou sous Linux, il faut **Python 3.10 à 3.13**. La 3.14 est trop récente : plusieurs dépendances n'ont pas
 encore de version compilée pour elle.
 
 ### À la main, si vous préférez
@@ -258,7 +260,7 @@ explicite et **montrent exactement ce qui va partir** avant de le faire.
 
 ## Mises à jour
 
-Version actuelle : **1.9.1**. Ce qui change est décrit dans [NOTES-1.9.1.md](NOTES-1.9.1.md).
+Version actuelle : **1.10.0**. Ce qui change est décrit dans [NOTES-1.10.0.md](NOTES-1.10.0.md).
 
 Au lancement, Bramio demande à GitHub s'il existe une version plus récente et le signale. Il
 n'installe rien tout seul. Pour couper cette vérification, mettez `JARVIS_DEPOT=non` dans `.env`.

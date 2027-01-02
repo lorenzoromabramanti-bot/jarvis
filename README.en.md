@@ -143,7 +143,8 @@ assistant.
 The installer weighs 11 MB: it downloads Bramio rather than bundling it. So you can read the
 code before it installs — which matters for a program that controls your computer.
 
-You need **Python 3.10 to 3.13**. 3.14 is too recent: several dependencies do not have a
+On Windows, the installer brings Python and Node.js if your PC lacks them, inside Bramio's own folder.
+To install by hand, or on Linux, you need **Python 3.10 to 3.13**. 3.14 is too recent: several dependencies do not have a
 compiled version for it yet.
 
 ### By hand, if you prefer
@@ -238,7 +239,7 @@ Irreversible actions — sending an email, uninstalling software — require exp
 
 ## Updates
 
-Current version: **1.9.1**. What changed is described in [NOTES-1.9.1.md](NOTES-1.9.1.md).
+Current version: **1.10.0**. What changed is described in [NOTES-1.10.0.md](NOTES-1.10.0.md).
 
 On launch, Bramio asks GitHub whether a newer version exists and reports it. It never
 installs anything by itself. To turn this check off, set `JARVIS_DEPOT=non` in `.env`.

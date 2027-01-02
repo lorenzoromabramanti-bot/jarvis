@@ -5,7 +5,8 @@ Bramio — Amorceur d'installation
 Le petit programme qu'on télécharge et qu'on lance. Il installe Bramio.
 
 CE QU'IL FAIT, DANS L'ORDRE
-    1. trouve un Python utilisable, ou dit où le prendre
+    1. trouve un Python et un Node.js utilisables ; sous Windows, s'il en
+       manque un, en pose une copie privée dans le dossier de Bramio
     2. télécharge la dernière version publiée depuis GitHub
     3. crée l'environnement et installe les dépendances
     4. passe la main à l'assistant de configuration, qui est beau
@@ -28,9 +29,11 @@ machine de quelqu'un.
     python amorceur.py --console  sans fenêtre, pour un serveur
 """
 
+import hashlib
 import io
 import json
 import os
+import platform
 import queue
 import re
 import shutil
@@ -51,6 +54,14 @@ NOM = "Bramio"
 # depuis les sources — ce qui échoue sans outils de compilation.
 VERSIONS_BONNES = ((3, 12), (3, 11), (3, 10), (3, 13))
 VERSION_MINIMALE = (3, 10)
+
+# Copies privées pour Windows : (adresse, SHA-256, dossier de l'archive à garder). Pas d'installeur, pas de droits
+# d'administrateur, rien dans le registre : supprimer le dossier de Bramio suffit à tout enlever.
+# Python : le paquet de la Python Software Foundation sur nuget.org (complet, sauf tkinter). 3.12.10 est la dernière 3.12 compilée.
+PYTHON_PRIVE = ("https://api.nuget.org/v3-flatcontainer/python/3.12.10/python.3.12.10.nupkg",
+                "0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8", "tools/")
+NODE_PRIVE = ("https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-x64.zip",
+              "4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366", "node-v22.24.0-win-x64/")
 
 CACHE = "\x1b"          # inutilisé, garde-fou contre les copier-coller
 
@@ -178,6 +189,53 @@ def meilleur_python():
     return chemin, version, ""
 
 
+def node_convient():
+    """Vite 7 demande Node 20.19+ ou 22.12+, avec npm."""
+    node = shutil.which("node")
+    if not node or not shutil.which("npm"):
+        return False
+    try:
+        v = subprocess.run([node, "--version"], capture_output=True, text=True, timeout=15,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
+        a, b = (int(x) for x in v.lstrip("v").split(".")[:2])
+    except Exception:
+        return False
+    return a > 22 or (a == 22 and b >= 12) or (a == 20 and b >= 19)
+
+
+def copies_possibles():
+    """Les copies privées sont pour Windows 64 bits."""
+    return sys.platform == "win32" and platform.machine().lower() in ("amd64", "arm64")
+
+
+def manquants():
+    """Ce que l'installeur apportera lui-même : ["Python", "Node.js"], ou moins."""
+    if not copies_possibles():
+        return []
+    _, version, _ = meilleur_python()
+    return [nom for nom, la in (("Python", version in VERSIONS_BONNES), ("Node.js", node_convient())) if not la]
+
+
+def poser_copie(source, cible, progression=None):
+    """Télécharge, vérifie l'empreinte, et pose d'un coup : jamais de copie à moitié écrite."""
+    url, empreinte, prefixe = source
+    temporaire = tempfile.mkdtemp(prefix="bramio_copie_")
+    neuf = cible + ".neuf"
+    try:
+        archive = telecharger(url, os.path.join(temporaire, "copie.zip"), progression)
+        with open(archive, "rb") as f:
+            recue = hashlib.sha256(f.read()).hexdigest()
+        if recue != empreinte:
+            raise ValueError("fichier inattendu, refusé : %s" % url)
+        shutil.rmtree(neuf, ignore_errors=True)
+        extraire(archive, neuf, prefixe=prefixe)
+        shutil.rmtree(cible, ignore_errors=True)
+        os.replace(neuf, cible)
+    finally:
+        shutil.rmtree(temporaire, ignore_errors=True)
+        shutil.rmtree(neuf, ignore_errors=True)
+
+
 # ── 2. Télécharger ───────────────────────────────────────────────────────
 
 def derniere_version(depot=DEPOT, delai=15):
@@ -209,7 +267,7 @@ def telecharger(url, destination, progression=None, delai=90):
     return destination
 
 
-def extraire(archive, cible, progression=None):
+def extraire(archive, cible, progression=None, prefixe=None):
     """
     Extrait l'archive GitHub, en retirant son dossier racine.
 
@@ -219,7 +277,7 @@ def extraire(archive, cible, progression=None):
     os.makedirs(cible, exist_ok=True)
     with zipfile.ZipFile(archive) as z:
         noms = z.namelist()
-        racine = noms[0].split("/")[0] + "/" if noms else ""
+        racine = prefixe or (noms[0].split("/")[0] + "/" if noms else "")
         for i, nom in enumerate(noms):
             if not nom.startswith(racine) or nom.endswith("/"):
                 continue
@@ -501,12 +559,28 @@ def installer(dossier, avec_voix=False, journal=print, avancement=None):
         return False, souci
 
     etape(0.02, "Recherche d'un Python utilisable…")
+    absents = manquants()
     python, version, avertissement = meilleur_python()
+    if "Python" in absents:
+        python, version, avertissement = os.path.join(dossier, ".python", "python.exe"), (3, 12), ""
+        if _version_de(python) != version and not _venv_utilisable(dossier):
+            etape(0.03, "Téléchargement de Python…")
+            try:
+                poser_copie(PYTHON_PRIVE, os.path.dirname(python))
+            except Exception as e:
+                return False, "Python n'a pas pu être téléchargé (%s). Vérifiez Internet, puis relancez." % e
     if not python:
         return False, avertissement
     journal("  Python %d.%d — %s" % (version[0], version[1], python))
     if avertissement:
         journal("  ATTENTION : " + avertissement)
+
+    if "Node.js" in absents and not os.path.exists(os.path.join(dossier, ".node", "node.exe")):
+        etape(0.05, "Téléchargement de Node.js, pour l'interface…")
+        try:
+            poser_copie(NODE_PRIVE, os.path.join(dossier, ".node"))
+        except Exception as e:   # sans lui, la voix et la barre rapide marchent quand même
+            journal("  ATTENTION : Node.js n'a pas pu être téléchargé (%s). L'interface manquera : relancez plus tard." % e)
 
     etape(0.08, "Recherche de la dernière version publiée…")
     try:
