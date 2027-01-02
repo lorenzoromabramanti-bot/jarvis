@@ -97,8 +97,8 @@ form:has(input:focus){box-shadow:inset 0 0 0 1px #3a3a3a}
 #send svg{width:17px;height:17px;stroke-width:2}
 .wait #send span{opacity:.4}
 
-#under{position:relative;flex:none;height:90px;margin-top:2px}
-#sug{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;column-gap:4px;padding:0 8px}
+#under{position:relative;flex:none;min-height:90px;margin-top:2px}
+#sug{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;column-gap:4px;padding:0 8px}
 #sug button{height:44px;padding:0 8px;font-size:13px;color:#949494;white-space:nowrap}
 #again{position:absolute;left:50%;top:0;height:44px;padding:0 16px;transform:translateX(-50%);font-size:13px;color:#949494;opacity:0;visibility:hidden;transition:opacity .4s .3s}
 .talk #again{opacity:1;visibility:visible}

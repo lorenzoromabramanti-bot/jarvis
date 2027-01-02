@@ -32,7 +32,7 @@ assert.deepEqual(anniversaire('2012-02-29', new Date(2027, 1, 28)), { age: 15, c
 assert.equal(anniversaire(undefined), null);
 assert.ok(veutCarteAnniv("Montre ma carte d'anniversaire") && !veutCarteAnniv('mon anniversaire est le 3 mai 2012'));
 assert.deepEqual(lireMeteo('Météo'), { jour: 0, ville: '' });
-assert.deepEqual(lireMeteo('météo de demain à Panama ?'), { jour: 1, ville: 'panama' });
+assert.deepEqual(lireMeteo('météo de demain à Tokyo ?'), { jour: 1, ville: 'tokyo' });
 assert.deepEqual(lireMeteo("quel temps fera-t-il après-demain"), { jour: 2, ville: '' });
 assert.deepEqual(lireMeteo('Quel temps fait-il à New York aujourd’hui ?'), { jour: 0, ville: 'new york' });
 assert.equal(lireMeteo('météo de samedi'), null);
@@ -79,7 +79,7 @@ wss.on('connection', (ws) => {
       if (!maisonMorte && m.service === 'media_next_track') lecteur.attributes.media_title = MORCEAUX[1];
       dire({ type: 'ha_service_result', success: !maisonMorte, state: null }); return;
     }
-    if (m.type === 'get_meteo') { dire({ type: 'meteo_data', data: meteo && { ...meteo, ville: m.ville ? 'Panama' : 'Nice' } }); return; }
+    if (m.type === 'get_meteo') { dire({ type: 'meteo_data', data: meteo && { ...meteo, ville: m.ville ? 'Tokyo' : 'Paris' } }); return; }
     if (m.type === 'get_devoirs_notes' && !devoirs) { dire({ type: 'capacite_desactivee', demande: m.type, message: '« Emploi du temps » n’est pas activé sur cette installation.' }); return; }
     if (m.type === 'get_devoirs_notes') { dire({ type: 'devoirs_notes_data', ...devoirs }); return; }
     if (m.type === 'get_settings') { dire({ type: 'settings_data', data: reglages }); return; }
@@ -129,6 +129,10 @@ try {
   page.setDefaultTimeout(8000);
   const erreurs = []; page.on('pageerror', (e) => erreurs.push(e.message));
   await page.goto(`http://localhost:${WEB}/cartes.html`); await page.waitForTimeout(3500);
+  if (partie === 1) for (const width of [320, 340, 390]) {   // suggestions sur 3 lignes : rien ne doit passer par-dessus l'état
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#sug button')].every((b) => b.getBoundingClientRect().bottom <= document.querySelector('#etat').getBoundingClientRect().top + 1)), `suggestions par-dessus l'état à ${width} px`);
+  }
   let n = 0;
   const photo = async (nom) => { if (captures) { await page.waitForTimeout(1100); n += 1; await page.screenshot({ path: path.join(captures, `${partie}-${String(n).padStart(2, '0')}-${nom}.png`) }); } };
   const gros = (s) => page.locator('.card.on .big', { hasText: s }).waitFor();
@@ -217,9 +221,9 @@ try {
   await ecrire('météo'); await gros('27°');
   } else {
   // Météo, devoirs, voiture
-  await ecrire('météo'); await gros('27°'); await petit('Nice, quelques nuages, 22° à 30°, pluie 20 %'); await tient('météo'); await photo('meteo');
-  await bouton('Demain'); await gros('21° à 26°'); await petit('demain à Nice, pluie (85 %)'); await photo('meteo-pluie'); await bouton('Après-demain'); await gros('20° à 29°'); await photo('meteo-orage'); await bouton('Aujourd'); await gros('27°');
-  await ecrire('météo de demain à Panama'); await petit('demain à Panama');
+  await ecrire('météo'); await gros('27°'); await petit('Paris, quelques nuages, 22° à 30°, pluie 20 %'); await tient('météo'); await photo('meteo');
+  await bouton('Demain'); await gros('21° à 26°'); await petit('demain à Paris, pluie (85 %)'); await photo('meteo-pluie'); await bouton('Après-demain'); await gros('20° à 29°'); await photo('meteo-orage'); await bouton('Aujourd'); await gros('27°');
+  await ecrire('météo de demain à Tokyo'); await petit('demain à Tokyo');
   meteo = null; await ecrire('météo'); await gros('Pas de météo');
   await ecrire('mes devoirs'); await gros('4 à faire'); await petit('dont 1 contrôle'); await tient('devoirs');
   assert.deepEqual(await page.locator('.card.on .ligne b').allTextContents(), ['Anglais', 'Mathématiques', 'Physique-chimie', 'Français']);
@@ -230,7 +234,7 @@ try {
   await page.locator('#again').tap(); await page.waitForTimeout(900); await page.locator('#sug button', { hasText: 'voiture' }).tap(); await gros('Vroum'); await petit('rouge'); await tient('voiture'); await page.waitForTimeout(900); await photo('voiture');
   await bouton('Changer'); await petit('bleue'); await photo('voiture-bleue');
   // Au micro : JARVIS répond aussi en texte, une seule carte
-  meteo = { temperature: 12, code: 0 }; dire({ action: 'open_panel', panel: 'demande', sub: 'quel temps fait-il' }); texte('Je regarde la météo.'); await gros('12°'); texte('À Nice, il fait 12 degrés.'); await page.waitForTimeout(500); await gros('12°');
+  meteo = { temperature: 12, code: 0 }; dire({ action: 'open_panel', panel: 'demande', sub: 'quel temps fait-il' }); texte('Je regarde la météo.'); await gros('12°'); texte('À Paris, il fait 12 degrés.'); await page.waitForTimeout(500); await gros('12°');
 
   // Anniversaire : date inconnue, puis à la demande, puis toute seule le jour même et une seule fois
   await page.tap('#again'); await page.waitForTimeout(900);
