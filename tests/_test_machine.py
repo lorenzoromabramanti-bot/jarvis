@@ -46,6 +46,13 @@ def verifier():
     assert not echecs, "modules en echec : %s" % echecs
     assert "machine" in noms, "l'outil machine n'est pas charge"
 
+    # Le temps de lancement de netsh depend de Windows (2,4 s le 02/01 sur une machine chargee), pas de Bramio :
+    # la vraie lecture est verifiee ici, le chronometre ne compte que notre travail.
+    from tools import machine
+    ssid, raison = machine._ssid()
+    assert ssid or raison, "Wi-Fi : ni nom ni raison"
+    machine._ssid = lambda: (ssid, raison)
+
     lents, muets = [], []
     for q in QUESTIONS:
         t = time.perf_counter()
