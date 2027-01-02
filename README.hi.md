@@ -12,11 +12,11 @@
 डेस्कटॉप के लिए एक वॉइस असिस्टेंट। यह सुनता है, जवाब देता है और आपके कंप्यूटर पर काम करता है:
 Home Assistant, ईमेल, सॉफ़्टवेयर अपडेट, VPN, ऐप खोलना, स्क्रीन पढ़ना।
 
-[**वेबसाइट**](https://lorenzoromabramanti-bot.github.io/bramio/) · [**डाउनलोड**](../../releases/latest)
+[**वेबसाइट**](https://bramio-app.github.io/bramio/) · [**डाउनलोड**](../../releases/latest)
 
 <sub><a href="https://techenclair.fr">TechEnClair</a> के <b>J.A.R.V.I.S.</b> v9 पर आधारित — <a href="#श्रेय">श्रेय</a> देखें।</sub>
 
-<a href="https://lorenzoromabramanti-bot.github.io/bramio/"><img src="docs/images/demo.webp" alt="Bramio की वेबसाइट: हज़ारों बिंदु गोले से मोमबत्ती, बल्ब, कार और चाँद बनते हैं" width="100%"></a>
+<a href="https://bramio-app.github.io/bramio/"><img src="docs/images/demo.webp" alt="Bramio की वेबसाइट: हज़ारों बिंदु गोले से मोमबत्ती, बल्ब, कार और चाँद बनते हैं" width="100%"></a>
 
 </div>
 

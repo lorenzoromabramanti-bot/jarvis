@@ -34,7 +34,7 @@ import urllib.request
 from config import VERSION, _charger_env
 
 
-DEPOT = "lorenzoromabramanti-bot/bramio"
+DEPOT = "bramio-app/bramio"
 
 
 def depot_configure():

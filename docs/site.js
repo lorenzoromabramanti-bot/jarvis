@@ -28,7 +28,7 @@ $("langue").addEventListener("change", (e) => traduire(e.target.value));
 traduire(langueVoulue());
 
 // Hors de Windows, le .exe ne sert à rien : la page des versions dit quoi prendre.
-if (!/Windows/.test(navigator.userAgent)) document.querySelectorAll("[data-exe]").forEach((a) => { a.href = "https://github.com/lorenzoromabramanti-bot/bramio/releases/latest"; });
+if (!/Windows/.test(navigator.userAgent)) document.querySelectorAll("[data-exe]").forEach((a) => { a.href = "https://github.com/bramio-app/bramio/releases/latest"; });
 
 // Barre du haut : transparente sur le grand titre, pleine ensuite
 const barre = () => document.body.classList.toggle("apres", scrollY > innerHeight * 0.4);

@@ -12921,7 +12921,7 @@ def verifier_mises_a_jour():
                 DERNIERE_MAJ_INFO = {
                     "type": "update_available",
                     "version": remote_version,
-                    "url": data.get("download_url", "https://github.com/lorenzoromabramanti-bot/bramio/releases"),
+                    "url": data.get("download_url", "https://github.com/bramio-app/bramio/releases"),
                     "changelog": data.get("changelog", "")
                 }
             else:

@@ -7,7 +7,7 @@ est éteint. Testé sous Ubuntu 24.04 et sur un vrai PC sous Linux Mint.
 
 ```bash
 sudo apt install git
-git clone https://github.com/lorenzoromabramanti-bot/bramio.git
+git clone https://github.com/bramio-app/bramio.git
 cd bramio
 bash installer_serveur.sh
 ```

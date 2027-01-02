@@ -27,7 +27,7 @@ your main PC is off: see [SERVEUR.md](SERVEUR.md).
 homework from Pronote, tests marked; your music, on a record that only spins while it plays; a quiz on any
 subject, with buttons, corrections and a score; and a sports car in dots, because why not.
 
-**Try it in your browser** before downloading: https://lorenzoromabramanti-bot.github.io/jarvis/cartes/cartes.html
+**Try it in your browser** before downloading: https://bramio-app.github.io/bramio/cartes/cartes.html
 
 **New commands** (in French): "allume mon PC" wakes a PC on your network, once it is set up; "mon
 anniversaire est le 3 mai 2012" gets you a birthday card with one candle per year; "combien de
@@ -71,7 +71,7 @@ que si ça joue ; un quiz sur le sujet que tu veux, avec des boutons, la correct
 de sport en points, pour le plaisir.
 
 **Essaie dans ton navigateur** avant de télécharger :
-https://lorenzoromabramanti-bot.github.io/jarvis/cartes/cartes.html
+https://bramio-app.github.io/bramio/cartes/cartes.html
 
 **Nouvelles demandes :** « allume mon PC » réveille un PC de ton réseau, une fois réglé ; « mon anniversaire
 est le 3 mai 2012 » te vaut une carte avec une bougie par an ; « combien de téléchargements » lit le

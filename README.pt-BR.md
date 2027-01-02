@@ -12,11 +12,11 @@
 Um assistente de voz para o computador. Ele escuta, responde e age na sua máquina: Home
 Assistant, e-mail, atualizações de software, VPN, abrir aplicativos, ler a tela.
 
-[**Site**](https://lorenzoromabramanti-bot.github.io/bramio/) · [**Baixar**](../../releases/latest)
+[**Site**](https://bramio-app.github.io/bramio/) · [**Baixar**](../../releases/latest)
 
 <sub>Baseado no <b>J.A.R.V.I.S.</b> v9 de <a href="https://techenclair.fr">TechEnClair</a> — veja os <a href="#créditos">créditos</a>.</sub>
 
-<a href="https://lorenzoromabramanti-bot.github.io/bramio/"><img src="docs/images/demo.webp" alt="O site do Bramio: milhares de pontos passam de uma esfera a uma vela, uma lâmpada, um carro e a Lua" width="100%"></a>
+<a href="https://bramio-app.github.io/bramio/"><img src="docs/images/demo.webp" alt="O site do Bramio: milhares de pontos passam de uma esfera a uma vela, uma lâmpada, um carro e a Lua" width="100%"></a>
 
 </div>
 
