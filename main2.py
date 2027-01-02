@@ -12500,6 +12500,16 @@ def detecter_microphone() -> int | None:
     _sauvegarder_config({"mic_device_index": None})
     return None
 
+def _fermer_micro(mic):
+    """Ferme le flux gardé ouvert entre deux écoutes ; ne fait rien s'il l'est déjà."""
+    if getattr(mic, "stream", None) is not None:
+        try:
+            mic.__exit__(None, None, None)
+        except Exception as e:
+            print(f"[MIC] Fermeture : {e!r}")
+            mic.stream = None
+
+
 def ecouter():
     global is_listening, jarvis_actif, dernier_message, STOP_PARLER, is_speaking, MIC_NEED_RELOAD
 
@@ -12549,16 +12559,19 @@ def ecouter():
         try:
             # Bramio EN TRAIN DE PARLER — pause silencieuse pour éviter le larsen/feedback
             if is_speaking:
+                _fermer_micro(mic)
                 time.sleep(0.2)
                 continue
 
             # MICRO COUPÉ — pause silencieuse
             if MIC_MUTED:
+                _fermer_micro(mic)
                 time.sleep(0.3)
                 continue
 
             # CHANGEMENT DE MICRO demandé depuis les paramètres
             if MIC_NEED_RELOAD:
+                _fermer_micro(mic)
                 MIC_NEED_RELOAD = False
                 _forced = MIC_FORCED_INDEX
                 MIC_FORCED_INDEX = None
@@ -12629,25 +12642,29 @@ def ecouter():
                     send_web_broadcast_sync({"action": "set_state", "state": "thinking"})
             if texte is None:
                 try:
-                    with mic as source:
-                        is_listening = True
-                        state = "active" if jarvis_actif else "listening"
-                        send_web_broadcast_sync({"action": "set_state", "state": state})
-                        if jarvis_actif:
-                            send_web_broadcast_sync({"action": "user_listening"})
+                    # Le micro reste ouvert d'une écoute à l'autre : le rouvrir toutes les 2 s rendait sourd un instant, et
+                    # « Bramio, pourquoi mon PC rame » arrivait en « pc rame ».
+                    if mic.stream is None:
+                        mic.__enter__()
+                    is_listening = True
+                    state = "active" if jarvis_actif else "listening"
+                    send_web_broadcast_sync({"action": "set_state", "state": state})
+                    if jarvis_actif:
+                        send_web_broadcast_sync({"action": "user_listening"})
 
-                        # Un « oui » dure 0,2 s, et speech_recognition jette tout ce qui dure moins de 0,3 s : on l'accepte quand
-                        # Bramio vient de parler. Le reste du temps, 0,3 s évite d'envoyer chaque clic de souris à Google.
-                        r.phrase_threshold = 0.1 if jarvis_actif else 0.3
-                        audio = r.listen(source, timeout=2, phrase_time_limit=15)
+                    # Un « oui » dure 0,2 s, et speech_recognition jette tout ce qui dure moins de 0,3 s : on l'accepte quand
+                    # Bramio vient de parler. Le reste du temps, 0,3 s évite d'envoyer chaque clic de souris à Google.
+                    r.phrase_threshold = 0.1 if jarvis_actif else 0.3
+                    audio = r.listen(mic, timeout=2, phrase_time_limit=15)
 
-                        is_listening = False
-                        send_web_broadcast_sync({"action": "set_state", "state": "thinking"})
+                    is_listening = False
+                    send_web_broadcast_sync({"action": "set_state", "state": "thinking"})
                 except sr.WaitTimeoutError:
                     is_listening = False
                     raise  # Re-lever pour le gestionnaire WaitTimeoutError existant
                 except (OSError, AttributeError, ValueError) as _mic_hw_err:
                     is_listening = False
+                    _fermer_micro(mic)
                     _err_str = str(_mic_hw_err)
                     if any(k in _err_str for k in ["Invalid input device", "No Default Input", "unanticipated", "[Errno"]):
                         print(f"[MIC] ⚠ Périphérique audio invalide/perdu ({_mic_hw_err}) — rechargement demandé")
@@ -12744,6 +12761,7 @@ def ecouter():
                 wake_word_detected = True
 
             if wake_word_detected or jarvis_actif:
+                _fermer_micro(mic)  # il va parler : rien de sa propre voix ne doit rester dans le tampon
                 # Envoi de la transcription de l'utilisateur au frontend
                 send_web_broadcast_sync({"action": "user_speech", "text": texte})
 
@@ -12785,6 +12803,7 @@ def ecouter():
             pass
         except OSError as e:
             # Micro débranché ou périphérique perdu — on tente de le relancer
+            _fermer_micro(mic)
             print(f"[MIC] ⚠ Périphérique audio perdu ({e}). Tentative de récupération…")
             time.sleep(2)
             try:

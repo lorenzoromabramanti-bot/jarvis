@@ -17,6 +17,7 @@ import contextlib
 import io
 import os
 import sys
+import types
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -119,6 +120,39 @@ async def scenario():
     google = {"alternative": [{"transcript": "quelle heure est-il"}, {"transcript": "braggio quelle heure est-il"}]}
     verifier("micro : la proposition de Google qui a le nom passe devant", main2.oreille.choisir_phrase(google).startswith("braggio")
              and main2.oreille.choisir_phrase([]) == "" and main2.oreille.choisir_phrase({"alternative": google["alternative"][:1]}) == "quelle heure est-il")
+
+    # Le micro reste ouvert entre deux écoutes, et se ferme avant qu'il parle
+    class FauxMicro:
+        stream, ouvertures, fermetures = None, 0, 0
+        def __enter__(self): self.stream = object(); self.ouvertures += 1; return self
+        def __exit__(self, *_a): self.stream = None; self.fermetures += 1
+    micro, ecoutes, commandes, seuils = FauxMicro(), [], [], []
+    class FauxReconnaisseur:
+        phrase_threshold = energy_threshold = 0.3
+        dynamic_energy_threshold = True
+        def adjust_for_ambient_noise(self, *_a, **_k): pass
+        def listen(self, source, **_k):
+            assert source.stream is not None
+            ecoutes.append(1); seuils.append(self.phrase_threshold)
+            if len(ecoutes) < 4: raise main2.sr.WaitTimeoutError()
+            if len(ecoutes) == 5: raise SystemExit
+            return types.SimpleNamespace(get_raw_data=lambda **_k: b"\x10\x10" * 16000)
+        def recognize_google(self, *_a, **_k): return {"alternative": [{"transcript": "braggio pourquoi mon pc rame"}]}
+    async def faux_traiter(texte, **_k): commandes.append((texte, micro.stream))
+    sauve = {n: getattr(main2, n) for n in ("detecter_microphone", "traiter_reponse_ia", "executer_action_pc", "_charger_config")}, main2.sr.Microphone, main2.sr.Recognizer
+    main2.detecter_microphone, main2.traiter_reponse_ia, main2.executer_action_pc = (lambda: 1), faux_traiter, (lambda _c: None)
+    main2._charger_config = lambda: {"oreille": "google"}
+    main2.sr.Microphone, main2.sr.Recognizer = (lambda **_k: micro), FauxReconnaisseur
+    def boucle():
+        try: main2.ecouter()
+        except SystemExit: pass
+    await asyncio.to_thread(boucle)
+    for n, v in sauve[0].items(): setattr(main2, n, v)
+    main2.sr.Microphone, main2.sr.Recognizer = sauve[1:]
+    main2.jarvis_actif = False
+    verifier("micro : trois écoutes vides sans le rouvrir", micro.ouvertures == 3, (micro.ouvertures, micro.fermetures))  # calibration, écoute, après la réponse
+    verifier("micro : fermé pendant qu'il répond", commandes == [("pourquoi mon pc rame", None)], commandes)
+    verifier("micro : un « oui » court compte après une réponse", seuils[0] == 0.3 and seuils[-1] == 0.1, seuils)
 
     # Fermer un navigateur emporte tous les onglets : jamais sans un « oui »
     fermes, vrai = [], (pc_controle.navigateurs_ouverts, pc_controle.fermer_navigateurs, main2.os.name)
