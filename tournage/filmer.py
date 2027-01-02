@@ -64,7 +64,7 @@ def fin_de_parole(delai=25):
     import numpy as np, pyaudio
     p = pyaudio.PyAudio(); flux = p.open(format=pyaudio.paInt16, channels=1, rate=44100, input=True, frames_per_buffer=4410)
     parle, silence, fin = False, 0, time.time() + delai
-    while time.time() < fin and silence < 9:
+    while time.time() < fin and silence < 18:
         fort = np.abs(np.frombuffer(flux.read(4410, exception_on_overflow=False), np.int16).astype(int)).max() > 300
         parle = parle or fort; silence = 0 if fort or not parle else silence + 1
     flux.close(); p.terminate(); print("PAROLE", parle, flush=True)
@@ -95,10 +95,16 @@ while psutil.virtual_memory().percent < 84 and n < 120:
     subprocess.Popen([*base, *[lourds[(n + k) % len(lourds)] for k in range(4)]]); n += 4; time.sleep(5)
     print("ONGLETS", n, psutil.virtual_memory().percent, flush=True)
 time.sleep(10)
-placer("Google Chrome", 0, 0, 720, 470); placer("Bramio", -80, 470, 880, 510, True); time.sleep(1)
+placer("Google Chrome", 0, 0, 720, 360); placer("Bramio", -80, 360, 880, 622, True); time.sleep(1)
 for w, t in fenetres():
     if "Google Chrome" in t: u.SetForegroundWindow(ctypes.c_void_p(w))
 pyautogui.hotkey("ctrl", "1"); time.sleep(5); photo("p0"); print("RAM", psutil.virtual_memory(), "onglets", n + 1, flush=True)
+from tools import pc_controle as pc
+chromes = [p for p in psutil.process_iter(["name", "memory_info"]) if (p.info["name"] or "").lower() == "chrome.exe"]
+for nom, f in (("windows", lambda p: pc._memoire_windows(p.pid)), ("psutil", lambda p: p.memory_full_info().uss), ("rss", lambda p: p.info["memory_info"].rss)):
+    try: a = time.time(); g = sum(map(f, chromes)) / 1024 ** 3; print("MEMOIRE", nom, len(chromes), f"{g:.2f} Go en {time.time() - a:.2f} s", flush=True)
+    except Exception as e: print("MEMOIRE", nom, repr(e), flush=True)
+a = time.time(); pc._gros_consommateurs(); print("MEMOIRE réponse complète", round(time.time() - a, 2), "s", flush=True)
 son = subprocess.run([FF, "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "x"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
 cable = next((m for m in re.findall(r'"([^"@]+)"', son) if "CABLE Output" in m), None); print("CABLE", cable, flush=True)
 film = subprocess.Popen([FF, "-y", "-loglevel", "warning", "-thread_queue_size", "1024", "-f", "gdigrab", "-framerate", "30", "-draw_mouse", "0",
