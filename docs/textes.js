@@ -1,6 +1,8 @@
 // Tous les textes du site. Une ligne par clé : [anglais, français, espagnol, chinois, hindi, portugais].
 const LANGUES = ["en", "fr", "es", "zh", "hi", "pt"];
 const T = {
+  titre: ["Bramio, a free voice assistant for your PC", "Bramio, un assistant vocal gratuit pour PC", "Bramio, un asistente de voz gratuito para PC", "Bramio，免费的电脑语音助手", "Bramio, PC के लिए मुफ़्त वॉइस असिस्टेंट", "Bramio, um assistente de voz gratuito para PC"],
+  alt_pc: ["Bramio on a computer: the weather", "Bramio sur un ordinateur : la météo", "Bramio en un ordenador: el tiempo", "电脑上的 Bramio：天气", "कंप्यूटर पर Bramio: मौसम", "Bramio num computador: o tempo"],
   nav_demo: ["Try it", "Essayer", "Probar", "试用", "आज़माएँ", "Testar"],
   nav_quoi: ["Features", "Fonctions", "Funciones", "功能", "खूबियाँ", "Funções"],
   nav_installer: ["Install", "Installer", "Instalar", "安装", "इंस्टॉल", "Instalar"],

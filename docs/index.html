@@ -28,7 +28,7 @@
     <a href="#faq" data-i18n="nav_faq">Questions</a>
     <a href="https://github.com/lorenzoromabramanti-bot/bramio">GitHub</a>
   </nav>
-  <select id="langue" aria-label="Language">
+  <select id="langue" aria-label="Langue / Language">
     <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
     <option value="zh">中文</option><option value="hi">हिन्दी</option><option value="pt">Português</option>
   </select>
@@ -42,7 +42,7 @@
         <p data-i18n="hero_p">Dites « Bramio ». Il répond, agit sur votre ordinateur et votre maison, et quand il ne sait pas, il le dit.</p>
         <div>
           <div class="actions">
-            <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest" data-i18n="download">Télécharger pour Windows</a>
+            <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest/download/Installer-Bramio.exe" data-exe data-i18n="download">Télécharger pour Windows</a>
             <a class="btn vide" href="#demo" data-i18n="essayer">Essayer la démo</a>
           </div>
           <small data-i18n="hero_note">Gratuit · code public sur GitHub · Windows 10/11, Linux</small>
@@ -51,7 +51,7 @@
     </section>
     <section class="carte" data-fond="bougie">
       <div class="texte">
-        <p class="dialogue" lang="fr"><button type="button" class="demande" data-lumiere="bougie" aria-pressed="false">Minuteur 7 minutes</button><span class="reponse" id="compte">6:58</span></p>
+        <p class="dialogue" lang="fr"><button type="button" class="demande" data-lumiere="bougie">Minuteur 7 minutes</button><span class="reponse" id="compte" role="timer">7:00</span></p>
         <h2 data-i18n="c1_t">Il répond vite</h2>
         <p data-i18n="c1_p">Heure, calculs, conversions, état du PC : des outils locaux répondent seuls, en quelques millisecondes. Pour une vraie conversation, il lui faut un modèle.</p>
       </div>
@@ -100,13 +100,13 @@
     </section>
   </div>
 
-  <section class="essai" id="demo">
+  <section class="essai">
     <div>
       <h2 data-i18n="ca_t">Une carte par réponse.</h2>
       <p data-i18n="ca_p">Chaque objet est dessiné avec des milliers de points. C'est la vraie interface, avec des réponses inventées : touchez « Une voiture » ou « Météo ». Elle marche aussi sur votre téléphone.</p>
       <div class="actions"><a class="btn vide" href="cartes/cartes.html" data-i18n="ca_plein">Ouvrir en plein écran</a></div>
     </div>
-    <iframe src="cartes/cartes.html" title="Bramio" loading="lazy" allow="microphone"></iframe>
+    <iframe id="demo" src="cartes/cartes.html" title="Démo de Bramio" loading="lazy" allow="microphone"></iframe>
   </section>
 
   <section class="orbe">
@@ -114,7 +114,7 @@
       <h2 data-i18n="ui_t">Sur votre PC aussi.</h2>
       <p data-i18n="ui_p">Les mêmes cartes, en plus grand. Écrivez, ou appuyez sur Espace et parlez. Vous préférez un écran plus calme ? L'orbe Néa est toujours dans les réglages.</p>
     </div>
-    <img src="images/cartes-pc.jpg" alt="Bramio on a computer, showing the weather" loading="lazy" width="1920" height="1200">
+    <img src="images/cartes-pc.jpg" alt="Bramio sur un ordinateur : la météo" data-i18n-alt="alt_pc" loading="lazy" width="1920" height="1200">
   </section>
 
   <section class="etapes" id="installer">
@@ -141,14 +141,14 @@
   <section class="fin">
     <h2 data-i18n="fin_t">Donnez une voix à votre ordinateur.</h2>
     <div class="actions">
-      <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest" data-i18n="download">Télécharger pour Windows</a>
+      <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest/download/Installer-Bramio.exe" data-exe data-i18n="download">Télécharger pour Windows</a>
       <a class="btn vide" href="https://github.com/lorenzoromabramanti-bot/bramio#readme" data-i18n="guide">Guide d'installation</a>
     </div>
   </section>
 </main>
 
 <footer>
-  <p id="credits">Based on <a href="https://techenclair.fr">J.A.R.V.I.S. v9, TechEnClair</a>.</p>
+  <p id="credits">Parti de <a href="https://techenclair.fr">J.A.R.V.I.S. v9, TechEnClair</a>.</p>
   <p><a href="journal.html" data-i18n="journal">Histoire du projet</a> <a href="https://github.com/lorenzoromabramanti-bot/bramio">GitHub</a></p>
 </footer>
 

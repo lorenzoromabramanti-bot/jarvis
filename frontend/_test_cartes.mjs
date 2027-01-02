@@ -250,6 +250,15 @@ try {
   await fete.goto(`http://localhost:${WEB}/cartes.html`); await fete.locator('.card.on .big', { hasText: '14 ans' }).waitFor();
   assert.match(await fete.textContent('.card.on .sub'), /joyeux anniversaire, Alex/);
   await fete.reload(); await fete.waitForTimeout(2600); assert.equal(await fete.locator('.card').count(), 0); await fete.close();
+  // Intégrée dans une page, l'heure de requestAnimationFrame retarde du temps de chargement de l'iframe : la carte ne doit pas rester vide.
+  // Et sur un PC, rétrécir la fenêtre pendant qu'on écrit ne coupe pas le haut de la carte.
+  const iframe = await nav.newPage({ viewport: { width: 900, height: 900 } }); iframe.setDefaultTimeout(8000);
+  await iframe.addInitScript(() => { const r = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => r((t) => f(t - 8000)); });
+  await iframe.goto(`http://localhost:${WEB}/cartes.html`); await iframe.waitForTimeout(600);
+  await iframe.fill('#q', 'une voiture'); await iframe.press('#q', 'Enter'); await iframe.locator('.card.on .big', { hasText: 'Vroum' }).waitFor();
+  await iframe.waitForFunction(() => { const c = document.querySelector('.card.on canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n += 1; return n > 3000; });
+  await iframe.focus('#q'); await iframe.setViewportSize({ width: 900, height: 600 }); await iframe.waitForTimeout(1000);
+  assert.ok((await iframe.locator('.card.on').boundingBox()).y > 40, 'carte coupée en haut'); await iframe.close();
   // Réglages : lus, seul ce qui change part, une clé ne reste pas à l'écran, et on peut changer d'interface
   page.on('dialog', (d) => d.accept());                                  // « autoriser une fois ? » : niveau 9 dans gateway.js
   reglages = { interface_page: 'cartes.html', user_city: 'Paris', voice: 'male', mic_list: [], api_keys: { GEMINI_API_KEY: '••••abcd' } };

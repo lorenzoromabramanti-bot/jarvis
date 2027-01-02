@@ -12636,6 +12636,9 @@ def ecouter():
                         if jarvis_actif:
                             send_web_broadcast_sync({"action": "user_listening"})
 
+                        # Un « oui » dure 0,2 s, et speech_recognition jette tout ce qui dure moins de 0,3 s : on l'accepte quand
+                        # Bramio vient de parler. Le reste du temps, 0,3 s évite d'envoyer chaque clic de souris à Google.
+                        r.phrase_threshold = 0.1 if jarvis_actif else 0.3
                         audio = r.listen(source, timeout=2, phrase_time_limit=15)
 
                         is_listening = False
