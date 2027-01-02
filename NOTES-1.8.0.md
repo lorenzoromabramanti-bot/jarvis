@@ -6,9 +6,12 @@
 of a setting that nothing created. If you tried JARVIS and the screen stayed silent, try again with this
 version.
 
+**Fixed: JARVIS no longer stops at startup on a PC without speakers or headphones.** It answers on screen.
+
 **A new interface: the cards.** One big card per answer, on black, with objects drawn in thousands of fine
-dots: a candle for a timer, a bulb for the lights, the Moon. It fits a phone. To open it by default, set
-`"interface_page": "cartes.html"` in `jarvis_config.json`. The Néa orb stays the default.
+dots: a candle for a timer, a bulb for the lights, the Moon. It fits a phone, and it is now what
+opens when you start JARVIS. The settings are one button away: brain and keys, voice, microphone, city. The
+Néa orb is still there: choose it in the settings, under *Interface*.
 
 **JARVIS on your phone.** Through Tailscale, so only your own devices can open it. On Windows, run
 `ACCES_TELEPHONE.bat`, then add the page to your home screen. There is also an iPhone app, to install
@@ -42,10 +45,12 @@ not start.
 au démarrage à cause d'un réglage que rien ne créait. Si tu as essayé JARVIS et que l'écran restait muet,
 réessaie avec cette version.
 
+**Corrigé : JARVIS ne s'arrête plus au démarrage sur un PC sans haut-parleur ni casque.** Il répond à l'écran.
+
 **Une nouvelle interface : les cartes.** Une grande carte par réponse, sur fond noir, avec des objets
 dessinés en milliers de points fins : une bougie pour un minuteur, une ampoule pour les lumières, la Lune.
-Elle tient sur un téléphone. Pour l'ouvrir par défaut, mets `"interface_page": "cartes.html"` dans
-`jarvis_config.json`. L'orbe Néa reste l'interface par défaut.
+Elle tient sur un téléphone, et c'est maintenant elle qui s'ouvre au lancement. Les réglages sont à un bouton :
+cerveau et clés, voix, micro, ville. L'orbe Néa est toujours là : choisis-le dans les réglages, partie *Interface*.
 
 **JARVIS sur ton téléphone.** À travers Tailscale, donc seuls tes appareils peuvent l'ouvrir. Sous Windows,
 lance `ACCES_TELEPHONE.bat`, puis ajoute la page à l'écran d'accueil. Il y a aussi une app iPhone, à

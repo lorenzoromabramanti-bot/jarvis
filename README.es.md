@@ -92,13 +92,13 @@ solo aparecen en modo avanzado. Cada ajuste se describe en `.env.example`.
 
 ## La interfaz
 
-<p align="center"><img src="docs/images/orbe.webp" alt="El orbe Néa, en movimiento" width="340"></p>
+<img src="docs/images/cartes-pc.jpg" alt="Las tarjetas en un ordenador: el tiempo" width="100%">
 
-<img src="docs/images/hud-mobile.jpg" alt="El orbe Néa en un teléfono" width="260" align="right">
+<img src="docs/images/cartes-mobile.jpg" alt="Las tarjetas en un teléfono: un temporizador de 7 minutos" width="260" align="right">
 
-**El orbe Néa** (`frontend/orbe.html`) es la interfaz de todos los días: una pantalla tranquila, solo con el orbe, hasta que pides algo. Di «montre ma musique», «montre mon agenda» o «montre les appareils» (las órdenes de voz son en francés) y aparece el panel. Modo claro y oscuro, sus propios ajustes, pequeñas animaciones y un «modo manos» con la cámara.
+**Las tarjetas** (`frontend/cartes.html`) son la interfaz de todos los días: una gran tarjeta por respuesta, sobre fondo negro, con objetos dibujados con miles de puntos. Caben en un ordenador y en un teléfono. Escribe, o pulsa Espacio para hablar (las órdenes de voz son en francés). El botón de controles abre los ajustes: cerebro y claves, voz, micrófono, ciudad y qué interfaz abrir. También hay un «modo manos» con la cámara.
 
-La **Esfera de cristal** (`frontend/verre.html`) sigue disponible: para abrirla por defecto, pon `"interface_page": "verre.html"` en `jarvis_config.json`. Las **tarjetas** (`frontend/cartes.html`) muestran una gran tarjeta por respuesta, sobre fondo negro, y caben en un teléfono: `"interface_page": "cartes.html"`.
+**El orbe Néa** (`frontend/orbe.html`), una pantalla tranquila solo con el orbe, en claro u oscuro, y la antigua **Esfera de cristal** (`frontend/verre.html`) siguen ahí: elígelas en los ajustes, sección *Interface*.
 
 El **panel completo** está a un clic (el botón de cuadrícula, en la esquina): un *Data center* con pestañas: tareas, habilidades, memoria, agenda, multimedia, día a día, casa, seguridad, ajustes, controles, agentes y sistema. La pestaña **Agents** lista las herramientas de IA encontradas en el equipo (asistentes de código, servidores MCP, motores de modelos) y cuáles están en marcha.
 

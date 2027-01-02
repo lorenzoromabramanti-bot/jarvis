@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JARVIS">
-  <script type="module" crossorigin src="./assets/cartes-Df4OyEvU.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/cartes-DYnxuJWv.css">
+  <script type="module" crossorigin src="./assets/cartes-CFy3oIk-.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/cartes-C39P35iW.css">
 </head>
 <body>
 <main id="app">
@@ -27,6 +27,7 @@
   <form id="form" autocomplete="off">
     <input id="q" type="text" maxlength="2000" enterkeyhint="send" placeholder="Demande à JARVIS…" aria-label="Demande à JARVIS">
     <div class="tools">
+      <button type="button" id="roue" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
       <button type="button" id="mic" aria-label="Parler à JARVIS"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
       <button id="send" aria-label="Envoyer"><span><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></button>
     </div>
@@ -36,5 +37,6 @@
   <p id="etat" role="status"></p>
   <p id="live" class="sr" role="status"></p>
 </main>
+<dialog id="rg" aria-label="Réglages"><form id="reglages" autocomplete="off"></form></dialog>
 </body>
 </html>

@@ -90,13 +90,13 @@ mode. Every setting is described in `.env.example`.
 
 ## The interface
 
-<p align="center"><img src="docs/images/orbe.webp" alt="The Néa orb, live" width="340"></p>
+<img src="docs/images/cartes-pc.jpg" alt="The cards on a computer: the weather" width="100%">
 
-<img src="docs/images/hud-mobile.jpg" alt="The Néa orb on a phone" width="260" align="right">
+<img src="docs/images/cartes-mobile.jpg" alt="The cards on a phone: a 7-minute timer" width="260" align="right">
 
-**The Néa orb** (`frontend/orbe.html`) is JARVIS's everyday interface: a quiet screen with just the orb, until you ask. Say “montre ma musique”, “montre mon agenda” or “montre les appareils” (voice commands are in French) and the panel appears. Light and dark modes, its own settings, small animations for the weather, the time or the volume, and a webcam “hands mode” (“mode mains”) to move panels with your fingers.
+**The cards** (`frontend/cartes.html`) are JARVIS's everyday interface: one big card per answer, on black, with objects drawn in thousands of dots. They fit a computer and a phone. Type, or press Space to talk (voice commands are in French). The sliders button opens the settings: brain and keys, voice, microphone, city, and which interface to open. There is also a webcam “hands mode” (“mode mains”). On an iPhone, through Tailscale: [ios/README.md](ios/README.md) (in French). On a small always-on Linux PC: [SERVEUR.md](SERVEUR.md) (in French).
 
-The **Glass Orb** (`frontend/verre.html`) is still there: to open it by default, set `"interface_page": "verre.html"` in `jarvis_config.json`. The **cards** (`frontend/cartes.html`) show one big card per answer, on black, and fit a phone: `"interface_page": "cartes.html"`. On an iPhone, through Tailscale: [ios/README.md](ios/README.md) (in French). On a small always-on Linux PC: [SERVEUR.md](SERVEUR.md) (in French).
+**The Néa orb** (`frontend/orbe.html`), a quiet screen with just the orb, in light or dark, and the older **Glass Orb** (`frontend/verre.html`) are still there: pick them in the settings, under *Interface*.
 
 The **full dashboard** is one click away (the grid button in the corner): a *Data center* with tabs — tasks, skills, memory, schedule, media, daily life, home, security, settings, controls, agents and system. The **Agents** tab lists the AI tools found on the machine (coding assistants, MCP servers, model engines) and which ones are running.
 

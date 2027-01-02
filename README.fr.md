@@ -93,13 +93,13 @@ n'apparaissent qu'en mode avancé. Chaque réglage est décrit dans `.env.exampl
 
 ## L'interface
 
-<p align="center"><img src="docs/images/orbe.webp" alt="L'orbe Néa, en mouvement" width="340"></p>
+<img src="docs/images/cartes-pc.jpg" alt="Les cartes sur un ordinateur : la météo" width="100%">
 
-<img src="docs/images/hud-mobile.jpg" alt="L'orbe Néa sur un téléphone" width="260" align="right">
+<img src="docs/images/cartes-mobile.jpg" alt="Les cartes sur un téléphone : un minuteur de 7 minutes" width="260" align="right">
 
-**L'orbe Néa** (`frontend/orbe.html`) est l'interface de tous les jours : un écran calme, avec l'orbe et rien d'autre, tant que vous ne demandez rien. Dites « montre ma musique », « montre mon agenda » ou « montre les appareils » et le panneau apparaît. Un mode clair et un mode sombre, ses propres réglages, de petites animations pour la météo, l'heure ou le volume, et un « mode mains » à la webcam pour déplacer les panneaux avec les doigts.
+**Les cartes** (`frontend/cartes.html`) sont l'interface de tous les jours : une grande carte par réponse, sur fond noir, avec des objets dessinés en milliers de points. Elles tiennent sur un ordinateur et sur un téléphone. Écrivez, ou appuyez sur Espace pour parler. Le bouton à curseurs ouvre les réglages : cerveau et clés, voix, micro, ville, et l'interface à ouvrir. Il y a aussi un « mode mains » à la webcam. Sur iPhone, par Tailscale : [ios/README.md](ios/README.md). Sur un petit PC Linux toujours allumé : [SERVEUR.md](SERVEUR.md).
 
-L'**Orbe de verre** (`frontend/verre.html`) est toujours là : pour l'ouvrir par défaut, mettez `"interface_page": "verre.html"` dans `jarvis_config.json`. Les **cartes** (`frontend/cartes.html`) montrent une grande carte par réponse, sur fond noir, et tiennent sur un téléphone : `"interface_page": "cartes.html"`. Sur iPhone, par Tailscale : [ios/README.md](ios/README.md). Sur un petit PC Linux toujours allumé : [SERVEUR.md](SERVEUR.md).
+**L'orbe Néa** (`frontend/orbe.html`), un écran calme avec l'orbe et rien d'autre, clair ou sombre, et l'ancien **Orbe de verre** (`frontend/verre.html`) sont toujours là : choisissez-les dans les réglages, partie *Interface*.
 
 Le **tableau de bord complet** est à un clic (le bouton en grille, dans le coin) : un *Data center* à onglets : tâches, compétences, mémoire, planning, médias, quotidien, maison, sécurité, réglages, contrôles, agents et système. L'onglet **Agents** liste les outils d'IA trouvés sur la machine (assistants de code, serveurs MCP, moteurs de modèles) et lesquels tournent.
 

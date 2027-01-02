@@ -82,13 +82,13 @@ Ollama 服务器读取。
 
 ## 界面
 
-<p align="center"><img src="docs/images/orbe.webp" alt="Néa 球动画" width="340"></p>
+<img src="docs/images/cartes-pc.jpg" alt="电脑上的卡片界面：天气" width="100%">
 
-<img src="docs/images/hud-mobile.jpg" alt="手机上的 Néa 球" width="260" align="right">
+<img src="docs/images/cartes-mobile.jpg" alt="手机上的卡片界面：7 分钟计时器" width="260" align="right">
 
-**Néa 球**（`frontend/orbe.html`）是每天使用的界面：屏幕很安静，只有一个球，直到你开口。说“montre ma musique”、“montre mon agenda”或“montre les appareils”（语音命令为法语），对应面板就会出现。支持浅色和深色模式、独立设置、小动画，以及摄像头“手势模式”。
+**卡片界面**（`frontend/cartes.html`）是每天使用的界面：黑色背景上，每个回答一张大卡片，物体由成千上万个点绘成。电脑和手机都适用。可以打字，也可以按空格键说话（语音命令为法语）。滑块按钮打开设置：大脑和密钥、声音、麦克风、城市，以及要打开的界面。还有摄像头“手势模式”。
 
-**玻璃球**（`frontend/verre.html`）依然可用：要默认打开它，请在 `jarvis_config.json` 中设置 `"interface_page": "verre.html"`。**卡片界面**（`frontend/cartes.html`）以黑色背景为每个回答显示一张大卡片，也适合手机：`"interface_page": "cartes.html"`。
+**Néa 球**（`frontend/orbe.html`，只有一个球的安静屏幕，支持浅色和深色）和旧的**玻璃球**（`frontend/verre.html`）依然可用：在设置的 *Interface* 部分选择。
 
 **完整仪表板**只需点一下（角落里的网格按钮）：带标签页的*数据中心*：任务、技能、记忆、日程、媒体、日常、家居、安全、设置、控制、代理和系统。**Agents** 标签页会列出本机找到的 AI 工具（编程助手、MCP 服务器、模型引擎）以及哪些正在运行。
 
