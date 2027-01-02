@@ -16,7 +16,7 @@ const T = {
     "Diga “Bramio”. Ele responde, age no seu computador e na sua casa, e quando não sabe, ele diz."],
   download: ["Download for Windows", "Télécharger pour Windows", "Descargar para Windows", "下载 Windows 版", "Windows के लिए डाउनलोड", "Baixar para Windows"],
   essayer: ["Try the demo", "Essayer la démo", "Probar la demo", "试用演示", "डेमो आज़माएँ", "Testar a demo"],
-  hero_note: ["Free · code public on GitHub · Windows 10/11, Linux", "Gratuit · code public sur GitHub · Windows 10/11, Linux", "Gratis · código público en GitHub · Windows 10/11, Linux", "免费 · GitHub 公开代码 · Windows 10/11、Linux", "मुफ़्त · GitHub पर खुला कोड · Windows 10/11, Linux", "Grátis · código público no GitHub · Windows 10/11, Linux"],
+  hero_note: ["Free. Windows 10/11. Install Python 3.12 and Node.js first.", "Gratuit. Windows 10/11. Installez d'abord Python 3.12 et Node.js.", "Gratis. Windows 10/11. Instala antes Python 3.12 y Node.js.", "免费。Windows 10/11。请先安装 Python 3.12 和 Node.js。", "मुफ़्त। Windows 10/11। पहले Python 3.12 और Node.js इंस्टॉल करें।", "Grátis. Windows 10/11. Instale antes o Python 3.12 e o Node.js."],
   pl_t: ["Tap. It transforms.", "Touchez, ça se transforme.", "Toca y se transforma.", "点一下，它就变。", "छुइए, यह बदल जाता है।", "Toque, e ele se transforma."],
   pl_p: ["Every object in Bramio is made of thousands of dots, drawn live in your browser.",
     "Chaque objet de Bramio est fait de milliers de points, dessinés en direct dans votre navigateur.",

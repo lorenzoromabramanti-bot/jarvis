@@ -1,5 +1,5 @@
 # Le bouton « Publier » : onglet Actions → Publier → Run workflow. Il ne part jamais tout seul.
-# Il fabrique l'installateur, prend la version dans config.py et le texte dans NOTES-<version>.md.
+# Il fabrique l'installateur, prend la version dans config.py et le texte dans NOTES-<version>.md, précédé de avant-de-telecharger.md.
 name: Publier
 on:
   workflow_dispatch:
@@ -31,4 +31,6 @@ jobs:
           notes="NOTES-$version.md"
           [ -n "$version" ] && [ -f "$notes" ] || { echo "::error::Version ou $notes introuvable"; exit 1; }
           if gh release view "v$version" >/dev/null 2>&1; then echo "::error::La $version est déjà publiée"; exit 1; fi
-          gh release create "v$version" dist/Installer-Bramio.exe --target "$GITHUB_SHA" --title "Bramio $version" --notes-file "$notes"
+          empreinte=$(sha256sum dist/Installer-Bramio.exe | cut -d' ' -f1)
+          { sed "s/{SHA256}/$empreinte/" .github/avant-de-telecharger.md; cat "$notes"; } > dist/texte.md
+          gh release create "v$version" dist/Installer-Bramio.exe --target "$GITHUB_SHA" --title "Bramio $version" --notes-file dist/texte.md

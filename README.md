@@ -141,9 +141,12 @@ Pour l'arrêter : « quitter bramio », ou le menu de cette icône.
 
 ## Installation
 
-**Téléchargez l'installeur depuis la page des [versions](../../releases), et lancez-le.** Il
-trouve un Python utilisable, récupère la dernière version, prépare tout, puis ouvre
-l'assistant de configuration.
+1. Installez **[Python 3.12](https://www.python.org/downloads/windows/)** et **[Node.js 22 LTS](https://nodejs.org/fr/download)**.
+2. Téléchargez l'installeur depuis la page des [versions](../../releases/latest), et lancez-le. Il récupère la dernière
+   version, prépare tout, puis ouvre l'assistant de configuration.
+
+Windows peut afficher un avertissement (SmartScreen), parce que l'installeur n'est pas signé et encore peu téléchargé.
+Comparez d'abord son empreinte SHA-256 avec celle de la page des versions.
 
 | Système | Fichier | État |
 |---|---|---|
