@@ -15,6 +15,8 @@ const T = {
     "“Bramio” कहिए। वह जवाब देता है, आपके कंप्यूटर और घर पर काम करता है, और पता न हो तो साफ़ कह देता है।",
     "Diga “Bramio”. Ele responde, age no seu computador e na sua casa, e quando não sabe, ele diz."],
   download: ["Download for Windows", "Télécharger pour Windows", "Descargar para Windows", "下载 Windows 版", "Windows के लिए डाउनलोड", "Baixar para Windows"],
+  envoyer: ["Send the link to my PC", "M'envoyer le lien pour mon PC", "Enviarme el enlace para mi PC", "把链接发到我的电脑", "लिंक मेरे PC पर भेजें", "Enviar o link para o meu PC"],
+  copie: ["Link copied", "Lien copié", "Enlace copiado", "链接已复制", "लिंक कॉपी हो गया", "Link copiado"],
   essayer: ["Try the demo", "Essayer la démo", "Probar la demo", "试用演示", "डेमो आज़माएँ", "Testar a demo"],
   hero_note: ["Free. Windows 10/11. Nothing to install first.", "Gratuit. Windows 10/11. Rien à installer avant.", "Gratis. Windows 10/11. Nada que instalar antes.", "免费。Windows 10/11。无需事先安装任何东西。", "मुफ़्त। Windows 10/11। पहले कुछ इंस्टॉल नहीं करना।", "Grátis. Windows 10/11. Nada para instalar antes."],
   pl_t: ["Tap. It transforms.", "Touchez, ça se transforme.", "Toca y se transforma.", "点一下，它就变。", "छुइए, यह बदल जाता है।", "Toque, e ele se transforma."],

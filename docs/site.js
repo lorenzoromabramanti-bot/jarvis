@@ -25,6 +25,21 @@ function langueVoulue() {
   return LANGUES.includes(n) ? n : "en";
 }
 $("langue").addEventListener("change", (e) => traduire(e.target.value));
+
+// Sur téléphone, le .exe ne se lance pas : le bouton envoie le lien du site, à ouvrir plus tard sur le PC.
+// (Un iPad se présente comme un Mac : on le reconnaît à son écran tactile.)
+const telephone = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+async function envoyerLien(e) {
+  e.preventDefault();
+  const bouton = e.currentTarget;
+  const url = location.origin + location.pathname;
+  if (navigator.share) {
+    try { await navigator.share({ title: "Bramio", url }); return; } catch (err) { if (err.name === "AbortError") return; }
+  }
+  // Pas de menu de partage (navigateur intégré à une appli) : on copie, et au pire on affiche le lien.
+  try { await navigator.clipboard.writeText(url); bouton.textContent = t("copie"); } catch { prompt(t("envoyer"), url); }
+}
+if (telephone) document.querySelectorAll("[data-exe]").forEach((a) => { a.dataset.i18n = "envoyer"; a.setAttribute("role", "button"); a.addEventListener("click", envoyerLien); });
 traduire(langueVoulue());
 
 // Hors de Windows, le .exe ne sert à rien : la page des versions dit quoi prendre.
