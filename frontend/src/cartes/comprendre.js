@@ -13,7 +13,7 @@ export function lirePrix(texte) {
 
 // « éteins le salon » → { allumer: false, quoi: 'le salon' }. Le PC, les LED et les écrans ne sont pas des lampes.
 export function lireLampe(texte) {
-  const m = norm(texte).trim().match(/^(?:jarvis[ ,]+)?(allume|eteins)\s+(?:moi\s+)?(.+?)[ .!]*$/);
+  const m = norm(texte).trim().match(/^(?:(?:bramio|jarvis)[ ,]+)?(allume|eteins)\s+(?:moi\s+)?(.+?)[ .!]*$/);
   if (!m || /\b(pc|ordi\w*|ecran|tele\w*|tv|rgb|led|musique|chauffage|clim\w*|alarme|camera|console|four|et|puis)\b/.test(m[2])) return null;
   return { allumer: m[1] === 'allume', quoi: texte.trim().replace(/[ .!]+$/, '').slice(-m[2].length) };
 }
@@ -53,9 +53,9 @@ export function trierDevoirs(r, jour = new Date()) {
     .filter((x) => x.date).sort((a, b) => a.date - b.date || b.controle - a.controle);
 }
 
-export const veutVoiture = (texte) => /^(?:jarvis )?(?:(?:montre|dessine|affiche|fais)(?:[- ]moi)? )?(?:une|la|ma) (?:belle )?voiture(?: de sport)?(?: en (?:3d|points))?$/.test(norm(texte).replace(/[?!.,]/g, '').trim());
+export const veutVoiture = (texte) => /^(?:(?:bramio|jarvis)[ ,]+)?(?:(?:montre|dessine|affiche|fais)(?:[- ]moi)? )?(?:une|la|ma) (?:belle )?voiture(?: de sport)?(?: en (?:3d|points))?$/.test(norm(texte).replace(/[?!.,]/g, '').trim());
 
-export const veutMusique = (texte) => /^(?:jarvis )?(?:(?:montre|affiche)(?:[- ]moi)? )?(?:la |ma )?musique$|\bce qui joue\b|\bqu'?est[- ]ce qui joue\b|\bc'est quoi (?:cette|la) (?:musique|chanson)\b/.test(norm(texte).replace(/[?!.,]/g, '').trim());
+export const veutMusique = (texte) => /^(?:(?:bramio|jarvis)[ ,]+)?(?:(?:montre|affiche)(?:[- ]moi)? )?(?:la |ma )?musique$|\bce qui joue\b|\bqu'?est[- ]ce qui joue\b|\bc'est quoi (?:cette|la) (?:musique|chanson)\b/.test(norm(texte).replace(/[?!.,]/g, '').trim());
 
 // « Maison connectée » n'est pas activé… → le titre de la fonction éteinte (catalogue.refus)
 export const fonctionEteinte = (reponse) => /^«\s*(.+?)\s*» n['’]est pas activé/.exec(reponse)?.[1].replace(/\u00a0/g, ' ') || null;

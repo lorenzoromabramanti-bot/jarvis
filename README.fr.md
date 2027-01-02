@@ -125,7 +125,7 @@ même à la voix et avec la barre rapide.
 | **Le HUD** | l'interface complète — domotique, courrier, agenda, sécurité, réglages |
 
 Fermer la fenêtre ne l'arrête pas : il continue en fond, avec une icône près de l'horloge.
-Pour l'arrêter : « quitter jarvis », ou le menu de cette icône.
+Pour l'arrêter : « quitter bramio », ou le menu de cette icône.
 
 ---
 
@@ -270,7 +270,7 @@ de versions par ordre alphabétique.
 ## Crédits
 
 - **TechEnClair** ([techenclair.fr](https://techenclair.fr), [@techenclair](https://www.tiktok.com/@techenclair) sur TikTok) a créé le
-  **Bramio.** d'origine, gratuit et interdit à la revente. Ce projet est parti de sa version 9 (juillet 2026),
+  **J.A.R.V.I.S.** d'origine, gratuit et interdit à la revente. Ce projet est parti de sa version 9 (juillet 2026),
   réécrite et étendue depuis. Le Mode Professeur de la 1.4 (quiz, cartes mémoire, cours) s'inspire de celui de sa
   version 10.6.
 - **JincocoDev** a fait [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui), la base de l'interface (licence ISC, voir

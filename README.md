@@ -263,7 +263,7 @@ comparison done in alphabetical order.
 ## Credits
 
 - **TechEnClair** ([techenclair.fr](https://techenclair.fr), [@techenclair](https://www.tiktok.com/@techenclair) on TikTok) created the original
-  **Bramio.**, free and not for resale. This project started from its version 9 (July 2026) and has been
+  **J.A.R.V.I.S.**, free and not for resale. This project started from its version 9 (July 2026) and has been
   rewritten and extended since. The Teacher Mode of 1.4 (quizzes, flashcards, lessons) is inspired by the one in
   his version 10.6.
 - **JincocoDev** made [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui), the base of the interface (ISC License, see

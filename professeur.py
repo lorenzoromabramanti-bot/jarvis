@@ -17,7 +17,7 @@ Le quiz et le cours sont écrits en un seul appel par le cerveau isolé de Brami
 au lieu des minutes du modèle local qui prépare les quiz Pronote la veille.
 « Fais-moi réviser [en maths] » reste le quiz Pronote de revisions.py.
 
-Idée reprise du Mode Professeur de Bramio. 10.6 (TechEnClair) ; code écrit à part.
+Idée reprise du Mode Professeur de J.A.R.V.I.S. 10.6 (TechEnClair) ; code écrit à part.
 """
 import io
 import json

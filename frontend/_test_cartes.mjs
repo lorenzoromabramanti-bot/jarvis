@@ -24,6 +24,7 @@ assert.deepEqual(lirePrix('−30 % sur 89 €'), [30, 89]);
 assert.deepEqual(lirePrix('89,50 euros moins 20%'), [20, 89.5]);
 for (const s of ['30 % de 89', 'batterie à 30 %', '130 % sur 89', '20 % sur 3 articles à 15 €', 'quelle heure est-il']) assert.equal(lirePrix(s), null, s);
 assert.deepEqual(lireLampe('Éteins le salon.'), { allumer: false, quoi: 'le salon' });
+for (const nom of ['Bramio, ', 'jarvis ', '']) { assert.equal(lireLampe(`${nom}éteins le salon`).quoi, 'le salon', nom); assert.ok(veutMusique(`${nom}ma musique`) && veutVoiture(`${nom}montre une voiture`), nom); }
 assert.deepEqual(lireLampe('allume la lumière de la chambre'), { allumer: true, quoi: 'la lumière de la chambre' });
 for (const s of ['éteins le pc', 'éteins le RGB', 'allume la télé', 'comment on éteint le salon', 'éteins le salon et mets un minuteur']) assert.equal(lireLampe(s), null, s);
 assert.deepEqual(anniversaire('2012-05-03', new Date(2027, 4, 2)), { age: 14, cestLeJour: false });
@@ -100,7 +101,7 @@ wss.on('connection', (ws) => {
     }
     if (/ajoute 1 minute/.test(m.text)) { dire({ action: 'timer_set', duration: 480 }); texte('Ajouté : il reste 8 minutes.'); }
     else if (/annule minuteur/.test(m.text)) { dire({ action: 'timer_stop' }); texte('Minuteur arrêté.'); }
-    else if (/minuteur/i.test(m.text)) { dire({ action: 'timer_start', duration: /2 s/.test(m.text) ? 2 : 420 }); texte('Minuteur de 7 minutes activé. Affichage HUD en cours.'); }
+    else if (/minuteur/i.test(m.text)) { dire({ action: 'timer_start', duration: /2 s/.test(m.text) ? 2 : 420 }); texte('Minuteur de 7 minutes lancé.'); }
     else if (/salon/.test(m.text)) texte(ampouleMorte ? "Je n'ai pas pu éteindre salon : l'appareil ne répond pas." : "J'éteins salon.");
     else if (/lune/i.test(m.text)) { texte('La Lune est à **384 400 km** de la Terre.'); setTimeout(() => texte('Elle s’éloigne d’environ 3,8 cm par an.'), 900); }
     else if (/long/.test(m.text)) texte('Une phrase de réponse assez longue pour remplir la carte. '.repeat(30));

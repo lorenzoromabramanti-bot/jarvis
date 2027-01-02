@@ -238,7 +238,7 @@ venv\Scripts\python.exe _test_machine.py
 ## 致谢
 
 - **TechEnClair**（[techenclair.fr](https://techenclair.fr)，TikTok 上的 [@techenclair](https://www.tiktok.com/@techenclair)）创作了最初的
-  **Bramio.**，免费且禁止转售。本项目从它的第 9 版（2026 年 7 月）出发，此后经过重写和扩展。1.4 版的教师模式
+  **J.A.R.V.I.S.**，免费且禁止转售。本项目从它的第 9 版（2026 年 7 月）出发，此后经过重写和扩展。1.4 版的教师模式
   （测验、记忆卡、课程）参考了他的 10.6 版。
 - **JincocoDev** 制作了界面的基础 [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui)（ISC 许可证，见
   [`frontend/LICENSE`](frontend/LICENSE)）。

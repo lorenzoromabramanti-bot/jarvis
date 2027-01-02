@@ -6716,7 +6716,7 @@ async def resoudre_extras_locaux(texte):
                 lancer_tache_arriere_plan(_send_timer())
 
             _armer_minuterie(f"timer_{len(_minuteries)+1}", duree)
-            return f"Minuteur de {_duree_dite(duree)} activé. Affichage HUD en cours."
+            return f"Minuteur de {_duree_dite(duree)} lancé."
         return "Précisez la durée, par exemple : 'Mets un minuteur de 10 minutes'."
 
     if any(k in t for k in ["minuteur actif", "minuteries actives", "combien de minuteurs"]):

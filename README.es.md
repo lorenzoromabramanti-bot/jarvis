@@ -268,7 +268,7 @@ versiones por orden alfabético.
 ## Créditos
 
 - **TechEnClair** ([techenclair.fr](https://techenclair.fr), [@techenclair](https://www.tiktok.com/@techenclair) en TikTok) creó el
-  **Bramio.** original, gratuito y prohibido para la reventa. Este proyecto partió de su versión 9 (julio de
+  **J.A.R.V.I.S.** original, gratuito y prohibido para la reventa. Este proyecto partió de su versión 9 (julio de
   2026) y desde entonces ha sido reescrito y ampliado. El Modo Profesor de la 1.4 (cuestionarios, tarjetas de
   memoria, lecciones) se inspira en el de su versión 10.6.
 - **JincocoDev** hizo [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui), la base de la interfaz (licencia ISC, ver

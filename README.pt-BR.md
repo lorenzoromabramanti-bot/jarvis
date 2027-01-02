@@ -123,7 +123,7 @@ funcionando por voz e pela barra rápida.
 | **O HUD** | a interface completa — casa, e-mail, agenda, segurança, configurações |
 
 Fechar a janela não o encerra: ele continua em segundo plano, com um ícone perto do relógio.
-Para encerrá-lo: "quitter jarvis" (sair do jarvis), ou o menu desse ícone.
+Para encerrá-lo: "quitter bramio" (sair do jarvis), ou o menu desse ícone.
 
 ---
 
@@ -265,7 +265,7 @@ ordem alfabética.
 ## Créditos
 
 - **TechEnClair** ([techenclair.fr](https://techenclair.fr), [@techenclair](https://www.tiktok.com/@techenclair) no TikTok) criou o
-  **Bramio.** original, gratuito e proibido para revenda. Este projeto partiu da versão 9 dele (julho de 2026)
+  **J.A.R.V.I.S.** original, gratuito e proibido para revenda. Este projeto partiu da versão 9 dele (julho de 2026)
   e foi reescrito e ampliado desde então. O Modo Professor da 1.4 (quizzes, cartões de memória, aulas) se inspira
   no da versão 10.6 dele.
 - **JincocoDev** fez o [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui), a base da interface (licença ISC, veja
