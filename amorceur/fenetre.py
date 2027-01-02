@@ -198,7 +198,13 @@ class Fenetre:
                     pady=(4, 18))
 
         python, version, avertissement = amorceur.meilleur_python()
-        if python:
+        absents = amorceur.manquants()
+        if absents:
+            texte = "%s : inclus avec Bramio" % " et ".join(absents)
+            couleur, python = OK, True
+            avertissement = ("Une copie à part sera posée dans le dossier de Bramio. Rien d'autre ne change sur votre PC, "
+                             "et aucun droit d'administrateur n'est demandé.")
+        elif python:
             texte = "Python %d.%d détecté" % version
             couleur = OK if not avertissement else ALERTE
         else:

@@ -21,6 +21,7 @@ sans qu'il puisse comprendre pourquoi :
 """
 
 import ast
+import hashlib
 import io
 import os
 import shutil
@@ -100,6 +101,37 @@ def verifier():
         assert not os.path.exists(dehors), "un fichier est sorti du dossier cible"
         print("  OK  extraction : racine retranchee, rien ne sort du dossier")
     finally:
+        shutil.rmtree(dossier, ignore_errors=True)
+
+    # ── Copies privees de Python et Node.js (Windows sans rien) ─────────
+    dossier = tempfile.mkdtemp(prefix="bramio_copie_")
+    vrais = am.telecharger, am.meilleur_python, am.node_convient, am.copies_possibles
+    try:
+        archive = os.path.join(dossier, "node.zip")
+        with zipfile.ZipFile(archive, "w") as z:
+            z.writestr("node-v22/node.exe", "neuf")
+            z.writestr("autre/piege.exe", "ne doit pas etre pose")
+        empreinte = hashlib.sha256(open(archive, "rb").read()).hexdigest()
+        am.telecharger = lambda _url, _ou, _p=None: archive
+        cible = os.path.join(dossier, ".node")
+        am.poser_copie(("u", empreinte, "node-v22/"), cible)
+        assert os.listdir(cible) == ["node.exe"], os.listdir(cible)
+        try:
+            am.poser_copie(("u", "0" * 64, "node-v22/"), cible)
+            raise AssertionError("un fichier qui n'a pas la bonne empreinte a ete accepte")
+        except ValueError:
+            assert os.listdir(cible) == ["node.exe"], "l'ancienne copie a ete abimee"
+        am.copies_possibles = lambda: True
+        for version, node, attendu in (((3, 12), True, []), ((3, 14), True, ["Python"]), (None, False, ["Python", "Node.js"]), ((3, 11), False, ["Node.js"])):
+            am.meilleur_python, am.node_convient = (lambda v=version: ("p", v, "")), (lambda n=node: n)
+            assert am.manquants() == attendu, (version, node, am.manquants())
+        am.copies_possibles = lambda: False
+        assert am.manquants() == [], "les copies sont pour Windows"
+        for _url, empreinte, _prefixe in (am.PYTHON_PRIVE, am.NODE_PRIVE):
+            assert _url.startswith("https://") and len(empreinte) == 64
+        print("  OK  copies privees : empreinte verifiee, ancienne copie gardee, seulement ce qui manque")
+    finally:
+        am.telecharger, am.meilleur_python, am.node_convient, am.copies_possibles = vrais
         shutil.rmtree(dossier, ignore_errors=True)
 
     # ── L'environnement est juge sur PIEECE, pas sur le code de retour ──

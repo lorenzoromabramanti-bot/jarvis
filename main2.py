@@ -23,6 +23,10 @@ if sys.stderr is None:
 # possibles) et les chemins relatifs (.env, fichiers) visaient System32.
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+# Node.js apporté par l'installeur quand le PC n'en a pas (amorceur.py), pour Bramio seulement.
+if os.path.exists(os.path.join(os.getcwd(), ".node", "node.exe")):
+    os.environ["PATH"] = os.path.join(os.getcwd(), ".node") + os.pathsep + os.environ.get("PATH", "")
+
 # Supprimer les warnings python (comme la dépréciation de pkg_resources dans setuptools)
 warnings.filterwarnings("ignore")
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "hide"
