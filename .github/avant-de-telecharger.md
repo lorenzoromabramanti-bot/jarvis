@@ -5,7 +5,7 @@
 3. **Empreinte SHA-256 de `Installer-Bramio.exe` :** `{SHA256}`
    Pour la lire sur ton PC, ouvre PowerShell dans le dossier du fichier : `Get-FileHash Installer-Bramio.exe`
 
-L'installateur a besoin d'Internet : il télécharge toujours la **dernière** version publiée. Sous Linux, il n'y a pas de fichier à cliquer : suis [ces étapes](https://github.com/lorenzoromabramanti-bot/bramio#installation).
+L'installateur a besoin d'Internet : il télécharge toujours la **dernière** version publiée. Sous Linux, il n'y a pas de fichier à cliquer : suis [ces étapes](https://github.com/bramio-app/bramio#installation).
 
 ---
 

@@ -12,11 +12,11 @@
 Un assistant vocal gratuit pour PC Windows, en français. On lui parle, il répond, et il agit
 sur l'ordinateur.
 
-[**Site**](https://lorenzoromabramanti-bot.github.io/bramio/) · [**Télécharger**](../../releases/latest)
+[**Site**](https://bramio-app.github.io/bramio/) · [**Télécharger**](../../releases/latest)
 
 <sub>Parti du <b>J.A.R.V.I.S.</b> v9 de <a href="https://techenclair.fr">TechEnClair</a> — voir les <a href="#crédits">crédits</a>.</sub>
 
-<a href="https://lorenzoromabramanti-bot.github.io/bramio/"><img src="docs/images/demo.webp" alt="Le site de Bramio : des milliers de points passent d'une sphère à une bougie, une ampoule, une voiture et la Lune" width="100%"></a>
+<a href="https://bramio-app.github.io/bramio/"><img src="docs/images/demo.webp" alt="Le site de Bramio : des milliers de points passent d'une sphère à une bougie, une ampoule, une voiture et la Lune" width="100%"></a>
 
 </div>
 

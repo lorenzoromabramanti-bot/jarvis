@@ -12,11 +12,11 @@
 桌面语音助手。它会倾听、回答，并直接操作你的电脑：Home Assistant 智能家居、邮件、软件更新、VPN、
 启动应用、读取屏幕内容。
 
-[**官网**](https://lorenzoromabramanti-bot.github.io/bramio/) · [**下载**](../../releases/latest)
+[**官网**](https://bramio-app.github.io/bramio/) · [**下载**](../../releases/latest)
 
 <sub>基于 <a href="https://techenclair.fr">TechEnClair</a> 的 <b>J.A.R.V.I.S.</b> v9 —— 见<a href="#致谢">致谢</a>。</sub>
 
-<a href="https://lorenzoromabramanti-bot.github.io/bramio/"><img src="docs/images/demo.webp" alt="Bramio 网站：成千上万个点从球体变成蜡烛、灯泡、汽车和月亮" width="100%"></a>
+<a href="https://bramio-app.github.io/bramio/"><img src="docs/images/demo.webp" alt="Bramio 网站：成千上万个点从球体变成蜡烛、灯泡、汽车和月亮" width="100%"></a>
 
 </div>
 

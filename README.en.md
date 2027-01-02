@@ -14,11 +14,11 @@
 A desktop voice assistant. It listens, answers, and acts on your computer: Home Assistant,
 email, software updates, VPN, launching apps, reading the screen.
 
-[**Website**](https://lorenzoromabramanti-bot.github.io/bramio/) · [**Download**](../../releases/latest)
+[**Website**](https://bramio-app.github.io/bramio/) · [**Download**](../../releases/latest)
 
 <sub>Based on <b>J.A.R.V.I.S.</b> v9 by <a href="https://techenclair.fr">TechEnClair</a> — see the <a href="#credits">credits</a>.</sub>
 
-<a href="https://lorenzoromabramanti-bot.github.io/bramio/"><img src="docs/images/demo.webp" alt="The Bramio website: thousands of dots turn from a sphere into a candle, a light bulb, a car and the Moon" width="100%"></a>
+<a href="https://bramio-app.github.io/bramio/"><img src="docs/images/demo.webp" alt="The Bramio website: thousands of dots turn from a sphere into a candle, a light bulb, a car and the Moon" width="100%"></a>
 
 </div>
 

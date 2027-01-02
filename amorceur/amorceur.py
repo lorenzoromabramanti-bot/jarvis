@@ -42,7 +42,7 @@ import urllib.error
 import urllib.request
 import zipfile
 
-DEPOT = "lorenzoromabramanti-bot/bramio"
+DEPOT = "bramio-app/bramio"
 NOM = "Bramio"
 
 # Bramio est développé sur 3.12. 3.10 et 3.11 conviennent. 3.13 n'est pas
