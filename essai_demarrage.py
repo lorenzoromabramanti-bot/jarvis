@@ -76,6 +76,7 @@ try:
         assert "<html" in lire(f"/{page}.html"), page
     threading.Thread(target=ecouter, daemon=True).start()
     attendre("l'interface est reliée à JARVIS", lambda: json.loads(lire("/api/status"))["gateway"], 120)
+    attendre("j'entends ses réponses", lambda: any('"connected"' in x for x in recus), 30)   # sinon la première se perd
     demander("combien font 12 fois 8", "est 96")
     demander("minuteur 7 minutes", '"ordre":"start"')
     time.sleep(6)
