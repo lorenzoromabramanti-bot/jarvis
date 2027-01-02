@@ -110,6 +110,20 @@ async def scenario():
     verifier("alarme : « non » ne desarme rien",
               not services and main2.ATTENTE_CONFIRMATION_ACTION is None, dits)
 
+    # Fermer un navigateur emporte tous les onglets : jamais sans un « oui »
+    fermes, vrai = [], (pc_controle.navigateurs_ouverts, pc_controle.fermer_navigateurs, main2.os.name)
+    pc_controle.navigateurs_ouverts = lambda: ["chrome.exe"]
+    pc_controle.fermer_navigateurs = lambda exes: fermes.append(exes) or "C'est fermé."
+    main2.os.name = "nt"
+    dit = await dire("ferme chrome")
+    verifier("ferme chrome : la question d'abord", "Je ferme Chrome, avec tous ses onglets" in dit and not fermes, (dit, fermes))
+    await dire("non")
+    verifier("ferme chrome : « non » ne ferme rien", not fermes, fermes)
+    await dire("ferme chrome")
+    dit = await dire("oui")
+    verifier("ferme chrome : fermé après « oui »", fermes == [["chrome.exe"]] and "C'est fermé." in dit, (dit, fermes))
+    pc_controle.navigateurs_ouverts, pc_controle.fermer_navigateurs, main2.os.name = vrai
+
     await dire("tape bonjour", mobile_ws=object(), target_pc=True)
     verifier("telephone : « tape » attend un « oui », rien n'est frappe",
               not frappes and main2.ATTENTE_CONFIRMATION_ACTION is not None, dits)

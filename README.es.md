@@ -238,7 +238,7 @@ explícito y **muestran exactamente lo que va a salir** antes de hacerlo.
 
 ## Actualizaciones
 
-Versión actual: **1.9.0**. Los cambios se describen en [NOTES-1.9.0.md](NOTES-1.9.0.md).
+Versión actual: **1.9.1**. Los cambios se describen en [NOTES-1.9.1.md](NOTES-1.9.1.md).
 
 Al arrancar, Bramio pregunta a GitHub si hay una versión más reciente y lo avisa. Nunca
 instala nada por su cuenta. Para desactivar esta comprobación, pon

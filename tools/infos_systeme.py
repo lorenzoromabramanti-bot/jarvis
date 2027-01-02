@@ -112,9 +112,8 @@ def resoudre_infos_systeme_localement(texte):
             return f"Le module psutil n'est pas disponible, {nom_utilisateur()}."
         try:
             mem = psutil.virtual_memory()
-            utilise = round(mem.used / (1024**3), 1)
-            total   = round(mem.total / (1024**3), 1)
-            return f"La RAM est à {mem.percent}% — {utilise} Go utilisés sur {total} Go, {nom_utilisateur()}."
+            utilise = f"{mem.used / 1024**3:.1f}".replace(".", ",")
+            return f"Ta mémoire est utilisée à {mem.percent:.0f} % : {utilise} Go sur {mem.total / 1024**3:.0f}."
         except Exception:
             return f"Impossible de lire la RAM, {nom_utilisateur()}."
 

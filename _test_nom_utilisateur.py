@@ -114,7 +114,12 @@ def verifier():
 
     # ── Un repli existe si la config disparait ──────────────────────────
     # Sans ca, une installation neuve planterait avant meme le premier mot.
-    assert config._NOM_DEFAUT and "micka" not in config._NOM_DEFAUT.lower()
+    # Sans prénom : ni « Monsieur », ni virgule qui traîne.
+    vide = config._NOM_DEFAUT
+    for avant, apres in ((f"Je ferme Chrome, {vide}.", "Je ferme Chrome."), (f"Bonjour {vide} ! Ça va ?", "Bonjour ! Ça va ?"),
+                         (f"Désolé {vide}, c'est raté.", "Désolé, c'est raté."), (f"C'est noté, {vide} : 12.", "C'est noté : 12."),
+                         (f"{vide}, ton micro est coupé.", "Ton micro est coupé."), ("Rien, à changer .", "Rien, à changer .")):
+        assert config.sans_nom_vide(avant) == apres, (config.sans_nom_vide(avant), apres)
 
     print("  OK  aucun prenom en dur dans les chaines")
     print("  OK  aucun « Monsieur » en vocatif")
@@ -122,7 +127,7 @@ def verifier():
     print("  OK  le nom vient de la config (%s)" % obtenu)
     print("  OK  un changement de nom prend effet sans redemarrer")
     print("  OK  la config est restauree apres le test")
-    print("  OK  repli neutre si la config manque (%s)" % config._NOM_DEFAUT)
+    print("  OK  sans prénom, personne n'est appelé « Monsieur »")
 
 
 if __name__ == "__main__":

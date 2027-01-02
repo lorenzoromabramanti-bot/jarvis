@@ -89,7 +89,7 @@ def verifier():
             "« %s » repond la RAM alors qu'il n'en parle pas : %r" % (phrase, r)
     for phrase in ("combien de ram j'utilise", "quelle est l'utilisation de la RAM"):
         r = asyncio.run(tools.resoudre_async(phrase))
-        assert r and "RAM" in r, "« %s » ne repond plus la RAM : %r" % (phrase, r)
+        assert r and "Ta mémoire est utilisée à" in r, "« %s » ne repond plus la RAM : %r" % (phrase, r)
     print("  OK  « ram » est un mot entier (plus dans « programme »), et repond toujours")
 
     # La connexion doit etre TESTEE, pas deduite. Bramio repondait

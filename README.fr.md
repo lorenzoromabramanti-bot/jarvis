@@ -241,7 +241,7 @@ explicite et **montrent exactement ce qui va partir** avant de le faire.
 
 ## Mises à jour
 
-Version actuelle : **1.9.0**. Ce qui change est décrit dans [NOTES-1.9.0.md](NOTES-1.9.0.md).
+Version actuelle : **1.9.1**. Ce qui change est décrit dans [NOTES-1.9.1.md](NOTES-1.9.1.md).
 
 Au lancement, Bramio demande à GitHub s'il existe une version plus récente et le signale. Il
 n'installe rien tout seul. Pour couper cette vérification, mettez `JARVIS_DEPOT=non` dans `.env`.

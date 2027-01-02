@@ -130,6 +130,42 @@ assert interpreter("ouvre youtube")[0] not in A_CONFIRMER_A_DISTANCE
 assert trouver_dans_menu_demarrer("zzz application qui n'existe pas") is None
 assert trouver_dans_menu_demarrer("x") is None
 
+# « pourquoi mon pc rame » : des mots simples, et rien ne se ferme sans un « oui »
+import types  # noqa: E402
+import psutil  # noqa: E402
+from tools import pc_controle as pc  # noqa: E402
+
+
+def faux(nom, pid, go, proc=0):
+    o = types.SimpleNamespace
+    return o(pid=pid, info={"name": nom, "memory_info": o(rss=2 * go * 1024 ** 3)},
+             memory_full_info=lambda: o(uss=go * 1024 ** 3), cpu_percent=lambda _i: proc * (psutil.cpu_count() or 1))
+
+
+vrais = psutil.process_iter, psutil.virtual_memory, pc.navigateurs_ouverts, pc.subprocess.run, pc.time.sleep
+pleine, ouverts, fermes = [84.0], ["chrome.exe"], []
+psutil.process_iter = lambda *_a: [faux("svchost.exe", -5, 9), faux("chrome.exe", -2, 4), faux("chrome.exe", -3, 2), faux("Discord.exe", -4, 1)]
+psutil.virtual_memory = lambda: types.SimpleNamespace(percent=pleine[0])
+pc.navigateurs_ouverts = lambda: list(ouverts)
+pc.time.sleep = lambda _s: None
+
+
+def taskkill(cmd, **_k):
+    fermes.append(cmd[-1]); ouverts.clear(); pleine[0] = 41.0
+
+
+pc.subprocess.run = taskkill
+assert pc.executer("gros_consommateurs", None) == ("Ta mémoire est pleine à 84 %. C'est surtout Chrome : 6,0 Go. "
+                                                   "Je le ferme, avec tous ses onglets ?")
+assert pc.proposition == ["chrome.exe"] and not fermes
+assert pc.fermer_navigateurs(pc.proposition) == "C'est fermé. La mémoire passe de 84 à 41 %." and fermes == ["chrome.exe"]
+pc.proposition = None
+assert pc.executer("gros_consommateurs", None) == ("Ta mémoire va bien : 41 % utilisés. C'est surtout Chrome : 6,0 Go. "
+                                                   "Le processeur est calme aussi.") and pc.proposition is None
+ouverts.append("chrome.exe"); pc.subprocess.run = lambda *_a, **_k: None
+assert "encore ouvert" in pc.fermer_navigateurs(["chrome.exe"])
+psutil.process_iter, psutil.virtual_memory, pc.navigateurs_ouverts, pc.subprocess.run, pc.time.sleep = vrais
+
 print("\n  %d / %d justes" % (ok, ok + ko))
 if ko:
     sys.exit(1)

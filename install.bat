@@ -347,16 +347,16 @@ echo.
 echo ------------------------------------------------------
 echo  PERSONNALISATION DE VOTRE IA
 echo ------------------------------------------------------
-echo Par defaut, Bramio est configure pour s'adresser a 'Monsieur'.
+echo Par defaut, Bramio ne t'appelle par aucun prenom.
 echo Si vous voulez qu'il utilise VOTRE prenom, ecrivez-le ici :
-echo (Ou appuyez simplement sur [ENTREE] pour garder 'Monsieur'^)
+echo (Ou appuyez simplement sur [ENTREE] pour passer^)
 echo.
 set "PN="
 set /p "PN=[?] Votre prenom : "
 
 :: ── Validation de l'input avec !PN! (EnableDelayedExpansion requis) ──────────
 
-:: 1. Vide ou non renseigne -> on garde Monsieur
+:: 1. Vide ou non renseigne -> on garde le reglage par defaut
 if "!PN!"=="" goto skip_name
 
 :: 2. Deja Monsieur -> rien a faire
@@ -365,7 +365,7 @@ if /i "!PN!"=="Monsieur" goto skip_name
 :: 3. Longueur max 30 caracteres (securite)
 set "PN_TEST=!PN:~30!"
 if not "!PN_TEST!"=="" (
-    echo [^!] Prenom trop long ^(max 30 caracteres^). Conserve 'Monsieur'.
+    echo [^!] Prenom trop long ^(max 30 caracteres^). On continue sans.
     goto skip_name
 )
 
@@ -381,16 +381,16 @@ set "PN_CHK2=!PN:"=!"
 if not "!PN_CHK2!"=="!PN!" set "PN_INVALIDE=1"
 
 if "!PN_INVALIDE!"=="1" (
-    echo [^!] Prenom invalide ^(caractere interdit detecte^). Conserve 'Monsieur'.
+    echo [^!] Prenom invalide ^(caractere interdit detecte^). On continue sans.
     goto skip_name
 )
 
 :: 5. Appliquer la personnalisation
 echo.
 echo [SYSTEME] Transformation de Bramio en cours...
-echo Remplacement de 'Monsieur' par '!PN!' dans le code source...
+echo Ton prenom : '!PN!'
 
-".\venv\Scripts\python.exe" "_setup\rename_user.py" "!PN!"
+".\venv\Scripts\python.exe" -c "import json,os,sys; f='jarvis_config.json'; d=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else {}; d['user_name']=sys.argv[1]; json.dump(d,open(f,'w',encoding='utf-8'),ensure_ascii=False,indent=2)" "!PN!"
 
 echo [OK] Personnalisation terminee pour '!PN!'.
 

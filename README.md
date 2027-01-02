@@ -234,7 +234,7 @@ Irreversible actions — sending an email, uninstalling software — require exp
 
 ## Updates
 
-Current version: **1.9.0**. What changed is described in [NOTES-1.9.0.md](NOTES-1.9.0.md).
+Current version: **1.9.1**. What changed is described in [NOTES-1.9.1.md](NOTES-1.9.1.md).
 
 On launch, Bramio asks GitHub whether a newer version exists and reports it. It never
 installs anything by itself. To turn this check off, set `JARVIS_DEPOT=non` in `.env`.

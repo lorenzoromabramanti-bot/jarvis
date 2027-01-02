@@ -451,7 +451,65 @@ def _apps_ouvertes():
     return f"Ouvert en ce moment : {', '.join(parts)}."
 
 
+NAVIGATEURS = {"chrome.exe": "Chrome", "msedge.exe": "Edge", "firefox.exe": "Firefox", "opera.exe": "Opera", "brave.exe": "Brave"}
+# Morceaux de Windows : leurs noms (svchost...) n'apprennent rien à personne.
+_WINDOWS = ("svchost", "dwm", "csrss", "lsass", "services", "registry", "memory compression", "memcompression", "msmpeng",
+            "searchindexer", "searchhost", "runtimebroker", "explorer", "system", "system idle process", "idle", "wmiprvse")
+proposition = None  # navigateurs que la dernière réponse propose de fermer ; main2 la lit et attend le « oui »
+
+
+def navigateurs_ouverts():
+    """Les navigateurs qui ont une fenêtre (Edge tourne souvent en fond sans rien montrer)."""
+    import psutil
+    import win32gui
+    import win32process
+    trouves = set()
+
+    def rappel(h, _):
+        if win32gui.IsWindowVisible(h) and not _est_masquee(h) and win32gui.GetWindowText(h).strip():
+            try:
+                trouves.add(psutil.Process(win32process.GetWindowThreadProcessId(h)[1]).name().lower())
+            except Exception:
+                pass
+        return True
+
+    win32gui.EnumWindows(rappel, None)
+    return [exe for exe in NAVIGATEURS if exe in trouves]
+
+
+def question_fermer(exes):
+    noms = " et ".join(NAVIGATEURS[e] for e in exes)
+    return f"Je ferme {noms}, avec tous {'ses' if len(exes) == 1 else 'leurs'} onglets ?"
+
+
+def fermer_navigateurs(exes):
+    """Comme un clic sur la croix, jamais de force. La mémoire annoncée est mesurée avant et après."""
+    import psutil
+    avant = psutil.virtual_memory().percent
+    for exe in exes:
+        subprocess.run(["taskkill", "/IM", exe], capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    for _ in range(20):
+        time.sleep(0.5)
+        restent = [e for e in navigateurs_ouverts() if e in exes]
+        if not restent:
+            break
+    else:
+        return f"{' et '.join(NAVIGATEURS[e] for e in restent)} est encore ouvert : il attend peut-être une réponse de ta part."
+    time.sleep(1.5)  # Windows rend la mémoire un peu après
+    apres = psutil.virtual_memory().percent
+    return f"C'est fermé. La mémoire passe de {avant:.0f} à {apres:.0f} %." if avant - apres >= 3 else "C'est fermé."
+
+
+def _memoire_propre(p):
+    """La mémoire que le programme rendra en se fermant : rss compte plusieurs fois ce que ses fenêtres partagent."""
+    try:
+        return p.memory_full_info().uss
+    except Exception:
+        return p.info["memory_info"].rss if p.info["memory_info"] else 0
+
+
 def _gros_consommateurs():
+    global proposition
     import psutil
     procs = list(psutil.process_iter(["name", "memory_info"]))
     for p in procs:
@@ -460,25 +518,41 @@ def _gros_consommateurs():
         except Exception:
             pass
     time.sleep(0.7)
-    ram, cpu = {}, {}
+    apps, cpu = {}, {}
     ncpu = psutil.cpu_count() or 1
+    moi = {os.getpid()}
+    try:
+        moi |= {e.pid for e in psutil.Process().children(recursive=True)}
+    except Exception:
+        pass
     for p in procs:
         try:
-            nom = _nom_app((p.info["name"] or "").lower())
-            if nom.lower() in ("system idle process", "idle", "system"):
+            exe = (p.info["name"] or "").lower()
+            if exe.removesuffix(".exe") in ("system idle process", "idle", "system"):
                 continue
-            ram[nom] = ram.get(nom, 0) + (p.info["memory_info"].rss if p.info["memory_info"] else 0)
+            nom = "Bramio" if p.pid in moi else "Windows" if exe.removesuffix(".exe") in _WINDOWS else _nom_app(exe)
+            apps.setdefault(nom, []).append(p)
             cpu[nom] = cpu.get(nom, 0) + p.cpu_percent(None) / ncpu
         except Exception:
             continue
-    top_ram = sorted(ram.items(), key=lambda x: -x[1])[:4]
-    top_cpu = [x for x in sorted(cpu.items(), key=lambda x: -x[1])[:3] if x[1] >= 1]
-    mem = psutil.virtual_memory()
-    txt = "Mémoire (%d %% utilisée) : %s." % (mem.percent, ", ".join("%s %.1f Go" % (n, o / 1024 ** 3) for n, o in top_ram))
-    if top_cpu:
-        txt += " Processeur : %s." % ", ".join("%s %d %%" % (n, c) for n, c in top_cpu)
-    else:
-        txt += " Le processeur est presque au repos."
+    apps.pop("Windows", None)
+    rss = {n: sum(p.info["memory_info"].rss for p in ps if p.info["memory_info"]) for n, ps in apps.items()}
+    gros = {n: sum(map(_memoire_propre, apps[n])) for n in sorted(rss, key=rss.get, reverse=True)[:3]}
+    pleine = psutil.virtual_memory().percent
+    txt = f"Ta mémoire est pleine à {pleine:.0f} %." if pleine >= 70 else f"Ta mémoire va bien : {pleine:.0f} % utilisés."
+    if gros:
+        nom = max(gros, key=gros.get)
+        go = f"{gros[nom] / 1024 ** 3:.1f}".replace(".", ",")
+        txt += f" C'est surtout {nom} : {go} Go."
+    charge = max(cpu, key=cpu.get, default=None)
+    if charge and cpu[charge] >= 25:
+        txt += f" Et {charge} occupe {cpu[charge]:.0f} % du processeur."
+    elif pleine < 70:
+        txt += " Le processeur est calme aussi."
+    if gros and pleine >= 70:
+        proposition = [e for e in navigateurs_ouverts() if NAVIGATEURS[e] == nom] or None
+        if proposition:
+            txt += " Je le ferme, avec tous ses onglets ?"
     return txt
 
 

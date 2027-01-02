@@ -235,7 +235,7 @@ Ações irreversíveis — enviar um e-mail, desinstalar um programa — pedem a
 
 ## Atualizações
 
-Versão atual: **1.9.0**. As mudanças estão descritas em [NOTES-1.9.0.md](NOTES-1.9.0.md).
+Versão atual: **1.9.1**. As mudanças estão descritas em [NOTES-1.9.1.md](NOTES-1.9.1.md).
 
 Ao iniciar, o Bramio pergunta ao GitHub se existe uma versão mais recente e avisa. Ele nunca
 instala nada sozinho. Para desativar essa verificação, coloque

@@ -1,0 +1,31 @@
+# Bramio 1.9.1
+
+*Français plus bas.*
+
+**Bramio asks before closing your browser.** "Ferme Chrome" used to close it at once, with every tab. Now it asks
+"Je ferme Chrome, avec tous ses onglets ?" and waits for your "oui". Same for "ferme le navigateur" and "arrête la
+musique" when they would close a browser.
+
+**"Pourquoi mon PC rame ?" answers in plain words.** One app, one number, no more `svchost`. If memory is nearly full
+because of a browser, Bramio offers to close it, then gives the memory measured before and after.
+
+**No more "Monsieur".** Without a first name in the settings, Bramio simply does not use one.
+
+**Fixed:** the memory of an app is now what closing it really frees (shared memory was counted several times);
+`install.bat` really saves your first name.
+
+---
+
+# Bramio 1.9.1 (français)
+
+**Bramio demande avant de fermer ton navigateur.** « Ferme Chrome » le fermait d'un coup, avec tous les onglets.
+Maintenant il demande « Je ferme Chrome, avec tous ses onglets ? » et attend ton « oui ». Pareil pour « ferme le
+navigateur » et « arrête la musique » quand ils fermeraient un navigateur.
+
+**« Pourquoi mon PC rame ? » répond en mots simples.** Une appli, un chiffre, plus de `svchost`. Si la mémoire est
+presque pleine à cause d'un navigateur, Bramio propose de le fermer, puis donne la mémoire mesurée avant et après.
+
+**Plus de « Monsieur ».** Sans prénom dans les réglages, Bramio n'en utilise pas.
+
+**Corrigé :** la mémoire d'une appli est celle qu'elle rend vraiment en se fermant (la mémoire partagée était comptée
+plusieurs fois) ; `install.bat` enregistre vraiment ton prénom.
