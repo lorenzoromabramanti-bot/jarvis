@@ -62,6 +62,11 @@ def fin_de_parole(delai=25):
     flux.close(); p.terminate(); print("PAROLE", parle, flush=True)
 
 
+import socket
+for essai in range(2):
+    a = time.time()
+    try: socket.create_connection(("127.0.0.1", 8770), timeout=5)
+    except OSError as e: print("REFUS", type(e).__name__, round(time.time() - a, 2), "s", flush=True)
 journal = open("jarvis.log", "w", encoding="utf-8")
 j = subprocess.Popen([sys.executable, "-u", "main2.py"], cwd=ICI, stdout=journal, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                      env={**os.environ, "PYTHONIOENCODING": "utf-8", "JARVIS_ORBE": "0", "BRAMIO_JOURNAL": "1"})
