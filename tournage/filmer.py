@@ -43,7 +43,29 @@ def placer(titre, x, y, l, h, exact=False):
 # Une voix de synthèse pose les questions : c'est un essai.
 for n, t in (("1", "Bramio, pourquoi mon PC rame ?"), ("2", "Oui.")):
     asyncio.run(edge_tts.Communicate(t, "fr-FR-RemyMultilingualNeural").save(f"{n}.mp3"))
-    subprocess.run([FF, "-y", "-loglevel", "error", "-i", f"{n}.mp3", "-ar", "48000", "-ac", "2", f"{n}.wav"], check=True)
+    subprocess.run([FF, "-y", "-loglevel", "error", "-i", f"{n}.mp3", "-af", "adelay=250:all=1", "-ar", "48000", "-ac", "2", f"{n}.wav"], check=True)
+# Ce que la reconnaissance vocale écrit quand on dit « Bramio », avec huit voix.
+import speech_recognition as sr
+for voix in "fr-FR-RemyMultilingualNeural fr-FR-HenriNeural fr-FR-DeniseNeural fr-FR-EloiseNeural fr-FR-VivienneMultilingualNeural fr-CH-FabriceNeural fr-BE-GerardNeural fr-CA-AntoineNeural".split():
+    for t in ("Bramio, pourquoi mon PC rame ?", "Bramio, quelle heure est-il ?"):
+        try:
+            asyncio.run(edge_tts.Communicate(t, voix).save("v.mp3"))
+            subprocess.run([FF, "-y", "-loglevel", "error", "-i", "v.mp3", "-ar", "16000", "-ac", "1", "v.wav"], check=True)
+            with sr.AudioFile("v.wav") as a: print("VOIX", voix, "|", sr.Recognizer().recognize_google(sr.Recognizer().record(a), language="fr-FR"), flush=True)
+        except Exception as e: print("VOIX", voix, "|", repr(e), flush=True)
+
+
+def fin_de_parole(delai=25):
+    """Attend que Bramio ait parlé puis se soit tu (écoute le même câble que lui)."""
+    import numpy as np, pyaudio
+    p = pyaudio.PyAudio(); flux = p.open(format=pyaudio.paInt16, channels=1, rate=44100, input=True, frames_per_buffer=4410)
+    parle, silence, fin = False, 0, time.time() + delai
+    while time.time() < fin and silence < 9:
+        fort = np.abs(np.frombuffer(flux.read(4410, exception_on_overflow=False), np.int16).astype(int)).max() > 300
+        parle = parle or fort; silence = 0 if fort or not parle else silence + 1
+    flux.close(); p.terminate(); print("PAROLE", parle, flush=True)
+
+
 journal = open("jarvis.log", "w", encoding="utf-8")
 j = subprocess.Popen([sys.executable, "-u", "main2.py"], cwd=ICI, stdout=journal, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                      env={**os.environ, "PYTHONIOENCODING": "utf-8", "JARVIS_ORBE": "0", "BRAMIO_JOURNAL": "1"})
@@ -69,7 +91,7 @@ while psutil.virtual_memory().percent < 84 and n < 120:
     subprocess.Popen([*base, *[lourds[(n + k) % len(lourds)] for k in range(4)]]); n += 4; time.sleep(5)
     print("ONGLETS", n, psutil.virtual_memory().percent, flush=True)
 time.sleep(10)
-placer("Google Chrome", 0, 0, 720, 470); placer("Bramio", 0, 470, 720, 510, True); time.sleep(1)
+placer("Google Chrome", 0, 0, 720, 470); placer("Bramio", -80, 470, 880, 510, True); time.sleep(1)
 for w, t in fenetres():
     if "Google Chrome" in t: u.SetForegroundWindow(ctypes.c_void_p(w))
 pyautogui.hotkey("ctrl", "1"); time.sleep(5); photo("p0"); print("RAM", psutil.virtual_memory(), "onglets", n + 1, flush=True)
@@ -79,10 +101,12 @@ film = subprocess.Popen([FF, "-y", "-loglevel", "warning", "-thread_queue_size",
     "-offset_x", "0", "-offset_y", "0", "-video_size", "720x984", "-i", "desktop", "-thread_queue_size", "1024", "-f", "dshow", "-i", f"audio={cable}",
     "-c:v", "libx264", "-preset", "ultrafast", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "brut.mkv"], stdin=subprocess.PIPE)
 time.sleep(3); t0 = time.time(); d = len(lu())
-note("parle1"); parler("1"); note("fin1"); attendre(r"\[ENTENDU\]", 15, d); note("entendu1"); photo("p1")
-attendre(r"onglets \?", 15, d); note("reponse1"); time.sleep(4); photo("p2"); time.sleep(6.5)
+for essai in "123":
+    d = len(lu()); note("parle1"); parler("1"); note("fin1"); attendre(r"\[ENTENDU\]", 12, d); note("entendu1"); photo("p1")
+    if attendre(r"onglets \?", 12, d): break
+note("reponse1"); time.sleep(3); photo("p2"); fin_de_parole(); note("tu1"); time.sleep(.3)
 d = len(lu()); note("parle2"); parler("2"); note("fin2"); attendre(r"\[ENTENDU\]", 12, d); note("entendu2")
-attendre("C'est fermé|encore ouvert", 20, d); note("reponse2"); time.sleep(2); photo("p3"); time.sleep(6); photo("p4")
+attendre("C'est fermé|encore ouvert", 25, d); note("reponse2"); time.sleep(2); photo("p3"); fin_de_parole(12); note("tu2"); photo("p4"); time.sleep(1)
 film.stdin.write(b"q"); film.stdin.flush(); film.wait(60)
 subprocess.run([FF, "-y", "-loglevel", "error", "-i", "brut.mkv", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "film.mp4"], check=True)
 json.dump(reperes, open("reperes.json", "w")); print("taille", os.path.getsize("film.mp4"), psutil.virtual_memory().percent)
