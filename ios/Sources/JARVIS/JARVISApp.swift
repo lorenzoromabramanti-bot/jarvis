@@ -102,6 +102,7 @@ struct PageJarvis: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let vue = WKWebView()
         vue.navigationDelegate = context.coordinator
+        vue.uiDelegate = context.coordinator
         vue.isOpaque = false
         vue.backgroundColor = .black
         vue.scrollView.backgroundColor = .black
@@ -115,7 +116,7 @@ struct PageJarvis: UIViewRepresentable {
 }
 
 @MainActor
-final class Gardien: NSObject, WKNavigationDelegate {
+final class Gardien: NSObject, WKNavigationDelegate, WKUIDelegate {
     private let hote: String
     @Binding private var panne: String?
 
@@ -129,6 +130,17 @@ final class Gardien: NSObject, WKNavigationDelegate {
         guard let url = action.request.url, url.host != hote, url.scheme != "about" else { return .allow }
         if action.navigationType == .linkActivated { await UIApplication.shared.open(url) }
         return .cancel
+    }
+
+    // « Autoriser une fois ? » (réglages, activer une fonction) : sans ça, une WKWebView répond non toute seule
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async -> Bool {
+        guard let ecran = webView.window?.rootViewController, ecran.presentedViewController == nil else { return false }
+        return await withCheckedContinuation { suite in
+            let alerte = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alerte.addAction(UIAlertAction(title: "Annuler", style: .cancel) { _ in suite.resume(returning: false) })
+            alerte.addAction(UIAlertAction(title: "Autoriser", style: .default) { _ in suite.resume(returning: true) })
+            ecran.present(alerte, animated: true)
+        }
     }
 
     // Tailscale répond 502 quand le PC est allumé mais que JARVIS ne tourne pas

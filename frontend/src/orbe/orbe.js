@@ -3,6 +3,7 @@
 // qui ne passe pas par lui. Données externes : textContent uniquement, jamais innerHTML.
 import { appelerJarvis } from '../components/appel-jarvis.js';
 import { BOTS, VUES, anim } from './dessin.js';
+import { brancherReglages } from '../components/formulaire-reglages.js';
 import { deviner, reagir, scenesEffets, ciel } from './effets.js';
 // Le mode mains de l'Orbe de verre, tel quel : il se pose par-dessus et se charge de sa propre feuille de style.
 import { ouvrirMains, fermerMains, direMains, systemeMains, mainsOuvert } from '../verre/mains.js';
@@ -324,7 +325,7 @@ function lire(texte) {                     // voix du navigateur : rapport local
 }
 
 function fermer() {
-  tour += 1; speechSynthesis.cancel(); clearInterval(horloge); $('reglages').hidden = true; $('rg-cle').value = '';
+  tour += 1; speechSynthesis.cancel(); clearInterval(horloge); $('reglages').hidden = true; reglages.vider();
   ouverte = null; maj = null; fermerMains();
   anim.vue = VUES.repos; $('titre').classList.remove('on'); $('scene').replaceChildren(); $('sub').textContent = AIDE; etat('repos');
 }
@@ -356,51 +357,14 @@ async function jouer(quoi, avecVoix, texte) {
   if (['heure', 'date', 'calcul'].includes(quoi)) { await pause(12000); if (mien === tour) fermer(); }   // une réponse courte ne reste pas
 }
 
-/* ---------- réglages : ceux de JARVIS (get_settings / update_settings) ---------- */
+/* ---------- réglages : ceux de JARVIS (components/formulaire-reglages.js) ---------- */
+const reglages = brancherReglages($('reglages'), fermer);
 async function ouvrirReglages() {
   tour += 1; speechSynthesis.cancel(); $('scene').replaceChildren(); $('titre').classList.remove('on'); ouverte = null; maj = null;
-  anim.vue = VUES.haut; $('reglages').hidden = false; $('rg-etat').textContent = 'Lecture…';
+  anim.vue = VUES.haut; $('reglages').hidden = false;
   sousTitre('Voilà tes réglages.');
-  try {
-    const r = await appelerJarvis('get_settings'); const d = r.data ?? r;
-    // 44 entrées sur ce PC : on cache les doublons et les micros virtuels, sauf celui qui est choisi.
-    const faux = /mappeur|patchd|loopback|mixage|stereo mix|virtual|vb-audio|voicemeeter|obs|output|sortie|speaker|haut-parleur|hdmi|spdif|pilote de capture/i;
-    const vus = new Set();
-    $('rg-mic').replaceChildren(...(d.mic_list || []).filter((m) => m.index === d.mic_device_index || (!faux.test(m.name) && !vus.has(m.name) && vus.add(m.name)))
-      .map((m) => new Option(m.name, m.index)));
-    lus = {};
-    for (const champ of champsRg()) {
-      const v = d[champ.name];
-      if (v === undefined || v === null) continue;
-      if (champ.tagName === 'SELECT' && ![...champ.options].some((o) => o.value === String(v))) champ.add(new Option(`Actuel (${v})`, v));
-      if (champ.type === 'checkbox') champ.checked = !!v; else champ.value = v;
-      lus[champ.name] = valeurRg(champ);
-    }
-    $('rg-etat').textContent = '';
-  } catch (e) { $('rg-etat').textContent = `JARVIS ne répond pas (${e.message}).`; }
+  await reglages.lire();
 }
-// Chaque champ porte en `name` la clé de jarvis_config.json ; seul ce qui a changé est envoyé.
-let lus = {};
-const champsRg = () => [...$('reglages').elements].filter((c) => c.name);
-const valeurRg = (c) => (c.type === 'checkbox' ? c.checked : c.type === 'range' || c.name === 'mic_device_index' ? Number(c.value) : c.value.trim());
-$('rg-fermer').onclick = fermer;
-$('rg-micro').onclick = async () => {
-  try { const r = await appelerJarvis('toggle_mic'); $('rg-etat').textContent = r.muted ? 'Micro coupé.' : 'Micro activé.'; }
-  catch (e) { $('rg-etat').textContent = e.message; }
-};
-$('reglages').onsubmit = async (ev) => {
-  ev.preventDefault();
-  const cle = $('rg-cle').value.trim();
-  const settings = Object.fromEntries(champsRg().map((c) => [c.name, valeurRg(c)]).filter(([nom, v]) => nom in lus && v !== '' && v !== lus[nom]));   // jamais un champ pas encore lu
-  if (cle) settings.api_keys = { FISH_API_KEY: cle };
-  if (!Object.keys(settings).length) { $('rg-etat').textContent = 'Rien n’a changé.'; return; }
-  try {
-    await appelerJarvis('update_settings', { settings });
-    $('rg-cle').value = '';
-    for (const c of champsRg()) lus[c.name] = valeurRg(c);
-    $('rg-etat').textContent = 'Enregistré.';
-  } catch (e) { $('rg-etat').textContent = `Pas enregistré : ${e.message}`; }
-};
 
 /* ---------- parler à JARVIS ---------- */
 let dernierEnvoi = '';

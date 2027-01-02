@@ -2,6 +2,7 @@
 // /api/events (SSE), /api/chat, appelerJarvis. Une carte ne montre que ce que JARVIS a vraiment répondu.
 // Données externes : textContent uniquement, jamais innerHTML.
 import { appelerJarvis } from '../components/appel-jarvis.js';
+import { brancherReglages } from '../components/formulaire-reglages.js';
 import { calm, drawWave, FONT, paint, shape } from './points.js';
 import { anniversaire, ciel, demandeOui, estEchec, fonctionEteinte, lireLampe, lireMeteo, lirePrix, norm, trierDevoirs, veutCarteAnniv, veutDevoirs, veutMusique, veutVoiture } from './comprendre.js';
 
@@ -469,7 +470,25 @@ function ecouterTelephone() {
   r.onerror = (e) => { if (e.error === 'no-speech') noter('Je n’ai rien entendu.', 5000); else auClavier(); };
   try { r.start(); } catch { auClavier(); }
 }
-$('#mic').addEventListener('click', surLePC ? ecouterPC : ecouterTelephone);
+const ecouter = surLePC ? ecouterPC : ecouterTelephone;
+$('#mic').addEventListener('click', ecouter);
+
+/* ---------- réglages, mode mains, clavier ---------- */
+const reglages = brancherReglages($('#reglages'), () => $('#rg').close());
+function ouvrirReglages() { if (!$('#rg').open) { $('#rg').showModal(); reglages.lire(); } }
+$('#rg').addEventListener('close', reglages.vider);
+$('#roue').addEventListener('click', ouvrirReglages);
+let mains = null;                                                         // chargé à la première demande seulement
+async function modeMains(fermer) {
+  if (!fermer) mains ??= await import('../verre/mains.js');
+  if (fermer) mains?.fermerMains(); else mains.ouvrirMains({ parler: ecouter });
+}
+addEventListener('keydown', (e) => {                                      // au clavier : Espace pour parler, une lettre pour écrire
+  if (e.ctrlKey || e.metaKey || e.altKey || $('#rg').open || mains?.mainsOuvert() || e.target.closest?.('button,input')) return;
+  if (e.key === 'Escape') { if (app.classList.contains('talk')) recommencer(); }
+  else if (e.code === 'Space') { e.preventDefault(); ecouter(); }
+  else if (e.key.length === 1) input.focus();
+});
 $('#sug').append(...['Minuteur 7 minutes', 'Éteins le salon', 'Météo', 'Ma musique', 'Une voiture', 'Interroge-moi sur les volcans'].map((s) =>
   Object.assign(document.createElement('button'), { type: 'button', textContent: s, onclick: () => demander(s) })));
 $('#jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -489,6 +508,9 @@ flux.onmessage = (message) => {
     return;
   }
   if (d.type === 'quiz') { recevoirQuiz(d.quiz); return; }
+  if (d.type === 'system') { mains?.systemeMains(d); return; }
+  if (d.type === 'open-panel' && d.panel === 'mains') { modeMains(d.sub === 'fermer'); return; }
+  if (d.type === 'open-panel' && d.panel === 'reglages') { ouvrirReglages(); return; }
   if (d.type === 'jarvis-event' && d.evenement?.type === 'ha_state_changed') { active?.maison?.(d.evenement.state); return; }
   if (d.type === 'jarvis-event' && d.evenement?.type === 'delegation_resultat') {
     if (!reflexion && !active?.attendCode) { run += 1; bulle(''); }
@@ -501,7 +523,7 @@ flux.onmessage = (message) => {
     if (donnees) avecDonnees(d.sub, donnees, true); else reflechir(d.sub);
     return;
   }
-  if (typeof d.text === 'string' && d.text && d.role !== 'user') recevoir(d.text);
+  if (typeof d.text === 'string' && d.text && d.role !== 'user') { mains?.direMains(d.text); recevoir(d.text); }
 };
 
 /* ---------- taille et clavier du téléphone ---------- */

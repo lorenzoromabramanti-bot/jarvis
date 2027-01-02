@@ -46,7 +46,7 @@ async function repondre(message) {
 }
 let fin = 0;
 const donnees = {
-  get_meteo: (d) => ({ data: { ...meteo, ville: d.ville ? d.ville[0].toUpperCase() + d.ville.slice(1) : meteo.ville } }), get_devoirs_notes: () => devoirs, get_settings: () => ({ data: { anniversaire } }),
+  get_meteo: (d) => ({ data: { ...meteo, ville: d.ville ? d.ville[0].toUpperCase() + d.ville.slice(1) : meteo.ville } }), get_devoirs_notes: () => devoirs, get_settings: () => ({ data: { anniversaire, preferred_brain: 'gemini', voice: 'female', wake_word: 'jarvis', user_city: 'Paris', interface_page: 'cartes.html' } }),
   ha_get_states: () => ({ states: [lecteur()] }),
   ha_call_service: (d) => { const n = MORCEAUX.length; if (/play_pause/.test(d.service)) joue = !joue; else { morceau = (morceau + (/next/.test(d.service) ? 1 : n - 1)) % n; joue = true; } return { success: true }; },
 };

@@ -102,7 +102,7 @@ if pygame is None:
     print("  -> Pour l'installer : pip install pygame --only-binary :all:")
 from dotenv import load_dotenv
 import agent_model_manager
-from config import nom_utilisateur
+from config import PAGE_PAR_DEFAUT, nom_utilisateur
 
 _JARVIS_CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jarvis_config.json")
 
@@ -162,6 +162,7 @@ def _config_pour_hud(config_data=None):
     quel que soit l'expediteur.
     """
     donnees = dict(config_data if config_data is not None else _charger_config())
+    donnees["interface_page"] = donnees.get("interface_page") or PAGE_PAR_DEFAUT
 
     micros, pyaudio_dispo = [], False
     try:
@@ -9039,7 +9040,9 @@ async def resoudre_commandes_locales(texte):
     # → ms-settings:, que Popen ne sait pas lancer (« je n'ai pas réussi à lancer réglages », 07/12).
     import hud_commandes as _hud_reg
     _cmd_reg = _hud_reg.analyser(texte)
-    _vers_orbe = bool(_cmd_reg) and bool(CONNECTED_CLIENTS) and _charger_config().get("interface_page", "orbe.html") == "orbe.html"
+    _page_ouverte = _charger_config().get("interface_page") or PAGE_PAR_DEFAUT
+    _vers_orbe = bool(_cmd_reg) and bool(CONNECTED_CLIENTS) and (
+        _page_ouverte == "orbe.html" or (_page_ouverte == "cartes.html" and _cmd_reg[0] == "reglages"))
     # Panneaux de l'orbe (musique, PC…) : même chemin que les réglages ; sans l'orbe, la phrase suit son cours.
     if _cmd_reg == ("reglages", None) or (_vers_orbe and _cmd_reg and _cmd_reg[0] == "panneau"):
         if _vers_orbe:
@@ -9336,6 +9339,8 @@ async def resoudre_commandes_locales(texte):
     if _cmd_hud and _cmd_hud[0] == "theme":
         if not CONNECTED_CLIENTS:
             return f"Le HUD n'est pas connecté, {nom_utilisateur()} : je ne peux pas changer son thème."
+        if (_charger_config().get("interface_page") or PAGE_PAR_DEFAUT) == "cartes.html":
+            return "Les cartes restent sur fond noir. L'orbe Néa a un thème clair : choisis-le dans les réglages, partie Interface."
         _msg_theme = json.dumps({"action": "set_theme", "theme": _cmd_hud[1]})
         await asyncio.gather(*[ws.send(_msg_theme) for ws in CONNECTED_CLIENTS], return_exceptions=True)
         return _hud.PHRASES_THEME[_cmd_hud[1]]
@@ -9895,7 +9900,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     _skip_pc_audio = False
 
     # L'orbe et les cartes montrent chaque demande (micro, clavier, mode direct) : tout passe ici.
-    if CONNECTED_CLIENTS and _charger_config().get("interface_page", "orbe.html") in ("orbe.html", "cartes.html"):
+    if CONNECTED_CLIENTS and (_charger_config().get("interface_page") or PAGE_PAR_DEFAUT) in ("orbe.html", "cartes.html"):
         send_web_broadcast_sync({"action": "open_panel", "panel": "demande", "sub": str(texte_utilisateur)[:200]})
 
     # « garder_phrases »: true dans jarvis_config.json : chaque phrase est gardée dans jarvis_phrases.jsonl
@@ -12975,7 +12980,12 @@ def start_ia():
 
 if pygame:
     pygame.init()
-    pygame.mixer.init(frequency=44100, size=-16, channels=2, buffer=512)
+    try:
+        pygame.mixer.init(frequency=44100, size=-16, channels=2, buffer=512)
+    except pygame.error as _e_son:   # ni haut-parleur ni casque : JARVIS s'arrêtait ici (vu sur un Windows neuf, 02/01)
+        print(f"[AUDIO] Aucune sortie son ({_e_son}) : JARVIS répond à l'écran seulement. Branche-en une puis relance-le.")
+        os.environ["SDL_AUDIODRIVER"] = "dummy"
+        pygame.mixer.init(frequency=44100, size=-16, channels=2, buffer=512)
 else:
     print("[INFO] Pygame absent — demarrage sans audio TTS.")
 
@@ -13366,7 +13376,7 @@ def main():
     FRONTEND_URL = f"http://localhost:{INTERFACE_PORT}"
     # 1.5 : la page qu'ouvre la fenêtre. « interface_page » (jarvis_config.json) ou JARVIS_INTERFACE_PAGE :
     # "verre.html" = l'Orbe de verre ; "cartes.html" = les cartes ; vide = le tableau de bord complet (index.html), comme avant.
-    _page = str(os.environ.get("JARVIS_INTERFACE_PAGE") or _charger_config().get("interface_page") or "orbe.html")
+    _page = str(os.environ.get("JARVIS_INTERFACE_PAGE") or _charger_config().get("interface_page") or PAGE_PAR_DEFAUT)
     PAGE_ACCUEIL = f"{FRONTEND_URL}/{_page.strip().lstrip('/')}" if _page.strip() else FRONTEND_URL
 
     def _port_ecoute(port, timeout=4.0):
