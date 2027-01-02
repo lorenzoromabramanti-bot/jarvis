@@ -1,0 +1,55 @@
+# JARVIS sur un Windows neuf : installé comme par l'installateur, démarré pour de vrai, puis tous les tests.
+name: Windows
+on:
+  push:
+    branches: [main, master]
+    paths: ['**.py', 'requirements.txt', 'frontend/**', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['**.py', 'requirements.txt', 'frontend/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        quoi: [demarrage, tests]
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer comme l'installateur
+        run: |
+          python -c "import sys; sys.path.insert(0,'amorceur'); import amorceur as a; r=a.creer_environnement(sys.executable,'.',print); print(r); assert r[0]; r=a.installer_dependances('.',print); print(r); assert r[0]"
+          Copy-Item .env.example .env
+          Add-Content .env "`nJARVIS_ACCESS_TOKEN=essai-sans-valeur"
+      - name: Démarrer JARVIS et lui parler
+        if: matrix.quoi == 'demarrage'
+        run: venv\Scripts\python.exe essai_demarrage.py essai
+      - name: Tous les tests Python
+        if: matrix.quoi == 'tests'
+        run: venv\Scripts\python.exe banc.py
+      - name: Garder les photos et le journal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.quoi }}
+          path: |
+            essai/
+            banc-dernier.json
+          if-no-files-found: ignore

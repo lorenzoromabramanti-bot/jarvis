@@ -91,13 +91,13 @@ só aparecem no modo avançado. Cada configuração está descrita no `.env.exam
 
 ## A interface
 
-<p align="center"><img src="docs/images/orbe.webp" alt="A esfera Néa, em movimento" width="340"></p>
+<img src="docs/images/cartes-pc.jpg" alt="Os cartões no computador: o tempo" width="100%">
 
-<img src="docs/images/hud-mobile.jpg" alt="A esfera Néa em um celular" width="260" align="right">
+<img src="docs/images/cartes-mobile.jpg" alt="Os cartões no celular: um timer de 7 minutos" width="260" align="right">
 
-**A esfera Néa** (`frontend/orbe.html`) é a interface do dia a dia: uma tela calma, só com a esfera, até você pedir algo. Diga “montre ma musique”, “montre mon agenda” ou “montre les appareils” (os comandos de voz são em francês) e o painel aparece. Modo claro e escuro, ajustes próprios, pequenas animações e um “modo mãos” com a câmera.
+**Os cartões** (`frontend/cartes.html`) são a interface do dia a dia: um grande cartão por resposta, em fundo preto, com objetos desenhados com milhares de pontos. Cabem no computador e no celular. Escreva, ou aperte Espaço para falar (os comandos de voz são em francês). O botão de controles abre os ajustes: cérebro e chaves, voz, microfone, cidade e qual interface abrir. Há também um “modo mãos” com a câmera.
 
-A **Esfera de vidro** (`frontend/verre.html`) continua disponível: para abri-la por padrão, coloque `"interface_page": "verre.html"` em `jarvis_config.json`. Os **cartões** (`frontend/cartes.html`) mostram um grande cartão por resposta, em fundo preto, e cabem no celular: `"interface_page": "cartes.html"`.
+**A esfera Néa** (`frontend/orbe.html`), uma tela calma só com a esfera, em claro ou escuro, e a antiga **Esfera de vidro** (`frontend/verre.html`) continuam disponíveis: escolha nos ajustes, parte *Interface*.
 
 O **painel completo** está a um clique (o botão de grade, no canto): um *Data center* com abas: tarefas, habilidades, memória, agenda, mídia, dia a dia, casa, segurança, configurações, controles, agentes e sistema. A aba **Agents** lista as ferramentas de IA encontradas na máquina (assistentes de código, servidores MCP, motores de modelos) e quais estão rodando.
 
@@ -238,8 +238,8 @@ Ações irreversíveis — enviar um e-mail, desinstalar um programa — pedem a
 Versão atual: **1.8.0**. As mudanças estão descritas em [NOTES-1.8.0.md](NOTES-1.8.0.md).
 
 Ao iniciar, o JARVIS pergunta ao GitHub se existe uma versão mais recente e avisa. Ele nunca
-instala nada sozinho. Preencha `JARVIS_DEPOT` no `.env` para ativar essa verificação; deixe vazio
-para desativá-la.
+instala nada sozinho. Para desativar essa verificação, coloque
+`JARVIS_DEPOT=non` no `.env`.
 
 ---
 

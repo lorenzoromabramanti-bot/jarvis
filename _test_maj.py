@@ -15,6 +15,7 @@ mais les deux proprietes qui cassent en silence :
     venv\\Scripts\\python.exe _test_maj.py
 """
 
+import os
 import sys
 import time
 
@@ -56,15 +57,29 @@ def verifier():
     maj.depot_configure = lambda: ""
     try:
         r = maj.verifier()
-        assert r["ok"] is False and "dépôt" in r["raison"], r
+        assert r["ok"] is False and "désactivée" in r["raison"], r
     finally:
         maj.depot_configure = vrai
     print("  OK  sans depot configure : refus explique, pas d'exception")
+    avant, charger = os.environ.get("JARVIS_DEPOT"), maj._charger_env
+    maj._charger_env = lambda: None
+    try:
+        for valeur, attendu in (("", maj.DEPOT), ("non", ""), (" Non ", ""), ("moi/fork", "moi/fork")):
+            os.environ["JARVIS_DEPOT"] = valeur
+            assert maj.depot_configure() == attendu, (valeur, maj.depot_configure())
+    finally:
+        maj._charger_env = charger
+        os.environ.pop("JARVIS_DEPOT")
+        if avant is not None:
+            os.environ["JARVIS_DEPOT"] = avant
+    print("  OK  vide = depot officiel, « non » = aucune verification, autre = ce depot-la")
 
     # Et avec le depot reel, la chaine complete repond (clone neuf : aucun
     # depot configure, rien a interroger).
-    if maj.depot_configure():
-        r = maj.verifier()
+    r = maj.verifier() if maj.depot_configure() else {}
+    if "limite les requêtes" in r.get("raison", ""):
+        print("  --  quota GitHub de cette adresse atteint : interrogation reelle sautee")
+    elif r:
         assert r.get("ok"), "le depot configure ne repond pas : %r" % r
         assert r["locale"] == maj.VERSION
         print("  OK  depot reel interroge : locale %s, distante %s, a jour %s"
@@ -92,7 +107,7 @@ def verifier():
     # ── Le module ne met rien a jour ────────────────────────────────────
     # Garde volontaire : telecharger et remplacer du code demande un accord
     # explicite. Si quelqu'un ajoute ca ici un jour, ce test le signalera.
-    import io, os
+    import io
     src = io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                "maj.py"), encoding="utf-8").read()
     for interdit in ("shutil.move", "os.replace", "zipfile", "subprocess"):

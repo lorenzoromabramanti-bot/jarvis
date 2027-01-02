@@ -63,7 +63,7 @@ const MORCEAUX = ['Clair de lune', 'Gymnopédie n° 1'];
 const QUESTIONS = [['Quelle roche vient d’un volcan ?', ['Le basalte', 'Le calcaire', 'Le grès', 'La craie'], 'A', 'La lave refroidie donne du basalte.'], ['Comment s’appelle la roche fondue sous la terre ?', [], 'magma', 'À l’air libre, elle devient de la lave.']];
 let q = -1; let score = 0;
 const envoyerQuiz = (plus = {}) => dire({ action: 'quiz', matiere: 'Les volcans', total: 2, score, ...(QUESTIONS[q] ? { numero: q + 1, question: QUESTIONS[q][0], choix: QUESTIONS[q][1] } : {}), ...plus });
-let reglages = {}; let ampouleMorte = false; let ecoutes = 0;
+const envoyes = []; let reglages = {}; let ampouleMorte = false; let ecoutes = 0;
 wss.on('connection', (ws) => {
   prise = ws;
   ws.on('message', async (brut) => {
@@ -83,6 +83,7 @@ wss.on('connection', (ws) => {
     if (m.type === 'get_devoirs_notes' && !devoirs) { dire({ type: 'capacite_desactivee', demande: m.type, message: '« Emploi du temps » n’est pas activé sur cette installation.' }); return; }
     if (m.type === 'get_devoirs_notes') { dire({ type: 'devoirs_notes_data', ...devoirs }); return; }
     if (m.type === 'get_settings') { dire({ type: 'settings_data', data: reglages }); return; }
+    if (m.type === 'update_settings') { envoyes.push(m.settings); reglages = { ...reglages, ...m.settings, api_keys: reglages.api_keys }; return; }
     if (m.type !== 'user_input') return;
     recus.push(m.text);
     dire({ action: 'open_panel', panel: 'demande', sub: m.text.slice(0, 200) });
@@ -248,7 +249,20 @@ try {
   await fete.goto(`http://localhost:${WEB}/cartes.html`); await fete.locator('.card.on .big', { hasText: '14 ans' }).waitFor();
   assert.match(await fete.textContent('.card.on .sub'), /joyeux anniversaire, Alex/);
   await fete.reload(); await fete.waitForTimeout(2600); assert.equal(await fete.locator('.card').count(), 0); await fete.close();
-  reglages = {};
+  // Réglages : lus, seul ce qui change part, une clé ne reste pas à l'écran, et on peut changer d'interface
+  page.on('dialog', (d) => d.accept());                                  // « autoriser une fois ? » : niveau 9 dans gateway.js
+  reglages = { interface_page: 'cartes.html', user_city: 'Paris', voice: 'male', mic_list: [], api_keys: { GEMINI_API_KEY: '••••abcd' } };
+  await page.tap('#roue'); await page.locator('#rg[open]').waitFor(); await page.waitForFunction(() => document.querySelector('[name=voice]').value === 'male'); await photo('reglages');
+  assert.equal(await page.getAttribute('[data-cle=GEMINI_API_KEY]', 'placeholder'), 'déjà enregistrée');
+  await page.fill('[data-cle=GROQ_API_KEY]', 'cle-essai'); await page.selectOption('[name=voice]', 'female'); await page.tap('#reglages .fort');
+  await page.locator('#rg-etat', { hasText: 'Enregistré.' }).waitFor();
+  assert.deepEqual(envoyes, [{ voice: 'female', api_keys: { GROQ_API_KEY: 'cle-essai' } }]); assert.equal(await page.inputValue('[data-cle=GROQ_API_KEY]'), '');
+  await page.tap('#rg-fermer'); assert.equal(await page.locator('#rg[open]').count(), 0);
+  dire({ action: 'open_panel', panel: 'reglages', sub: '' }); await page.locator('#rg[open]').waitFor(); await page.waitForTimeout(400);
+  await page.locator('#reglages summary', { hasText: 'Interface' }).tap(); await page.selectOption('[name=interface_page]', 'orbe.html'); await page.tap('#reglages .fort');
+  await page.waitForURL('**/orbe.html'); await page.waitForTimeout(800); assert.deepEqual(envoyes[1], { interface_page: 'orbe.html' });
+  dire({ action: 'open_panel', panel: 'reglages', sub: '' }); await page.waitForFunction(() => !document.querySelector('#reglages').hidden && document.querySelector('[name=voice]').value === 'female');
+  await page.goto(`http://localhost:${WEB}/cartes.html`); await page.waitForTimeout(1200); reglages = {};
 
   }
   prise.close(); wss.close(); await page.waitForTimeout(400);

@@ -105,6 +105,32 @@ form:has(input:focus){box-shadow:inset 0 0 0 1px #3a3a3a}
 .talk h1,.talk #home p,.talk #sug{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 #etat{flex:none;min-height:18px;text-align:center;font-size:12px;color:#949494;font-variant-numeric:tabular-nums}
 @media(hover:hover){#sug button:hover,#again:hover,.tools button:hover{color:#fff}}
+#roue{margin-right:auto}
+/* Sur un PC : des cartes plus larges */
+@media(min-width:900px) and (min-height:640px){#app{max-width:780px}form{max-width:752px}#home{max-width:560px;margin:auto}}
+/* Réglages : une feuille, mêmes champs que l'orbe (components/formulaire-reglages.js) */
+dialog{width:100%;max-width:560px;max-height:100dvh;height:100dvh;margin:0 auto;padding:0;border:0;background:#000;color:#fff;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#000c}
+#reglages{width:auto;max-width:none;height:auto;min-height:100%;display:flex;flex-direction:column;margin:0;padding:clamp(20px,7vh,64px) 24px 0;border-radius:0;background:none;overflow:visible}
+#reglages::after{content:none}
+#reglages:has(input:focus){box-shadow:none}
+#reglages h2{margin:0 0 18px;font-size:34px;line-height:1;font-weight:600;font-stretch:75%}
+#reglages details{border-top:1px solid #2a2a2a}
+#reglages summary{display:flex;justify-content:space-between;align-items:center;min-height:60px;font-size:20px;font-weight:700;letter-spacing:-.02em;cursor:pointer;list-style:none}
+#reglages summary::-webkit-details-marker{display:none}
+#reglages summary::after{content:"+";font-weight:400;font-size:24px}#reglages details[open]>summary::after{content:"−"}
+#reglages details[open]{padding-bottom:16px}
+#reglages label{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;color:#d0d0d0}
+#reglages select,#reglages input,#reglages label button{width:min(230px,54%);height:46px;padding:0 14px;border:0;border-radius:14px;background:#1f1f1f;color:#fff;font:inherit;font-size:16px;text-overflow:ellipsis}
+#reglages input[type=range]{padding:0;background:none;accent-color:#fff}
+#reglages input[type=checkbox]{appearance:none;flex:none;width:52px;height:32px;padding:0;border-radius:16px;background:#3a3a3a;cursor:pointer;transition:background-color .2s}
+#reglages input[type=checkbox]::before{content:"";display:block;width:26px;height:26px;margin:3px;border-radius:50%;background:#fff;transition:transform .2s,background-color .2s}
+#reglages input[type=checkbox]:checked{background:#fff}#reglages input[type=checkbox]:checked::before{transform:translateX(20px);background:#000}
+#reglages :focus-visible{outline:2px solid #fff;outline-offset:2px}
+#rg-etat{margin-top:auto;padding-top:20px;min-height:42px;color:#b5b5b5;font-size:14px}
+#reglages .actions{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0 max(18px,env(safe-area-inset-bottom));background:#000}
+#reglages .actions button{flex:1;min-height:54px;border-radius:27px;background:#262626;font-weight:700}
+#reglages .actions .fort{background:#fff;color:#000}
 /* Démo du site (npm run demo) */
 .demo{flex:none;text-align:center;font-size:11px;color:#8a8a8a}
 /* Clavier ouvert : toute la hauteur restante va à la carte */

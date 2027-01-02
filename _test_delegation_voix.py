@@ -42,6 +42,10 @@ import main2
 import catalogue
 import confiance
 import delegation_code as dc
+
+# Un PC sans aucun agent de code doit passer aussi : « claude » est annonce present, et jamais lance (_executer est faux).
+_which = dc.shutil.which
+dc.shutil.which = lambda o, *a, **k: _which(o, *a, **k) or ("claude" if o == "claude" else None)
 import notifications
 import notifications_slack
 

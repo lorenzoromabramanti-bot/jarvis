@@ -53,6 +53,9 @@ from pathlib import Path
 # mise à jour n'a rien à comparer. Il doit monter à chaque publication.
 VERSION = "1.8.0"
 
+# La page ouverte au lancement, sauf « interface_page » dans jarvis_config.json (ou les réglages).
+PAGE_PAR_DEFAUT = "cartes.html"
+
 SYSTEME = platform.system()            # 'Windows' | 'Darwin' | 'Linux'
 EST_WINDOWS = SYSTEME == "Windows"
 EST_MACOS = SYSTEME == "Darwin"
@@ -564,7 +567,7 @@ REGLAGES = (
      "getmac sur ce PC"),
     (("JARVIS_DEPOT",), False,
      "Mises à jour : dépôt GitHub (propriétaire/nom) interrogé au lancement. "
-     "Vide = aucune vérification.",
+     "Vide = le dépôt officiel ; « non » = aucune vérification.",
      "à saisir"),
     (("JARVIS_INTERFACE_DIR",), False,
      "Interface : dossier servi. Vide = frontend/ livré avec JARVIS.", "à saisir"),
