@@ -1,0 +1,34 @@
+name: Tournage
+on:
+  push:
+    branches: [claude/eager-dijkstra-9xqbhl]
+    paths: ['tournage/**']
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: LABSN/sound-ci-helpers@55846af113d30a2e6aa99be178b41a59ea92c759  # câble audio virtuel : le micro de Bramio
+      - name: Installer
+        run: |
+          python -c "import sys; sys.path.insert(0,'amorceur'); import amorceur as a; print(a.creer_environnement(sys.executable,'.',print)); print(a.installer_dependances('.'))"
+          venv\Scripts\python.exe -m pip install -q imageio-ffmpeg
+          Copy-Item .env.example .env
+          Add-Content .env "`nJARVIS_ACCESS_TOKEN=essai-sans-valeur"
+          Set-DisplayResolution -Width 1280 -Height 1024 -Force
+      - name: Filmer
+        run: venv\Scripts\python.exe tournage\filmer.py
