@@ -26,10 +26,10 @@ Ouvre l'adresse dans Safari, puis **Partager → Sur l'écran d'accueil**. Plein
 l'app : inutile de télécharger Xcode.
 
 1. Sur GitHub, onglet **Actions → App iPhone**, ouvre la dernière exécution et télécharge **Bramio-iPhone** ;
-   décompresse pour avoir `JARVIS.ipa`.
+   décompresse pour avoir `Bramio.ipa`.
 2. Dans WSL, installe `usbmuxd` et xtool, et relie l'iPhone en USB :
    [guide officiel](https://xtool.sh/documentation/xtooldocs/installation-linux). Les étapes Swift et Xcode ne servent pas.
-3. `xtool auth login`, puis `xtool install JARVIS.ipa`.
+3. `xtool auth login`, puis `xtool install Bramio.ipa`.
 4. Sur l'iPhone : Réglages → Général → VPN et gestion de l'appareil → faire confiance. Puis ouvre Bramio et écris
    l'adresse du PC.
 

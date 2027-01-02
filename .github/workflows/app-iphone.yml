@@ -1,5 +1,5 @@
 # Construit l'app iPhone avec xtool sur un Mac de GitHub : pas besoin d'Xcode à la maison.
-# L'app n'est pas signée : « xtool install JARVIS.ipa » la signe avec ton compte Apple (voir ios/README.md).
+# L'app n'est pas signée : « xtool install Bramio.ipa » la signe avec ton compte Apple (voir ios/README.md).
 name: App iPhone
 on:
   push:
@@ -32,5 +32,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Bramio-iPhone
-          path: ios/xtool/JARVIS.ipa
+          path: ios/xtool/Bramio.ipa
           if-no-files-found: error

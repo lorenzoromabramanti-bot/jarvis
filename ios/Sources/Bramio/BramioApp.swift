@@ -17,7 +17,7 @@ func lienCartes(_ saisie: String) -> URL? {
 }
 
 @main
-struct JARVISApp: App {
+struct BramioApp: App {
     @AppStorage("adresse") private var adresse = ""
     @State private var panne: String?
     @State private var essai = 0

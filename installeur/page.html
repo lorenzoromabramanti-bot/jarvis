@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="sombre">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <title>Configuration de Bramio</title>
@@ -54,9 +54,6 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
 // La phrase des garde-fous se compare des deux côtés de la même façon.
 const normal = (s) => String(s ?? "").trim().toLowerCase().normalize("NFD").replace(/\p{Mn}/gu, "");
 
-// Thème de l'Orbe de verre : clair le jour, sombre le soir, même règle que le HUD.
-const heure = new Date().getHours();
-document.documentElement.dataset.theme = heure >= 7 && heure < 20 ? "clair" : "sombre";
 
 // Un appel à Python qui ne casse jamais la page : en cas d'erreur, null et
 // un message en bas de la fenêtre, au lieu d'un bouton grisé pour toujours.
