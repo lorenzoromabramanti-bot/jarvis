@@ -52,7 +52,7 @@ from pathlib import Path
 #
 # Un numéro de version n'est pas décoratif : sans lui, la vérification de
 # mise à jour n'a rien à comparer. Il doit monter à chaque publication.
-VERSION = "1.9.1"
+VERSION = "1.10.0"
 
 # La page ouverte au lancement, sauf « interface_page » dans jarvis_config.json (ou les réglages).
 PAGE_PAR_DEFAUT = "cartes.html"
