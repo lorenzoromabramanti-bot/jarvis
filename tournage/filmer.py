@@ -46,12 +46,16 @@ for n, t in (("1", "Bramio, pourquoi mon PC rame ?"), ("2", "Oui.")):
     subprocess.run([FF, "-y", "-loglevel", "error", "-i", f"{n}.mp3", "-af", "adelay=250:all=1", "-ar", "48000", "-ac", "2", f"{n}.wav"], check=True)
 # Ce que la reconnaissance vocale écrit quand on dit « Bramio », avec huit voix.
 import speech_recognition as sr
+sys.path.insert(0, ICI)
+import oreille
 for voix in "fr-FR-RemyMultilingualNeural fr-FR-HenriNeural fr-FR-DeniseNeural fr-FR-EloiseNeural fr-FR-VivienneMultilingualNeural fr-CH-FabriceNeural fr-BE-GerardNeural fr-CA-AntoineNeural".split():
-    for t in ("Bramio, pourquoi mon PC rame ?", "Bramio, quelle heure est-il ?"):
+    for t in ("Bramio, pourquoi mon PC rame ?", "Bramio, quelle heure est-il ?", "Bramio, mets un minuteur de sept minutes.", "OK Bramio, quelle heure est-il ?", "Jarvis, quelle heure est-il ?"):
         try:
             asyncio.run(edge_tts.Communicate(t, voix).save("v.mp3"))
             subprocess.run([FF, "-y", "-loglevel", "error", "-i", "v.mp3", "-ar", "16000", "-ac", "1", "v.wav"], check=True)
-            with sr.AudioFile("v.wav") as a: print("VOIX", voix, "|", sr.Recognizer().recognize_google(sr.Recognizer().record(a), language="fr-FR"), flush=True)
+            with sr.AudioFile("v.wav") as a: res = sr.Recognizer().recognize_google(sr.Recognizer().record(a), language="fr-FR", show_all=True)
+            dit = oreille.nom_entendu(oreille.choisir_phrase(res)).lower()
+            print("VOIX", "OK" if re.search(r"\b(bramio|jarvis)\b", dit) else "NON", voix, "|", t, "|", [a["transcript"] for a in res["alternative"]] if res else res, flush=True)
         except Exception as e: print("VOIX", voix, "|", repr(e), flush=True)
 
 
