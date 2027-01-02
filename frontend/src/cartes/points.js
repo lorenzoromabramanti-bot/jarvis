@@ -278,9 +278,9 @@ void main(){
   else if(k>3.5&&k<4.5){a*=mix(.3,1.,face)*mix(.6,1.,lit);col=mix(vec3(.5,.5,.52),col,lit)*(.5+.6*lum);}
   else if(k>4.5&&k<5.5){a*=face;col=mix(vec3(.4,.37,.35),col,lit);}
   else if(k>5.5){float s=fract(t*(.2+1.1*r.y)+r.x); q.y-=s*1.05; a*=smoothstep(0.,.12,s)*smoothstep(1.,.8,s);}   // pluie, neige
-  // Formation : le haut se pose d'abord, le bas reste en poussière plus longtemps
+  // Formation : le haut se pose d'abord, le bas reste en poussière plus longtemps, sans tomber sur le texte
   float e=clamp((form-.32*(1.-clamp(p.y*.5+.5,0.,1.))-.16*r.x)/.52,0.,1.), o=pow(1.-e,3.);
-  q+=vec3((r.x-.5)*2.,-.35-r.z*1.3,(r.z-.5))*o; a*=smoothstep(0.,.45,e);
+  q+=vec3((r.x-.5)*2.,-.1-r.z*.45,(r.z-.5))*o; a*=smoothstep(0.,.45,e);
   // Quelques grains se détachent toujours du bas
   float w=step(.975,r.z)*step(k,.2)*step(0.,-p.y), s=fract(t*.09+r.x); q+=vec3((r.x-.5)*.5,-.55,0.)*w*s; a*=1.-w*s;
   // Départ : poussière vers le haut

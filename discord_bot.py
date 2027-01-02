@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Bot Discord (texte, commandes complètes)
+Bramio — Bot Discord (texte, commandes complètes)
 ==========================================================
 Même pipeline que la voix (traiter_reponse_ia dans main2.py), avec deux
 garde-fous que la voix n'a jamais eu besoin d'avoir : la voix suppose une
@@ -258,7 +258,7 @@ async def _quitter_vocal(message):
         await message.channel.send("Je ne suis dans aucun salon vocal.")
 
 
-# ── Depuis JARVIS (voix, HUD) plutot que depuis un message Discord ────────
+# ── Depuis Bramio (voix, HUD) plutot que depuis un message Discord ────────
 # Demande reelle de l'utilisateur, 4 fois dans jarvis_conversations.json
 # (« rejoin le salon vocal », « rejoins le salon vocal discord »...) : elle
 # partait au modele, qui ne peut rien faire. Le bot tourne sur la boucle du
@@ -304,7 +304,7 @@ async def _quitter_tout():
 
 def rejoindre_vocal_depuis_jarvis():
     r = _sur_la_boucle_du_bot(_rejoindre_utilisateur())
-    return r or "Le bot Discord n'est pas connecté : vérifie DISCORD_BOT_TOKEN dans le .env et relance JARVIS."
+    return r or "Le bot Discord n'est pas connecté : vérifie DISCORD_BOT_TOKEN dans le .env et relance Bramio."
 
 
 def quitter_vocal_depuis_jarvis():

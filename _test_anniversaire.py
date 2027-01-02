@@ -15,7 +15,7 @@ with open(a.FICHIER, "w", encoding="utf-8") as f:
 jour = datetime.date(2027, 1, 1)
 dire = lambda phrase, j=jour: a.anniversaire(phrase, j)
 
-for phrase in ("mon anniversaire est le 3 mai 2012", "Jarvis, mon anniv c'est le 03/05/2012", "Je suis né le 3 mai 2012."):
+for phrase in ("mon anniversaire est le 3 mai 2012", "Bramio, mon anniv c'est le 03/05/2012", "Je suis né le 3 mai 2012."):
     assert dire(phrase) == "C'est noté : le 3 mai 2012. Je te ferai une carte ce jour-là.", phrase
     assert lire() == {"user_name": "Alex", "anniversaire": "2012-05-03"}, phrase
 assert dire("c'est quand mon anniversaire ?") == "Le 3 mai 2012. Tu auras 15 ans dans 122 jours."

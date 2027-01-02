@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Fenêtre de l'amorceur
+Bramio — Fenêtre de l'amorceur
 ===================================
 L'interface du programme qu'on télécharge. tkinter, parce qu'il est dans la
 bibliothèque standard : cette fenêtre doit s'ouvrir avant que quoi que ce
@@ -10,18 +10,15 @@ POURQUOI ÇA NE RESSEMBLE PAS À DU TKINTER
 Aucun widget par défaut n'est utilisé tel quel. Les reliefs 3D, les gris et
 les bordures en creux sont ce qui date un installeur de vingt ans.
 
-LE STYLE DE L'ORBE DE VERRE (1.6)
-Mêmes couleurs que le HUD et l'assistant de configuration (src/verre/verre.css
-du HUD), même règle de thème : clair le jour, sombre le soir. L'amorceur est
-la première image que quelqu'un a de JARVIS. tkinter n'a ni transparence ni
-dégradé : l'orbe et les halos sont des disques empilés dont la couleur glisse
-d'une teinte à l'autre, les boutons des pilules dessinées.
+LE STYLE DES CARTES (1.9)
+Noir et blanc, comme l'interface : l'amorceur est la première image que
+quelqu'un a de Bramio. Les boutons sont des pilules dessinées.
 
 La barre de progression est dessinée sur un Canvas : ttk.Progressbar suit le
 thème du système et jurerait avec le reste.
 """
 
-import datetime
+import math
 import os
 import queue
 import sys
@@ -40,27 +37,14 @@ def melange(a, b, t):
     return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 
 
-# Les deux thèmes de l'Orbe de verre. Les couples (couleur, alpha) sont les
-# rgba() de verre.css, mélangés au fond plus bas.
-THEMES = {
-    "sombre": dict(fond="#0b0d12", texte="#e8edf5", doux="#9aa7ba", accent="#7fb8f5",
-                   sur_accent="#0b0d12", ok="#4ade80", alerte="#ffb454", refus="#ff6b6b",
-                   carte=("#ffffff", 0.07), bord=("#ffffff", 0.14), champ=("#000000", 0.25),
-                   halo=("#2dd4bf", 0.36), halo2=("#8b5cf6", 0.28),
-                   orbe=("#c9e0fa", "#5e8dc4", "#233e66", "#101b2e"), reflet=0.55),
-    "clair": dict(fond="#eef2f7", texte="#0e1726", doux="#4a5a70", accent="#1f6fc4",
-                  sur_accent="#ffffff", ok="#15803d", alerte="#b45309", refus="#dc2626",
-                  carte=("#ffffff", 0.8), bord=("#0e1726", 0.12), champ=("#ffffff", 1.0),
-                  halo=("#2dd4bf", 0.24), halo2=("#8b5cf6", 0.14),
-                  orbe=("#ffffff", "#e4effb", "#bcd5f0", "#8fb4e0"), reflet=0.9),
-}
-# Même règle que le HUD en mode « auto » : clair de 7 h à 20 h.
-_T = THEMES["clair" if 7 <= datetime.datetime.now().hour < 20 else "sombre"]
+# Le noir et blanc de Bramio (frontend/src/cartes/cartes.css). Les couples (couleur, alpha) sont mélangés au fond.
+_T = dict(fond="#000000", texte="#ffffff", doux="#a5a5a5", accent="#ffffff", sur_accent="#000000",
+          ok="#7fd6a0", alerte="#ffb454", refus="#ff8f86", carte=("#ffffff", 0.09), bord=("#ffffff", 0.17),
+          champ=("#ffffff", 0.06))
 
 FOND, TEXTE, SOURDINE, ACCENT = _T["fond"], _T["texte"], _T["doux"], _T["accent"]
 SUR_ACCENT, OK, ALERTE, REFUS = _T["sur_accent"], _T["ok"], _T["alerte"], _T["refus"]
 FOND_CARTE, BORD, CHAMP = (melange(FOND, *_T[k]) for k in ("carte", "bord", "champ"))
-HALO, HALO2 = melange(FOND, *_T["halo"]), melange(FOND, *_T["halo2"])
 
 POLICE      = ("Segoe UI", 10)
 POLICE_GRAS = ("Segoe UI", 10, "bold")
@@ -81,32 +65,17 @@ def pilule(c, x0, y0, x1, y1, fond, bord=None):
         c.create_rectangle(a0 + r, b0, a1 - r, b1, fill=couleur, outline="")
 
 
-def orbe(c, cx, cy, r, pas=36):
-    """Le logo : le dégradé radial de l'orbe, décentré en haut à gauche
-    (34 %, 28 % comme dans verre.css), fait de disques empilés du bord
-    sombre au point lumineux. Chaque disque reste dans l'orbe : le point
-    lumineux est à 0,54 r du centre."""
-    hx, hy = cx - 0.32 * r, cy - 0.44 * r
-    arrets, teintes = (0.0, 0.28, 0.66, 1.0), _T["orbe"]
-    for i in range(pas, 0, -1):
-        t = i / pas
-        k = next(j for j in (1, 2, 3) if t <= arrets[j])
-        couleur = melange(teintes[k - 1], teintes[k], (t - arrets[k - 1]) / (arrets[k] - arrets[k - 1]))
-        x, y, rr = hx + (cx - hx) * t, hy + (cy - hy) * t, r * t
-        c.create_oval(x - rr, y - rr, x + rr, y + rr, fill=couleur, outline="")
-    c.create_oval(cx - 0.58 * r, cy - 0.72 * r, cx + 0.02 * r, cy - 0.44 * r,
-                  fill=melange(teintes[0], "#ffffff", _T["reflet"]), outline="")
-    # Le liseré de verre (--orbe-bord) : sans lui, l'orbe claire se perd sur le fond clair.
-    c.create_oval(cx - r, cy - r, cx + r, cy + r, outline=melange(FOND, ACCENT, 0.55), width=1)
-
-
-def halo(c, cx, cy, rx, ry, couleur, pas=28):
-    """Lueur douce : ellipses empilées, du fond (dehors) à la couleur (dedans).
-    Le bord extérieur EST le fond : aucune ligne visible là où le Canvas s'arrête."""
-    for i in range(pas):
-        t = i / pas
-        c.create_oval(cx - rx * (1 - t), cy - ry * (1 - t), cx + rx * (1 - t), cy + ry * (1 - t),
-                      fill=melange(FOND, couleur, t), outline="")
+def orbe(c, cx, cy, r, points=90):
+    """Le logo : une sphère de points, éclairée d'en haut à gauche (docs/images/logo-bramio-icone.svg)."""
+    for i in range(points):
+        y = 1 - 2 * (i + .5) / points
+        rayon, a = math.sqrt(1 - y * y), i * 2.399963
+        x, z = rayon * math.cos(a), rayon * math.sin(a)
+        if z < 0:
+            continue
+        lumiere = max(0, -.45 * x - .5 * y + .74 * z)
+        t = r * .115 * (.35 + .9 * lumiere)
+        c.create_oval(cx + x * r - t, cy + y * r - t, cx + x * r + t, cy + y * r + t, fill=TEXTE, outline="")
 
 
 class Bouton(tk.Canvas):
@@ -168,7 +137,7 @@ class Barre(tk.Canvas):
 class Fenetre:
     def __init__(self):
         self.racine = tk.Tk()
-        self.racine.title("Installation de J.A.R.V.I.S")
+        self.racine.title("Installation de Bramio")
         self.racine.configure(bg=FOND)
         self.racine.geometry("720x520")
         self.racine.resizable(False, False)
@@ -190,24 +159,17 @@ class Fenetre:
 
     # ── Construction ────────────────────────────────────────────────────
     def _construire(self):
-        # En-tête : halo teal en haut à droite, comme l'Orbe ; l'orbe en logo.
         haut = tk.Canvas(self.racine, bg=FOND, height=86, highlightthickness=0)
         haut.pack(fill="x")
-        halo(haut, 720, 0, 340, 86, HALO)
-        # L'ombre bleue de l'orbe (box-shadow de verre.css) : sans elle, l'orbe
-        # claire se perd sur le fond clair.
-        halo(haut, 34 + 15, 47, 31, 31, melange(FOND, ACCENT, 0.45), pas=16)
-        orbe(haut, 34 + 15, 44, 15)
-        haut.create_text(34 + 42, 35, text="JARVIS", anchor="w", fill=TEXTE,
+        orbe(haut, 34 + 16, 44, 18)
+        haut.create_text(34 + 42, 35, text="Bramio", anchor="w", fill=TEXTE,
                          font=("Segoe UI", 13, "bold"))
         haut.create_text(34 + 42, 55, text="Assistant vocal de bureau", anchor="w",
                          fill=SOURDINE, font=PETITE)
 
-        # Pied : halo violet en bas à gauche, les boutons à droite.
         bas = tk.Canvas(self.racine, bg=FOND, height=72, highlightthickness=0)
         bas.pack(fill="x", side="bottom")
         bas.pack_propagate(False)
-        halo(bas, 0, 72, 300, 72, HALO2)
         self.bouton = Bouton(bas, "Installer", self._demarrer)
         self.bouton.pack(side="right", padx=(0, 34), pady=16)
         self.quitter = Bouton(bas, "Annuler", self._fermer, principal=False,
@@ -230,7 +192,7 @@ class Fenetre:
 
     def _ecran_accueil(self):
         self._vider()
-        self._texte("Installer JARVIS", TEXTE, TITRE)
+        self._texte("Installer Bramio", TEXTE, TITRE)
         self._texte("Ce programme télécharge la dernière version publiée, prépare son "
                     "environnement, puis ouvre l'assistant de configuration.",
                     pady=(4, 18))
@@ -269,7 +231,7 @@ class Fenetre:
             font=POLICE, highlightthickness=0, bd=0, anchor="w",
             text="Installer aussi la reconnaissance vocale")
         case.pack(anchor="w")
-        self._texte("Plusieurs gigaoctets à télécharger. Sans elle, JARVIS fonctionne au "
+        self._texte("Plusieurs gigaoctets à télécharger. Sans elle, Bramio fonctionne au "
                     "clavier et par le raccourci Ctrl+Alt+J ; seule la dictée manque.",
                     police=PETITE, padx=(24, 0))
 
@@ -294,7 +256,7 @@ class Fenetre:
         self._vider()
         self._texte("C'est installé" if ok else "L'installation a échoué",
                     TEXTE if ok else REFUS, TITRE)
-        self._texte(("JARVIS est installé dans %s.\n\nL'assistant de configuration va "
+        self._texte(("Bramio est installé dans %s.\n\nL'assistant de configuration va "
                      "s'ouvrir : il vous demandera ce que vous voulez activer." % message)
                     if ok else str(message), pady=(8, 0))
         self.bouton.texte = "Configurer" if ok else "Fermer"

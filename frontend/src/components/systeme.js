@@ -1,4 +1,4 @@
-// ── Onglet SYSTEME : JARVIS OS, applications, navigateur ancre (lot 8) ───
+// ── Onglet SYSTEME : Bramio OS, applications, navigateur ancre (lot 8) ───
 //
 // Trois vues, trois dependances externes bien distinctes — et chacune le DIT
 // quand elle manque, au lieu d'afficher un panneau vide :
@@ -7,7 +7,7 @@
 //               rien de tout ca n'existe.
 //   APPS        inventaire des applications installees (detect_apps).
 //   NAVIGATEUR  fenetre Chrome pilotee par secure_browser.py, ancrable dans
-//               la fenetre JARVIS via l'API Win32. Windows uniquement.
+//               la fenetre Bramio via l'API Win32. Windows uniquement.
 //
 // Les actions lourdes passent par les niveaux d'autorisation : installer est
 // en 7, desinstaller en 9. appel-jarvis.js gere le 428 et demande l'accord.
@@ -20,7 +20,7 @@ function ech(s) {
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// ── JARVIS OS ────────────────────────────────────────────────────────────
+// ── Bramio OS ────────────────────────────────────────────────────────────
 
 function initOs(zone) {
   zone.innerHTML = `
@@ -124,7 +124,7 @@ function initApps(zone) {
 
 function initNavigateur(zone) {
   zone.innerHTML = `
-    <div class="rg-note">Fenetre Chrome pilotee par JARVIS, ancrable dans la
+    <div class="rg-note">Fenetre Chrome pilotee par Bramio, ancrable dans la
     fenetre principale (API Win32 — Windows uniquement).</div>
     <div class="sec-barre">
       <input class="rg-input sy-url" id="nv-url" placeholder="RECHERCHE OU URL" />
@@ -164,7 +164,7 @@ function initNavigateur(zone) {
 // ── Assemblage ───────────────────────────────────────────────────────────
 
 const VUES = [
-  ['os', 'JARVIS OS', initOs],
+  ['os', 'Bramio OS', initOs],
   ['apps', 'APPLICATIONS', initApps],
   ['navigateur', 'NAVIGATEUR', initNavigateur],
 ];

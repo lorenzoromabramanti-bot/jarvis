@@ -1,22 +1,13 @@
-/* Assistant de configuration : le style. Couleurs et verre de l'Orbe de verre
-   (src/verre/verre.css du HUD). Fichier local, a cote de page.html : la page
+/* Assistant de configuration : le style, noir et blanc comme les cartes
+   (frontend/src/cartes/cartes.css). Fichier local, a cote de page.html : la page
    doit s'ouvrir sur une machine ou rien n'est installe, sans Internet. */
 
-:root[data-theme="clair"] {
-  --fond: #EEF2F7; --texte: #0E1726; --doux: #4A5A70; --carte: rgba(255, 255, 255, 0.8);
-  --bord: #FFFFFF; --trait: rgba(14, 23, 38, 0.12); --ombre: 0 18px 44px rgba(14, 23, 38, 0.08);
-  --accent: #1F6FC4; --sur-accent: #FFFFFF; --pastille: #EAF2FB; --champ: #FFFFFF;
-  --ok: #15803D; --alerte: #B45309; --refus: #DC2626;
-  --halo: rgba(45, 212, 191, 0.24); --halo2: rgba(139, 92, 246, 0.14); --reflet: rgba(255, 255, 255, 0.9);
-  --orbe: radial-gradient(circle at 34% 28%, #FFFFFF 0%, #E4EFFB 30%, #BCD5F0 66%, #8FB4E0 100%);
-}
-:root[data-theme="sombre"] {
-  --fond: #0B0D12; --texte: #E8EDF5; --doux: #9AA7BA; --carte: rgba(255, 255, 255, 0.07);
-  --bord: rgba(255, 255, 255, 0.14); --trait: rgba(255, 255, 255, 0.14); --ombre: none;
-  --accent: #7FB8F5; --sur-accent: #0B0D12; --pastille: rgba(127, 184, 245, 0.16); --champ: rgba(0, 0, 0, 0.25);
-  --ok: #4ADE80; --alerte: #FFB454; --refus: #FF6B6B;
-  --halo: rgba(45, 212, 191, 0.36); --halo2: rgba(139, 92, 246, 0.28); --reflet: rgba(255, 255, 255, 0.55);
-  --orbe: radial-gradient(circle at 34% 28%, #C9E0FA 0%, #5E8DC4 28%, #233E66 66%, #101B2E 100%);
+:root {
+  color-scheme: dark;
+  --fond: #000; --texte: #fff; --doux: #a5a5a5; --carte: #171717; --bord: #2a2a2a; --trait: #2e2e2e; --ombre: none;
+  --accent: #fff; --sur-accent: #000; --pastille: #3a3a3a; --champ: #0d0d0d;
+  --ok: #7fd6a0; --alerte: #ffb454; --refus: #ff8f86; --halo: transparent; --halo2: transparent; --reflet: transparent;
+  --orbe: url("../docs/images/logo-bramio-icone.svg") center / cover;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
@@ -33,12 +24,10 @@ a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* L'orbe : le logo de JARVIS, en petit dans l'en-tête, en grand à l'accueil */
+/* L'orbe : le logo de Bramio, en petit dans l'en-tête, en grand à l'accueil */
 .orbe {
-  position: relative; border-radius: 50%; flex: 0 0 auto; animation: respire 6s ease-in-out infinite;
-  background: radial-gradient(circle at 80% 86%, var(--halo) 0%, transparent 46%),
-              radial-gradient(circle at 16% 84%, var(--halo2) 0%, transparent 40%), var(--orbe);
-  box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.2), 0 10px 30px var(--halo);
+  position: relative; border-radius: 24%; flex: 0 0 auto;
+  background: var(--orbe);
 }
 .orbe::after {
   content: ""; position: absolute; left: 21%; top: 14%; width: 30%; height: 14%;

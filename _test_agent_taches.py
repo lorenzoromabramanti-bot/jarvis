@@ -71,7 +71,7 @@ print("  OK  date du jour et consignes dans le prompt ; tâche vide refusée")
 # 6. « Mission : » lance l'agent ; une conversation sur le mot « mission » non.
 em = at.extraire_mission
 assert em("Mission : regarde mes devoirs") == "regarde mes devoirs"
-assert em("Jarvis, mission: lis mes notes") == "lis mes notes"
+assert em("Bramio, mission: lis mes notes") == "lis mes notes"
 assert em("nouvelle mission regarde la météo demain") == "regarde la météo demain"
 for phrase in ("quelle est ta mission ?", "mission impossible est un bon film", "missions du jour", "mission: ok", None):
     assert em(phrase) is None, phrase

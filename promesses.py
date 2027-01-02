@@ -15,11 +15,11 @@ MOMENT = re.compile(
     r"|(?P<soir>\bce soir)\b|(?P<aprem>\bcet apr[eè]s[- ]midi)\b|(?P<tantot>\btout [aà] l['’ ]heure)\b"
     r"|(?P<repas>\bapr[eè]s (?:manger|le repas|le d[iî]ner))\b"
     r"|(?<!\w)[aà] (?P<h>[01]?\d|2[0-3]) ?(?:h|heures?)(?: ?(?P<m>[0-5]\d))?(?!\w)", re.I)
-DEBUT = re.compile(r"^(?:(?:jarvis|ok|bon|alors|oui|promis|allez)[ ,]+)*(?P<corps>j(?:e |['’]).+)$", re.I)
+DEBUT = re.compile(r"^(?:(?:bramio|jarvis|ok|bon|alors|oui|promis|allez)[ ,]+)*(?P<corps>j(?:e |['’]).+)$", re.I)
 FUTUR = re.compile(r"^j(?:e |['’])(?:(?:te )?promets|vais \w+(?:er|ir|re)\b|dois \w+(?:er|ir|re)\b"
                    r"|(?:me |m['’]|le |la |les |l['’]|te )?\w+rai\b)", re.I)
 NON = re.compile(r"\?|\b(?:ne|pas|jamais|si|peut[- ]être)\b|\bn['’]", re.I)
-OUBLIE = re.compile(r"^(?:jarvis[ ,]+)?(?:oublie (?:[çc]a|la promesse|ma promesse)|annule (?:la|ma) promesse)$", re.I)
+OUBLIE = re.compile(r"^(?:(?:bramio|jarvis)[ ,]+)?(?:oublie (?:[çc]a|la promesse|ma promesse)|annule (?:la|ma) promesse)$", re.I)
 
 
 def _quand(m, maintenant):
@@ -58,7 +58,7 @@ def analyser(texte, maintenant):
 
 
 def repondre(texte, maintenant, charger, sauver):
-    """La réponse de JARVIS si la phrase est une promesse (ou « oublie ça » juste après), sinon None."""
+    """La réponse de Bramio si la phrase est une promesse (ou « oublie ça » juste après), sinon None."""
     if OUBLIE.match(texte.strip().rstrip(".! ")):
         rappels = charger().get("reminders", [])
         miennes = [r for r in rappels if r.get("promesse") and not r.get("triggered")]
@@ -88,7 +88,7 @@ def phrase_rappel(r, nom):
 if __name__ == "__main__":
     n = dt.datetime(2026, 12, 4, 16, 0)
     assert analyser("Je ferai mes maths ce soir.", n) == ("Je ferai mes maths ce soir", dt.datetime(2026, 12, 4, 18, 0))
-    assert analyser("Jarvis, ce soir je vais réviser l'anglais", n)[1].hour == 18
+    assert analyser("Bramio, ce soir je vais réviser l'anglais", n)[1].hour == 18
     assert analyser("je rangerai ma chambre demain matin", n)[1] == dt.datetime(2026, 12, 5, 8, 0)
     assert analyser("je dois appeler mamie dans 20 minutes", n)[1] == dt.datetime(2026, 12, 4, 16, 20)
     assert analyser("je finirai mon exposé à 17h30", n)[1] == dt.datetime(2026, 12, 4, 17, 30)

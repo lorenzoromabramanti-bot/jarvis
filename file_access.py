@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Lecture / écriture de fichiers, sous liste blanche
+Bramio — Lecture / écriture de fichiers, sous liste blanche
 ================================================================
 
 `file_manager.py` sait déjà lister, créer un dossier, renommer, déplacer et

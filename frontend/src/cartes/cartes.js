@@ -1,5 +1,5 @@
-// Interface « cartes » de JARVIS : une sphère, puis une grande carte par réponse. Même pont que orbe.js :
-// /api/events (SSE), /api/chat, appelerJarvis. Une carte ne montre que ce que JARVIS a vraiment répondu.
+// Interface « cartes » de Bramio : une sphère, puis une grande carte par réponse. Même pont que orbe.js :
+// /api/events (SSE), /api/chat, appelerJarvis. Une carte ne montre que ce que Bramio a vraiment répondu.
 // Données externes : textContent uniquement, jamais innerHTML.
 import { appelerJarvis } from '../components/appel-jarvis.js';
 import { brancherReglages } from '../components/formulaire-reglages.js';
@@ -68,7 +68,7 @@ function carte({ fond, encre = '#fff', genre = '', obj, pose = () => ({}) }) {
     el.querySelector('.acts').replaceChildren(...actions.map(([nom, faire, classe = '']) => Object.assign(document.createElement('button'), { type: 'button', textContent: nom, onclick: faire, className: classe })));
     if (c === active) { $('#live').textContent = `${gros}. ${petit}`; reveiller(); }
   };
-  // Nouveau texte de JARVIS alors que cette carte est à l'écran : vrai si elle l'a pris
+  // Nouveau texte de Bramio alors que cette carte est à l'écran : vrai si elle l'a pris
   c.suite = (texte) => {
     if (Date.now() - c.recu > SUITE) return false;
     c.dire(`${c.texte}\n\n${texte}`); return true;
@@ -97,7 +97,7 @@ function cartePrix([p, v]) {
   c.dire(euros(v - gain), `tu économises ${euros(gain)}`); return c;
 }
 
-// La lampe ne change qu'avec la réponse de JARVIS : s'il échoue, elle reste comme elle était.
+// La lampe ne change qu'avec la réponse de Bramio : s'il échoue, elle reste comme elle était.
 const ampoule = () => carte({ ...CREME, obj: shape('bulb'), pose: balance(0.5, 0.12) });
 function repondreLampe(c, allumer, reponse) {
   const rate = estEchec(reponse) || demandeOui(reponse);
@@ -108,7 +108,7 @@ function demanderLampe({ allumer, quoi }, phrase) {
   const c = ampoule(); c.lumiere = c.cible = +!allumer;
   c.dire(`${allumer ? 'Allumer' : 'Éteindre'} ${quoi} ?`, 'confirmation avant action',
     [allumer ? 'Allumer' : 'Éteindre', () => {
-      c.dire('Un instant…', 'JARVIS s’en occupe');
+      c.dire('Un instant…', 'Bramio s’en occupe');
       c.suite = (r) => { c.suite = () => false; repondreLampe(c, allumer, r); return true; };
       envoyerDiscret(phrase, c);
     }],
@@ -118,10 +118,10 @@ function demanderLampe({ allumer, quoi }, phrase) {
 
 // Fonction éteinte sur cette installation : on propose de l'allumer, puis on refait la demande
 function carteActiver(titre, refaire) {
-  const c = carteErreur('L’activer ?', `« ${titre} » est éteint sur ce JARVIS`);
+  const c = carteErreur('L’activer ?', `« ${titre} » est éteint sur ce Bramio`);
   const memeTitre = (x) => x.titre.replace(/\u00a0/g, ' ') === titre;
   const activer = async () => {
-    c.dire('Un instant…', 'JARVIS s’en occupe');
+    c.dire('Un instant…', 'Bramio s’en occupe');
     try {
       const { capacites = [] } = await appelerJarvis('get_catalogue'); const voulue = capacites.find(memeTitre);
       if (!voulue) throw new Error('fonction introuvable');
@@ -131,11 +131,11 @@ function carteActiver(titre, refaire) {
       if (c === active) refaire();
     } catch (e) { c.dire('Pas activé.', e.message); }
   };
-  c.dire('L’activer ?', `« ${titre} » est éteint sur ce JARVIS`, ['Activer', activer], ['Non merci', recommencer]);
+  c.dire('L’activer ?', `« ${titre} » est éteint sur ce Bramio`, ['Activer', activer], ['Non merci', recommencer]);
   c.suite = () => false; return c;
 }
 
-/* ---------- quiz : JARVIS pose, corrige et compte (revisions.py) ; ici on montre et on touche ---------- */
+/* ---------- quiz : Bramio pose, corrige et compte (revisions.py) ; ici on montre et on touche ---------- */
 let quiz = null;               // la carte du quiz en cours
 function carteQuiz() {
   const c = carte({ fond: '', genre: 'quiz', obj: shape('ask'), pose: (t) => ({ rot: 0.4 * sin(t * 0.7 + 0.4), tilt: 0.05, amb: 0.34, px: 1.3 }) });
@@ -143,7 +143,7 @@ function carteQuiz() {
   const arreter = ['Arrêter', () => envoyerDiscret('stop révision', c), 'petit'];
   c.repondre = (texte) => {
     c.el.querySelectorAll('.acts button').forEach((b) => { b.disabled = true; });
-    c.el.querySelector('.sub').textContent = 'JARVIS corrige…'; envoyerDiscret(texte, c);
+    c.el.querySelector('.sub').textContent = 'Bramio corrige…'; envoyerDiscret(texte, c);
   };
   const poser = (d) => {
     teinte('#ffd94d', '#1c1600', shape('relief', String(d.numero), [0.62, 0.34, 0.02]));
@@ -154,10 +154,10 @@ function carteQuiz() {
   const noter = (d) => {
     const reste = d.total - d.score; if (quiz === c) quiz = null;
     teinte('#ffd94d', '#1c1600', shape('relief', String(d.score), [0.62, 0.34, 0.02]));
-    c.dire(`${d.score} sur ${d.total}`, reste ? 'JARVIS garde tes erreurs pour te les reposer' : 'sans faute, tu es prêt', ...(reste ? [['Revoir mes erreurs', () => envoyer('révise mes erreurs')]] : []));
+    c.dire(`${d.score} sur ${d.total}`, reste ? 'Bramio garde tes erreurs pour te les reposer' : 'sans faute, tu es prêt', ...(reste ? [['Revoir mes erreurs', () => envoyer('révise mes erreurs')]] : []));
   };
   c.montrerQuiz = (d) => {
-    c.muet = true;                                                        // JARVIS dit aussi la question en texte : déjà à l'écran
+    c.muet = true;                                                        // Bramio dit aussi la question en texte : déjà à l'écran
     if (d.arret) { if (quiz === c) quiz = null; c.dire('À plus tard.', 'ton quiz est gardé', ['Le reprendre', () => envoyer('reprends la révision')]); return; }
     const suite = () => (d.question ? poser(d) : noter(d));
     if (d.cours) { teinte('#ffd94d', '#1c1600', shape('ask')); c.dire(propre(d.cours), '', ['Passer au quiz', suite], arreter); return; }
@@ -182,15 +182,15 @@ function recevoirQuiz(d) {
   montrer(quiz, remplace);
 }
 
-/* ---------- cartes remplies par des données de JARVIS : météo, devoirs, anniversaire ---------- */
-// `preparer` lit les données et rend la carte. Ce que JARVIS dit pendant ce temps (demande faite au micro) est
+/* ---------- cartes remplies par des données de Bramio : météo, devoirs, anniversaire ---------- */
+// `preparer` lit les données et rend la carte. Ce que Bramio dit pendant ce temps (demande faite au micro) est
 // gardé : si la lecture échoue, c'est sa phrase qu'on montre.
 let silence = 0; let dite = '';
 async function avecDonnees(texte, preparer, auMicro = false) {
   reflechir(texte); const mien = run; silence = mien; dite = ''; let c;
   try { c = await preparer(); c.suite = () => auMicro && Date.now() - c.recu < SUITE; } catch (e) {
     const eteinte = fonctionEteinte(propre(e.message));
-    c = eteinte ? carteActiver(eteinte, () => avecDonnees(texte, preparer)) : dite ? carteTexte(texte, dite) : carteErreur('JARVIS ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => avecDonnees(texte, preparer)]);
+    c = eteinte ? carteActiver(eteinte, () => avecDonnees(texte, preparer)) : dite ? carteTexte(texte, dite) : carteErreur('Bramio ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => avecDonnees(texte, preparer)]);
   }
   if (silence === mien) silence = 0;
   if (mien === run) montrer(c);
@@ -233,7 +233,7 @@ async function carteDevoirs() {
 // La musique de la maison (Home Assistant). Le disque ne tourne que si ça joue vraiment.
 async function carteMusique() {
   const r = await appelerJarvis('ha_get_states');
-  if (!r.states?.length) return carteErreur('Maison pas reliée.', 'la musique passe par Home Assistant, à régler sur ce JARVIS');
+  if (!r.states?.length) return carteErreur('Maison pas reliée.', 'la musique passe par Home Assistant, à régler sur ce Bramio');
   let angle = 0; let avantT = 0; let vitesse = 0; let lecteur = null;
   const c = carte({ fond: '#ffb995', encre: '#2a0f05', genre: 'musique', obj: shape('vinyl'), pose: (t) => {
     vitesse += ((lecteur?.state === 'playing' ? 2.1 : 0) - vitesse) * min(1, (t - avantT) * 2.5); angle -= (t - avantT) * vitesse; avantT = t;
@@ -269,7 +269,7 @@ function carteVoiture() {
   montrerPeinture(); c.suite = () => false; return c;
 }
 
-/* ---------- anniversaire : la date est dans les réglages de JARVIS (tools/anniversaire.py) ---------- */
+/* ---------- anniversaire : la date est dans les réglages de Bramio (tools/anniversaire.py) ---------- */
 function carteAnniv({ age, cestLeJour, prenom }) {
   const c = carte({ fond: '#35162f', obj: shape('cake', age), pose: (t) => ({ rot: t * 0.16, tilt: 0.34, amb: 0.42, px: 1.25 }) });
   const qui = prenom && prenom !== 'Monsieur' ? `, ${prenom}` : '';
@@ -294,11 +294,11 @@ async function feter() {
     if (!a?.cestLeJour || vue() || app.classList.contains('talk')) return;
     try { localStorage.setItem(cle, '1'); } catch { /* stockage refusé : elle reviendra à la prochaine ouverture */ }
     run += 1; bulle(''); montrer(carteAnniv(a));
-  } catch { /* JARVIS pas encore prêt : prochaine ouverture */ }
+  } catch { /* Bramio pas encore prêt : prochaine ouverture */ }
 }
 document.addEventListener('visibilitychange', feter);
 
-/* ---------- minuteur : il tourne dans JARVIS, ici on l'affiche ---------- */
+/* ---------- minuteur : il tourne dans Bramio, ici on l'affiche ---------- */
 let minuteur = null;
 const reste = () => { const n = max(0, Math.ceil((minuteur.fin - Date.now()) / 1000)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 function carteMinuteur(duree) {
@@ -323,7 +323,7 @@ function battre() {
   if (minuteur.c !== active && minuteur.c !== enRoute) noter(`Minuteur ${reste()}`);   // carte partie : le temps reste visible en bas
 }
 
-/* ---------- code : proposition de JARVIS, travail en cours, puis le diff ---------- */
+/* ---------- code : proposition de Bramio, travail en cours, puis le diff ---------- */
 let codeDemande = false;
 function carteCode(genre = '') {
   const c = carte({ fond: '#16233d', genre: `code ${genre}` });
@@ -348,11 +348,11 @@ function carteResultatCode({ projet, succes, changements = [], diff = '', phrase
   }), pre);
   const n = changements.length;
   c.dire(succes ? (n ? `${n} fichier${n > 1 ? 's' : ''}` : 'Rien changé') : 'Échec', propre(phrase));
-  c.suite = () => Date.now() - c.recu < SUITE;                            // JARVIS dit ensuite la même phrase à voix haute
+  c.suite = () => Date.now() - c.recu < SUITE;                            // Bramio dit ensuite la même phrase à voix haute
   return c;
 }
 
-/* ---------- réponses de JARVIS ---------- */
+/* ---------- réponses de Bramio ---------- */
 const ouiNon = () => [['Oui', () => envoyer('oui')], ['Non', () => envoyer('non')]];
 function carteReponse(demande, reponse) {
   const eteinte = fonctionEteinte(reponse);
@@ -377,7 +377,7 @@ function recevoir(brut) {
   if (silence === run) { dite = dite ? `${dite}\n\n${texte}` : texte; return; }   // une carte de données arrive
   if (enRoute) { enRoute.suite(texte); return; }
   if (!reflexion && active?.suite(texte)) return;
-  if (!reflexion) { run += 1; bulle(''); }                                // JARVIS parle de lui-même
+  if (!reflexion) { run += 1; bulle(''); }                                // Bramio parle de lui-même
   montrer(carteReponse(reflexion ? demande : '', texte));
 }
 
@@ -396,7 +396,7 @@ function reflechir(texte) {
   ranger(); bulle(texte); noter('');
   app.classList.add('talk', 'wait'); reflexion = performance.now(); reveiller();
   clearTimeout(tropLong);
-  tropLong = setTimeout(() => montrer(carteErreur('Toujours pas de réponse.', 'JARVIS n’a rien renvoyé depuis 90 secondes', ['Réessayer', () => envoyer(texte)])), PATIENCE);
+  tropLong = setTimeout(() => montrer(carteErreur('Toujours pas de réponse.', 'Bramio n’a rien renvoyé depuis 90 secondes', ['Réessayer', () => envoyer(texte)])), PATIENCE);
 }
 // remplace : la carte affichée devient celle-ci, sans passer dans la pile
 async function montrer(c, remplace = false) {
@@ -412,7 +412,7 @@ async function montrer(c, remplace = false) {
   $('#live').textContent = c.el.querySelector('.txt').innerText; reveiller();
 }
 function recommencer() {
-  if (quiz) { quiz = null; poster('stop révision').catch(() => {}); }      // sinon JARVIS prendrait la suite pour des réponses
+  if (quiz) { quiz = null; poster('stop révision').catch(() => {}); }      // sinon Bramio prendrait la suite pour des réponses
   run += 1; reflexion = 0; clearTimeout(tropLong); enRoute?.el.remove(); enRoute = null;
   partir(vieille); partir(active); vieille = active = null;
   app.classList.remove('talk', 'wait'); $('#live').textContent = ''; bougerOrbe(0, 900);
@@ -420,7 +420,7 @@ function recommencer() {
 let oubli = 0;
 function noter(s, ms = 0) { clearTimeout(oubli); $('#etat').textContent = s; if (ms) oubli = setTimeout(() => { $('#etat').textContent = ''; }, ms); }
 
-/* ---------- parler à JARVIS ---------- */
+/* ---------- parler à Bramio ---------- */
 async function poster(texte) {
   dernierEnvoi = texte;
   const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: texte }) });
@@ -429,11 +429,11 @@ async function poster(texte) {
 async function envoyer(texte) {
   reflechir(texte); const mien = run;
   try { await poster(texte); } catch (e) {
-    if (mien === run) montrer(carteErreur('JARVIS ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => envoyer(texte)]));
+    if (mien === run) montrer(carteErreur('Bramio ne répond pas.', `vérifie qu’il est lancé (${e.message})`, ['Réessayer', () => envoyer(texte)]));
   }
 }
 async function envoyerDiscret(texte, c) {          // un bouton de la carte : pas de nouvelle carte
-  try { await poster(texte); } catch (e) { c.dire('JARVIS ne répond pas.', `rien n’a changé (${e.message})`); }
+  try { await poster(texte); } catch (e) { c.dire('Bramio ne répond pas.', `rien n’a changé (${e.message})`); }
 }
 function preparerDonnees(texte) {
   const meteo = lireMeteo(texte);
@@ -451,7 +451,7 @@ function demander(texte) {
 }
 $('#form').addEventListener('submit', (e) => { e.preventDefault(); const t = input.value.trim(); if (t) demander(t); });
 $('#again').addEventListener('click', recommencer);
-// Sur le PC, l'oreille de JARVIS prend la prochaine phrase. Ailleurs (téléphone), elle écouterait la maison :
+// Sur le PC, l'oreille de Bramio prend la prochaine phrase. Ailleurs (téléphone), elle écouterait la maison :
 // c'est le navigateur qui écoute, et sinon le micro du clavier.
 const surLePC = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 async function ecouterPC() {
@@ -494,16 +494,16 @@ $('#sug').append(...['Minuteur 7 minutes', 'Éteins le salon', 'Météo', 'Ma mu
 $('#jour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 const flux = new EventSource('/api/events');
-flux.onerror = () => noter('JARVIS ne répond pas, je réessaie…');
+flux.onerror = () => noter('Bramio ne répond pas, je réessaie…');
 flux.onmessage = (message) => {
   let d; try { d = JSON.parse(message.data); } catch { return; }
-  if (d.type === 'connected') { if ($('#etat').textContent.startsWith('JARVIS ne')) noter(''); return; }
+  if (d.type === 'connected') { if ($('#etat').textContent.startsWith('Bramio ne')) noter(''); return; }
   if (d.type === 'minuteur') {
     if (d.ordre === 'set' && minuteur && minuteur.c === active && !reflexion) { minuteur.c.regler(d.duree); return; }
     if (d.ordre !== 'stop') {                                             // lancé, ou réglé quand sa carte n'est plus là
       const c = carteMinuteur(d.duree);
       if (!reflexion && !(active && active.run === run && Date.now() - active.recu < 3000)) { run += 1; bulle(''); montrer(c); }
-      else montrer(c, !reflexion);                                        // la phrase de JARVIS est arrivée avant : on la remplace
+      else montrer(c, !reflexion);                                        // la phrase de Bramio est arrivée avant : on la remplace
     } else if (minuteur) finirMinuteur('Annulé', 'minuteur arrêté');
     return;
   }
@@ -516,7 +516,7 @@ flux.onmessage = (message) => {
     if (!reflexion && !active?.attendCode) { run += 1; bulle(''); }
     montrer(carteResultatCode(d.evenement), !!active?.attendCode); return;
   }
-  // Demande entendue au micro : tapée ici, elle est déjà à l'écran (JARVIS la coupe à 200 caractères)
+  // Demande entendue au micro : tapée ici, elle est déjà à l'écran (Bramio la coupe à 200 caractères)
   if (d.type === 'open-panel' && d.panel === 'demande') {
     if (d.sub === dernierEnvoi.slice(0, 200) || (quiz && quiz === active)) return;
     const donnees = preparerDonnees(d.sub);

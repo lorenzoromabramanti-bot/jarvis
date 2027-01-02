@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Délégation de tâches de code (mission D1)
+Bramio — Délégation de tâches de code (mission D1)
 =========================================================
-JARVIS reconnaît une demande de code et sait à quel projet elle
+Bramio reconnaît une demande de code et sait à quel projet elle
 s'adresse. Ce fichier ne lance AUCUN outil externe — juste la
 détection et les vérifications de sécurité. L'exécution réelle
 (Codex → OpenCode → OpenClaw, inspiré d'un pipeline Claude Code) est la
 partie D2, plus bas.
 
 POURQUOI UN REGISTRE DE PROJETS
-JARVIS n'a pas de navigateur de fichiers en mode vocal. « Code-moi X
+Bramio n'a pas de navigateur de fichiers en mode vocal. « Code-moi X
 dans le projet Y » n'a de sens que si Y a déjà été déclaré une fois —
-sinon JARVIS devine un chemin, ce que ce dépôt refuse de faire partout
+sinon Bramio devine un chemin, ce que ce dépôt refuse de faire partout
 ailleurs (ha_resolution.py : « ne jamais deviner »).
 
 POURQUOI DES PRÉCONDITIONS SÉPARÉES DE L'EXÉCUTION
@@ -34,7 +34,7 @@ import config
 
 FICHIER_PROJETS = "projets_delegation.json"
 
-# Jamais une cible valide : le dossier d'installation de JARVIS lui-même
+# Jamais une cible valide : le dossier d'installation de Bramio lui-même
 # (un process qui modifierait son propre code source pendant qu'il tourne)
 # et la config Claude Code (~/.claude), que Claude Code, membre de la
 # chaîne, lit justement.
@@ -64,7 +64,7 @@ def _refus_cible(chemin_projet):
     None si le dossier peut servir de projet, sinon la raison du refus.
 
     Point unique, appelé à l'enregistrement, au diagnostic et à l'exécution.
-    Refusés : l'installation de JARVIS et ~/.claude ; une racine de lecteur ;
+    Refusés : l'installation de Bramio et ~/.claude ; une racine de lecteur ;
     tout dossier qui contient le profil utilisateur, Windows, Program Files
     ou ProgramData (un sous-dossier de Program Files reste permis) ; tout ce
     qui est sous Windows ; et, si JARVIS_DOSSIERS_AUTORISES est défini, tout
@@ -73,7 +73,7 @@ def _refus_cible(chemin_projet):
     brut = os.path.normcase(os.path.abspath(chemin_projet))
     reel = os.path.normcase(os.path.realpath(brut))
     if brut in _INTERDITS or reel in _INTERDITS:
-        return "cible interdite : l'installation de JARVIS elle-même"
+        return "cible interdite : l'installation de Bramio elle-même"
     if os.path.dirname(reel) == reel:
         return "cible interdite : la racine d'un lecteur"
     for d in _dossiers_systeme():
@@ -92,8 +92,8 @@ def _refus_cible(chemin_projet):
 
 # Les outils de la chaîne, dans l'ordre d'essai de executer_delegation().
 # « jarvis » = l'agent de fichiers INTEGRE (agent_fichiers.py) : aucun binaire,
-# il utilise le modele de JARVIS. Les autres sont des CLI externes, cherchees
-# sur le PATH. Demande de l'utilisateur : que JARVIS sache faire comme Claude
+# il utilise le modele de Bramio. Les autres sont des CLI externes, cherchees
+# sur le PATH. Demande de l'utilisateur : que Bramio sache faire comme Claude
 # Code SANS dependre de Claude Code.
 OUTILS_EXTERNES = ("claude", "codex", "opencode", "openclaw", "cursor-agent")
 OUTILS_CHAINE = ("jarvis",) + OUTILS_EXTERNES
@@ -306,7 +306,7 @@ def resume_changements(chemin_projet):
 
 def resumer_resultat(res, nom_projet, changements):
     """
-    La phrase que JARVIS dit une fois l'outil terminé. Ne dit JAMAIS « c'est
+    La phrase que Bramio dit une fois l'outil terminé. Ne dit JAMAIS « c'est
     fait » : l'outil a fini sans erreur, ce qui ne prouve pas que le code
     marche — personne ne l'a lancé ni testé ici.
     """
@@ -367,7 +367,7 @@ def _assurer_baseline_git(chemin_projet):
         io.open(gitignore, "w", encoding="utf-8", newline="\n").write(_GITIGNORE_DEFAUT)
     identite, env = [], dict(os.environ)
     for cle, variable, defaut in (
-            ("user.name", "GIT_AUTHOR_NAME", "JARVIS"),
+            ("user.name", "GIT_AUTHOR_NAME", "Bramio"),
             ("user.email", "GIT_AUTHOR_EMAIL", "jarvis@localhost")):
         lu = subprocess.run(["git", "-C", chemin_projet, "config", cle],
                             capture_output=True, text=True, timeout=15)
@@ -384,7 +384,7 @@ def _assurer_baseline_git(chemin_projet):
             ("git init", ["init", "-q"], 15),
             ("git add", ["add", "-A"], 60),
             ("git commit", identite + ["commit", "-q", "--allow-empty",
-                                       "-m", "Baseline avant délégation JARVIS"], 30)):
+                                       "-m", "Baseline avant délégation Bramio"], 30)):
         r = subprocess.run(["git", "-C", chemin_projet] + cmd,
                            capture_output=True, text=True, timeout=delai, env=env)
         if r.returncode != 0:
@@ -554,7 +554,7 @@ def _claude_authentique(chemin):
 
 def executer_delegation(chemin_projet, tache, modele=None, journal=None):
     """
-    Essaie, dans l'ordre : l'agent intégré de JARVIS (si `modele` est fourni),
+    Essaie, dans l'ordre : l'agent intégré de Bramio (si `modele` est fourni),
     Claude Code, Codex, OpenCode, OpenClaw, Cursor Agent — tant que les
     précédents échouent. Ne commit JAMAIS. Renvoie un dict :
         {"outil": str|None, "succes": bool, "diff": str, "sortie": str,
@@ -578,11 +578,11 @@ def executer_delegation(chemin_projet, tache, modele=None, journal=None):
                 "erreur": baseline, "baseline": baseline}
     echecs = []
 
-    # ── 0. Agent intégré de JARVIS ───────────────────────────────────────
-    # Premier essai : aucune dependance externe, c'est le modele de JARVIS qui
+    # ── 0. Agent intégré de Bramio ───────────────────────────────────────
+    # Premier essai : aucune dependance externe, c'est le modele de Bramio qui
     # travaille dans un bac a sable (agent_fichiers.py : lecture/ecriture
     # confinees au projet, pas de shell, pas de secrets). Demande de
-    # l'utilisateur : « JARVIS comme Claude Code, sans besoin de Claude Code ».
+    # l'utilisateur : « Bramio comme Claude Code, sans besoin de Claude Code ».
     if modele is not None:
         import agent_fichiers
         res = agent_fichiers.executer_agent(chemin_projet, tache, modele, journal=journal)

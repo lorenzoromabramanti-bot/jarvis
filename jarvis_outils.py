@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Boîte à outils locale (2e vague de fonctionnalités)
+Bramio — Boîte à outils locale (2e vague de fonctionnalités)
 =================================================================
 Nouvelles commandes 100 % hors-ligne (stdlib uniquement), complémentaires
 à jarvis_extras.py. Chaînées APRÈS jarvis_extras dans main2.py, donc tout

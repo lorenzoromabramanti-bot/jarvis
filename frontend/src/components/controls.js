@@ -213,7 +213,7 @@ function updateTTSButtons(selectedId) {
   });
 }
 
-// ── Selection du modele primaire JARVIS (donnees reelles) ──
+// ── Selection du modele primaire Bramio (donnees reelles) ──
 // get_available_models / set_primary_model, exactement les messages que
 // main2.py gere deja (voir server/routes/models.js) — rien d'invente.
 async function initModelSelector() {
@@ -227,7 +227,7 @@ async function initModelSelector() {
     const data = await res.json();
     renderModelButtons(container, label, data.models || [], data.preferred || '');
   } catch {
-    if (label) label.textContent = 'JARVIS UNREACHABLE';
+    if (label) label.textContent = 'Bramio UNREACHABLE';
   }
 }
 

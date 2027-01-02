@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Le micro de JARVIS est-il coupé dans Windows ? (lecture seule, pycaw)
+"""Le micro de Bramio est-il coupé dans Windows ? (lecture seule, pycaw)
 
 Le 06/11, « il ne m'entend pas » venait de là : le micro de la webcam était coupé dans Windows depuis la
 mise à jour d'un pilote, et rien ne le disait. main2.py vérifie toutes les 5 minutes et prévient une fois.
 
-07/11 : deux arrêts brutaux de JARVIS (0xc0000005 dans _ctypes, 21:57 et 22:26), chacun juste après
+07/11 : deux arrêts brutaux de Bramio (0xc0000005 dans _ctypes, 21:57 et 22:26), chacun juste après
 ce contrôle. Cause : un CoUninitialize de notre part, alors que comtypes initialise COM lui-même à
 l'import et le referme à la sortie ; des pointeurs COM gardés en cache étaient ensuite libérés sur un
 COM fermé. Reproduit le même soir : le processus de contrôle plantait (même code) dès le 1er appel.
 Donc : plus aucun CoUninitialize ici ; le processus de contrôle sort par os._exit juste après sa
 réponse (pas de libération tardive) ; et main2 passe par etat_isole() : un plantage natif, s'il en
-reste un, tue ce processus-là, jamais JARVIS.
+reste un, tue ce processus-là, jamais Bramio.
 """
 import json
 import os
@@ -84,7 +84,7 @@ def etat(index=None):
 
 def etat_isole(index=None, delai=30):
     """etat() dans un processus à part (python.exe sans fenêtre) : ce que fait main2.
-    (coupé, nom), ou (None, raison) si le contrôle échoue ou plante — JARVIS, lui, reste debout."""
+    (coupé, nom), ou (None, raison) si le contrôle échoue ou plante — Bramio, lui, reste debout."""
     python = os.path.join(os.path.dirname(sys.executable), "python.exe")
     if not os.path.exists(python):
         python = sys.executable

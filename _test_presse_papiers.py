@@ -63,7 +63,7 @@ verifier("un texte court n'est pas annoncé comme tronqué",
 
 # ── Reconnaissance vocale de la demande ──────────────────────────────────
 verifier("« traduis le presse-papiers » -> traduire",
-         pp.reconnaitre_mode("Jarvis, traduis le presse-papiers") == "traduire")
+         pp.reconnaitre_mode("Bramio, traduis le presse-papiers") == "traduire")
 verifier("accents et casse ignorés",
          pp.reconnaitre_mode("RESUME LE PRESSE-PAPIER") == "resumer")
 verifier("« corrige les fautes du presse-papiers » -> corriger",

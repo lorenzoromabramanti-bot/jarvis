@@ -25,7 +25,7 @@ SCOPES = [
     'https://www.googleapis.com/auth/drive',
     'https://www.googleapis.com/auth/gmail.readonly',
     'https://www.googleapis.com/auth/spreadsheets',
-    # calendar (et pas calendar.readonly) : JARVIS ECRIT l'emploi du temps
+    # calendar (et pas calendar.readonly) : Bramio ECRIT l'emploi du temps
     # Pronote dans un agenda dedie et le corrige quand un cours saute.
     'https://www.googleapis.com/auth/calendar'
 ]

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 r"""
-J.A.R.V.I.S — Rappels confiés au système (Planificateur de tâches)
+Bramio — Rappels confiés au système (Planificateur de tâches)
 ===================================================================
-`boucle_rappels()` dans main2.py réveille l'utilisateur tant que JARVIS
-tourne. Fermez JARVIS, redémarrez la machine : le rappel de 18h n'existe
+`boucle_rappels()` dans main2.py réveille l'utilisateur tant que Bramio
+tourne. Fermez Bramio, redémarrez la machine : le rappel de 18h n'existe
 plus. Personne n'est prévenu — c'est exactement le genre de silence que ce
 dépôt refuse.
 
 Ce module confie le rappel au SYSTÈME. Une fois posé, il se déclenche même
-si JARVIS est éteint, même après un redémarrage. Les deux mécanismes
+si Bramio est éteint, même après un redémarrage. Les deux mécanismes
 coexistent : le rappel en mémoire pour « dans dix minutes », celui-ci pour
 « demain matin » et tout ce qui traverse une extinction.
 
@@ -50,7 +50,7 @@ _MODELE_COMMANDE = (
     "-NoProfile -WindowStyle Hidden -Command "
     "\"Add-Type -AssemblyName PresentationFramework; "
     "[System.Windows.MessageBox]::Show([Text.Encoding]::UTF8.GetString("
-    "[Convert]::FromBase64String('%s')),'J.A.R.V.I.S')\""
+    "[Convert]::FromBase64String('%s')),'Bramio')\""
 )
 
 _GABARIT_XML = """<?xml version="1.0" encoding="UTF-16"?>
@@ -158,7 +158,7 @@ def construire_xml(texte, debut):
     arguments = _MODELE_COMMANDE % base64.b64encode(
         _texte_sur(texte).encode("utf-8")).decode("ascii")
     return _GABARIT_XML % {
-        "description": _xml_echap("Rappel J.A.R.V.I.S : %s" % _texte_sur(texte)),
+        "description": _xml_echap("Rappel Bramio : %s" % _texte_sur(texte)),
         "debut": debut,
         "arguments": _xml_echap(arguments, {'"': "&quot;"}),
     }
@@ -168,7 +168,7 @@ def programmer(texte, heure, date=None):
     """
     Pose un rappel dans le Planificateur de tâches. Renvoie (ok, id | raison).
 
-    Le rappel survit à la fermeture de JARVIS et au redémarrage. Il ne se
+    Le rappel survit à la fermeture de Bramio et au redémarrage. Il ne se
     répète pas : une tâche, un déclenchement.
     """
     ok, raison = disponible()
@@ -201,7 +201,7 @@ def programmer(texte, heure, date=None):
 
 
 def lister():
-    """Les rappels système posés par JARVIS. Liste vide si aucun, jamais None."""
+    """Les rappels système posés par Bramio. Liste vide si aucun, jamais None."""
     ok, _ = disponible()
     if not ok:
         return []
@@ -217,7 +217,7 @@ def lister():
 
 def analyser_query(sortie_csv):
     """
-    Les rappels JARVIS dans une sortie `schtasks /Query /FO CSV /NH`.
+    Les rappels Bramio dans une sortie `schtasks /Query /FO CSV /NH`.
 
     Séparé de l'appel système : c'est la partie qui peut se tromper, donc
     celle qui doit être vérifiable sans créer de vraie tâche.
@@ -263,7 +263,7 @@ if __name__ == "__main__":
     else:
         rappels = lister()
         if not rappels:
-            print("  aucun rappel système posé par JARVIS")
+            print("  aucun rappel système posé par Bramio")
         for r in rappels:
             print("  %-24s %s  %s" % (r["id"], r["prochaine"], r["statut"]))
     print("=" * 70)

@@ -7,7 +7,7 @@ Neuf paquets etaient importes par le code sans figurer dans
 requirements.txt. Une installation neuve suivant le README aurait echoue —
 et personne ne s'en apercevait, parce que la machine de developpement les
 avait tous depuis longtemps. Le pire, edge_tts, est importe SANS PROTECTION
-dans main2.py : son absence empeche JARVIS de demarrer.
+dans main2.py : son absence empeche Bramio de demarrer.
 
 Ce test regarde ce que le code importe VRAIMENT, pas ce qu'on croit qu'il
 importe. Trois sorties acceptables pour un module :
@@ -52,7 +52,7 @@ FACULTATIFS = {
     "winshell":  "raccourcis Windows",
     "backports": "dependance transitive de setuptools",
     "comfy_client": "module local, pas un paquet",
-    "openwakeword": "detecteur local de « Jarvis » (oreille.py), seulement avec un modele dans modeles/",
+    "openwakeword": "detecteur local de « Bramio » (oreille.py), seulement avec un modele dans modeles/",
 }
 
 
@@ -124,7 +124,7 @@ def verifier():
     print("  OK  %d modules tiers, tous declares" % len(importes))
 
     # ── Un module facultatif DOIT etre importe de facon protegee ────────
-    # Sinon son absence empeche JARVIS de demarrer, et l'excuse « c'est
+    # Sinon son absence empeche Bramio de demarrer, et l'excuse « c'est
     # facultatif » devient fausse.
     mal_protges = []
     for module in FACULTATIFS:

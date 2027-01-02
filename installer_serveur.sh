@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# JARVIS sur un petit PC Linux toujours allumé (Linux Mint, Ubuntu, Debian), sans écran ni micro.
-# À lancer depuis le dossier de JARVIS : bash installer_serveur.sh. Peut être relancé sans risque (mise à jour).
+# Bramio sur un petit PC Linux toujours allumé (Linux Mint, Ubuntu, Debian), sans écran ni micro.
+# À lancer depuis le dossier de Bramio : bash installer_serveur.sh. Peut être relancé sans risque (mise à jour).
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 ICI=$PWD
@@ -15,7 +15,7 @@ python3 -c 'import sys; sys.exit(not (3, 10) <= sys.version_info < (3, 14))' ||
 echo "== Node.js"
 NODE=$(command -v node || true)
 if [ -z "$NODE" ] || ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=12)||(a===20&&b>=19)?0:1)'; then
-  # Celui de Mint est trop vieux pour l'interface : version officielle, rangée dans le dossier de JARVIS
+  # Celui de Mint est trop vieux pour l'interface : version officielle, rangée dans le dossier de Bramio
   V=v22.24.0
   case $(uname -m) in
     x86_64) A=x64 ;;
@@ -34,7 +34,7 @@ fi
 CHEMIN=$(dirname "$NODE"):/usr/local/bin:/usr/bin:/bin
 export PATH="$(dirname "$NODE"):$PATH"
 
-echo "== Paquets de JARVIS (quelques minutes)"
+echo "== Paquets de Bramio (quelques minutes)"
 [ -x venv/bin/python ] || python3 -m venv venv
 # Sans ce qui demande un écran, un micro ou Windows
 grep -vE '^(PyAudio|pygame|pyautogui|pywebview|pystray|customtkinter|tkinterweb|screeninfo|screen-brightness|opencv|discord-ext-voice)' requirements.txt > venv/requirements-serveur.txt
@@ -69,12 +69,12 @@ print(next((p for p in range(5173, 5200) if libre(p)), ""))
 PY
 )
 [ -n "$PORT" ] || { echo "Aucun port libre entre 5173 et 5199."; exit 1; }
-[ "$PORT" = 5173 ] || echo "5173 est déjà pris par un autre programme : JARVIS prend $PORT."
+[ "$PORT" = 5173 ] || echo "5173 est déjà pris par un autre programme : Bramio prend $PORT."
 
 echo "== Démarrage automatique"
 sudo tee /etc/systemd/system/jarvis.service >/dev/null <<UNITE
 [Unit]
-Description=JARVIS
+Description=Bramio
 Wants=network-online.target
 After=network-online.target
 
@@ -97,7 +97,7 @@ echo "== Accès par Tailscale (tes appareils seulement)"
 if command -v tailscale >/dev/null && sudo tailscale serve --bg --https=5443 "http://127.0.0.1:$PORT"; then
   NOM=$(tailscale status --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))')
   echo
-  echo "JARVIS démarre (une à deux minutes la première fois). Sur ton téléphone :"
+  echo "Bramio démarre (une à deux minutes la première fois). Sur ton téléphone :"
   echo "  https://$NOM:5443/cartes.html"
 else
   echo "Tailscale n'est pas prêt. Si un lien s'affiche au-dessus, ouvre-le pour activer HTTPS, puis relance ce fichier."

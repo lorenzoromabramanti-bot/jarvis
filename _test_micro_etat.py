@@ -6,14 +6,14 @@ MICROS = [("id-real", "Microphone (Realtek(R) Audio)", False),
           ("id-cam", "Microphone (USB 2.0 Camera)", True),
           ("id-steam", "Microphone (Steam Streaming Microphone)", False)]
 assert m.choisir(MICROS, "Microphone (USB 2.0 Camera)", "id-real") == ("Microphone (USB 2.0 Camera)", True), \
-    "le micro réglé dans JARVIS, pas celui par défaut"
+    "le micro réglé dans Bramio, pas celui par défaut"
 assert m.choisir(MICROS, "Microphone (Steam Streaming Micro", "id-real")[0] == "Microphone (Steam Streaming Microphone)", \
     "nom tronqué par PyAudio"
 assert m.choisir(MICROS, "", "id-cam") == ("Microphone (USB 2.0 Camera)", True), "sans réglage : le micro par défaut"
 assert m.choisir(MICROS, "Casque Bluetooth", "id-real") == ("Microphone (Realtek(R) Audio)", False), "introuvable : défaut"
 assert m.choisir([], "", "x") == (None, None)
 # Vraie lecture, comme main2 : dans un processus à part. Le 07/11, la lecture dans le processus de
-# JARVIS l'a fait planter deux fois (0xc0000005), et la 1re version isolée plantait dès le 1er appel.
+# Bramio l'a fait planter deux fois (0xc0000005), et la 1re version isolée plantait dès le 1er appel.
 coupe, nom = m.etat_isole()
 assert coupe in (True, False, None) and isinstance(nom, str), (coupe, nom)  # None : pas de micro sur ce PC
 for _ in range(5):  # plusieurs contrôles à la suite donnent la même réponse

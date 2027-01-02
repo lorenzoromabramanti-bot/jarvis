@@ -1,4 +1,4 @@
-// ── Appel unique vers JARVIS, avec demande d'accord ──────────────────────
+// ── Appel unique vers Bramio, avec demande d'accord ──────────────────────
 //
 // Les cinq panneaux (domotique, media, quotidien, reglages, securite)
 // portaient chacun une copie identique de ce helper. Une seule copie
@@ -31,7 +31,7 @@ function demanderAccord({ type, niveau }) {
 }
 
 /**
- * @param {string} type   message JARVIS (doit etre dans la liste blanche)
+ * @param {string} type   message Bramio (doit etre dans la liste blanche)
  * @param {object} corps  champs du message
  * @throws {Error} refus, erreur reseau, ou accord refuse par l'utilisateur
  */

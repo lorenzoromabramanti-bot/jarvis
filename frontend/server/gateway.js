@@ -1,4 +1,4 @@
-// ── Adaptateur JARVIS ────────────────────────────────────────────────────
+// ── Adaptateur Bramio ────────────────────────────────────────────────────
 // Remplace la couche Gateway OpenClaw (ws://127.0.0.1:18789, protocole
 // {type:'req'|'res'|'event'} avec authentification Ed25519 par appareil) par
 // une connexion directe au WebSocket que main2.py emet deja sur :8765.
@@ -10,10 +10,10 @@
 // (/api/chat). Le WebSocket est purement cote serveur. Remplacer ce seul
 // fichier laisse donc intacts sse.js, chat.js, l'orbe et tous les panneaux,
 // et supprime au passage toute la machinerie d'auth Ed25519 qu'OpenClaw
-// exige et que JARVIS n'a pas. L'alternative (navigateur -> :8765 direct)
+// exige et que Bramio n'a pas. L'alternative (navigateur -> :8765 direct)
 // coutait plus cher et faisait perdre les panneaux SSE.
 //
-// PROTOCOLE JARVIS (main2.py) — cle "action", pas "type" :
+// PROTOCOLE Bramio (main2.py) — cle "action", pas "type" :
 //   sortant  {action:'set_state', state:'idle'|'thinking'|'speaking'|'searching'}
 //            {action:'jarvis_text', text:'...'}
 //            {action:'user_speech', text:'...'}
@@ -24,9 +24,9 @@ import fs from 'node:fs';
 import WebSocket from 'ws';
 import { broadcastEvent } from './sse.js';
 
-// Le WebSocket de JARVIS est authentifie : premier message {token}, sous 10s,
+// Le WebSocket de Bramio est authentifie : premier message {token}, sous 10s,
 // reponse auth_ok / auth_failed (comparaison a temps constant cote Python).
-// On lit le jeton depuis le .env de JARVIS plutot que de le recopier ici :
+// On lit le jeton depuis le .env de Bramio plutot que de le recopier ici :
 // une seule source pour le secret, rien a resynchroniser, rien a fuiter.
 const CHEMIN_ENV_JARVIS = process.env.JARVIS_ENV_PATH
   || 'C:/Program Files/JARVIS/.env';
@@ -40,12 +40,12 @@ function lireJeton() {
       if (m) return m[1].trim().replace(/^["']|["']$/g, '');
     }
   } catch (e) {
-    journal('lecture du .env JARVIS impossible :', e.code || e.message);
+    journal('lecture du .env Bramio impossible :', e.code || e.message);
   }
   return '';
 }
 
-// JARVIS n'a pas de notion de session : valeur de facade pour /api/status.
+// Bramio n'a pas de notion de session : valeur de facade pour /api/status.
 const SESSION_JARVIS = 'jarvis:main2:8765';
 
 // Plafond d'autonomie : tout message d'un niveau superieur exige une
@@ -58,7 +58,7 @@ const NIVEAU_AUTONOMIE = (() => {
   return Number.isFinite(n) ? Math.min(10, Math.max(0, n)) : 6;
 })();
 
-// ── Liste blanche des messages relayables vers JARVIS ─────────────────────
+// ── Liste blanche des messages relayables vers Bramio ─────────────────────
 // Le HUD doit pouvoir piloter ~30 panneaux. Ecrire une methode gwRequest
 // dediee pour chacun ne passerait pas a l'echelle ; ouvrir un passe-plat
 // generique laisserait le navigateur envoyer n'importe quel des 56 messages
@@ -66,10 +66,10 @@ const NIVEAU_AUTONOMIE = (() => {
 // av_threat_action...). Compromis : un passe-plat, mais borne a ce qui est
 // explicitement declare ici, avec la reponse attendue quand il y en a une.
 //
-// reponse: null  => JARVIS n'accuse pas reception (on resout tout de suite)
+// reponse: null  => Bramio n'accuse pas reception (on resout tout de suite)
 //
 // NIVEAU D'AUTORISATION (champ `niveau`, 1 a 10)
-// Echelle reprise de usejarvis (src/roles/authority.ts), adaptee a JARVIS :
+// Echelle reprise de usejarvis (src/roles/authority.ts), adaptee a Bramio :
 //     1-2  lecture seule
 //     3-4  ecriture et bascules reversibles
 //     5-6  commandes, reseau, controle d'appareils
@@ -100,10 +100,10 @@ const MESSAGES_AUTORISES = {
 
   // Lot 3 — securite systeme. Actions irreversibles : la confirmation est
   // exigee cote interface (liste-actions), la liste blanche ne fait que
-  // borner ce qui peut atteindre JARVIS.
+  // borner ce qui peut atteindre Bramio.
   vpn_get_countries: { niveau: 1, reponse: 'vpn_countries' },
   // 45s : vpn.get_status() lance un subprocess.run(powershell) SYNCHRONE
-  // sans timeout, directement dans le handler async de JARVIS. Le demarrage
+  // sans timeout, directement dans le handler async de Bramio. Le demarrage
   // de PowerShell coute deja plusieurs secondes. Meme famille de dette que
   // geocoder_ville (voir memoire projet).
   vpn_get_status: { niveau: 1, reponse: 'vpn_status', timeout: 45000 },
@@ -137,8 +137,8 @@ const MESSAGES_AUTORISES = {
   get_meteo: { niveau: 1, reponse: 'meteo_data', champs: ['ville'], timeout: 25000 },
 
   // Lot 10 — creation. Reponse aux questions « avec quel modele ? » de
-  // JARVIS. Ecrit un fichier (image) ou un projet (site) via des API payantes,
-  // sans rien detruire : 4 et 5. Le site arrive cote JARVIS sous la cle
+  // Bramio. Ecrit un fichier (image) ou un projet (site) via des API payantes,
+  // sans rien detruire : 4 et 5. Le site arrive cote Bramio sous la cle
   // `action`, pas `type` (protocole de main2.py, reproduit tel quel).
   generate_image_selected: { niveau: 4, reponse: null, champs: ['prompt', 'model'] },
   generate_website_selected: { niveau: 5, reponse: null, cle: 'action',
@@ -170,7 +170,7 @@ const MESSAGES_AUTORISES = {
                      champs: ['domain', 'service', 'entity_id', 'service_data'] },
 
   // Auto-diagnostic et propositions d'amelioration.
-  // Lire l'etat de JARVIS et ses propositions ne coute rien (niveau 1).
+  // Lire l'etat de Bramio et ses propositions ne coute rien (niveau 1).
   // ENVOYER une proposition lance un agent de code qui MODIFIE des fichiers
   // du disque : niveau 10, le plus haut de l'echelle. Au-dessus du plafond
   // d'autonomie quelle que soit sa valeur raisonnable, donc toujours soumis
@@ -194,8 +194,8 @@ const MESSAGES_AUTORISES = {
                            'repondre_a_id', 'confirme'] },
   etat_envoi_mail: { niveau: 1, reponse: 'envoi_mail_etat', timeout: 60000 },
 
-  // ── Lot 8 : JARVIS OS, applications, Shadowbroker ────────────────────
-  // JARVIS OS est un conteneur Docker nomme 'jarvis_os', servi sur le port
+  // ── Lot 8 : Bramio OS, applications, Shadowbroker ────────────────────
+  // Bramio OS est un conteneur Docker nomme 'jarvis_os', servi sur le port
   // 3000. Les niveaux suivent la meme echelle que le reste :
   //   lire l'etat      -> 5, car check_jarvis_os_status DEMARRE le conteneur
   //                       s'il est arrete. Ce n'est donc pas une lecture.
@@ -226,7 +226,7 @@ const MESSAGES_AUTORISES = {
 
   // Mode agent : recensement des IA de la machine. Lecture pure -> niveau 1.
   // 60s : le scan parcourt tous les processus et sonde six ports.
-  // Fonctions activables. set_capacites est au-dessus du plafond : il faut un accord explicite, et JARVIS refuse
+  // Fonctions activables. set_capacites est au-dessus du plafond : il faut un accord explicite, et Bramio refuse
   // de toute facon les fonctions sensibles sans sa phrase de confirmation (catalogue.changement_distant).
   get_catalogue: { niveau: 1, reponse: 'catalogue' },
   set_capacites: { niveau: 7, reponse: 'capacites_definies', champs: ['cles'] },
@@ -260,18 +260,18 @@ function serviceHaAutorise(domaine, service) {
   return Array.isArray(permis) && permis.includes(service);
 }
 
-// Evenements pousses par JARVIS pendant une operation longue : relayes tels
+// Evenements pousses par Bramio pendant une operation longue : relayes tels
 // quels au navigateur en SSE. Sans ca, l'interface n'aurait aucune
 // progression pendant un scan ou une desinstallation.
 const EVENEMENTS_RELAYES = new Set([
   'av_start', 'av_progress', 'av_threat_detected', 'av_complete', 'av_cancel',
   'uninstall_progress', 'uninstall_complete',
   'winget_upgrade_progress',
-  'ha_state_changed',   // diffuse par JARVIS a tous les clients apres une action
-  'show_images',        // JARVIS pousse des images apres une recherche vocale
+  'ha_state_changed',   // diffuse par Bramio a tous les clients apres une action
+  'show_images',        // Bramio pousse des images apres une recherche vocale
   'iptv_playlist_error', 'iptv_stream_ready', 'iptv_direct_stream',
   // Lot 10 — creation (images, videos, sites, prompts) : choix du modele,
-  // chargement et resultat. Ignores jusqu'ici : JARVIS disait « clique sur
+  // chargement et resultat. Ignores jusqu'ici : Bramio disait « clique sur
   // les boutons a l'ecran » et l'image annoncee n'apparaissait nulle part.
   'ask_image_model', 'close_image_model_selector',
   'ask_website_model', 'close_website_model_selector',
@@ -288,7 +288,7 @@ const REPONSES_ATTENDUES = new Set(
 
 // Correspondance des etats vers ceux que connait l'orbe du HUD.
 // 'searching' n'a pas d'equivalent : mappe sur 'thinking', le plus proche
-// visuellement (JARVIS travaille, il ne repond pas encore).
+// visuellement (Bramio travaille, il ne repond pas encore).
 const ETATS = {
   idle: 'idle',
   thinking: 'thinking',
@@ -305,12 +305,12 @@ let reconnexion = null;
 let compteurRun = 0;
 let runCourant = null;
 
-function journal(...a) { console.log('[JARVIS-WS]', ...a); }
+function journal(...a) { console.log('[Bramio-WS]', ...a); }
 
-// Correlation des requetes modele : le protocole de JARVIS n'a pas d'id de
+// Correlation des requetes modele : le protocole de Bramio n'a pas d'id de
 // requete pour get_available_models/get_agent_models, seulement un type de
 // reponse. File d'attente FIFO par type de reponse attendu, avec timeout —
-// suffisant tant qu'un seul HUD parle a JARVIS a la fois.
+// suffisant tant qu'un seul HUD parle a Bramio a la fois.
 const attenteParType = new Map();  // responseType -> [{resolve, reject, timer}]
 
 function attendreReponse(reponses, timeoutMs = 5000) {
@@ -326,7 +326,7 @@ function attendreReponse(reponses, timeoutMs = 5000) {
         const f = attenteParType.get(t);
         if (f) { const i = f.indexOf(entree); if (i >= 0) f.splice(i, 1); }
       }
-      reject(new Error('JARVIS n a pas repondu (' + types.join(' | ') + ')'));
+      reject(new Error('Bramio n a pas repondu (' + types.join(' | ') + ')'));
     }, timeoutMs);
     for (const t of types) {
       const file = attenteParType.get(t) || [];
@@ -357,17 +357,17 @@ function pousserEtat(etatJarvis) {
   const etat = ETATS[etatJarvis] || 'idle';
   broadcastEvent('agent-state:' + etat);
   // NE PAS remettre runCourant a null ici. C'etait le cas, et ca cassait le
-  // chat : le micro de JARVIS le fait passer par 'idle' en permanence entre
+  // chat : le micro de Bramio le fait passer par 'idle' en permanence entre
   // deux phrases captees. Un 'idle' parasite survenant entre l'envoi et la
   // reponse effacait le runId, pousserTexte en forgeait un nouveau, et le
   // navigateur rejetait la reponse — il ne garde que le runId qu'il a reçu
   // a l'envoi. Cote utilisateur : « TIMEOUT » au bout de 60 s alors que
-  // JARVIS avait bel et bien repondu.
+  // Bramio avait bel et bien repondu.
   // Un run se termine quand sa reponse est livree, pas sur un changement
   // d'etat : c'est pousserTexte qui le clot desormais.
 }
 
-/** Texte de JARVIS -> navigateur, dans la forme attendue par broadcastChat. */
+/** Texte de Bramio -> navigateur, dans la forme attendue par broadcastChat. */
 function pousserTexte(texte) {
   if (!onChatEvent || !texte) return;
   // Pas de run en cours = texte spontane (declenche a la voix, notification).
@@ -395,7 +395,7 @@ function connecter() {
   ws.on('open', () => {
     const jeton = lireJeton();
     if (!jeton) {
-      journal('aucun JARVIS_ACCESS_TOKEN trouve — connexion refusee cote JARVIS');
+      journal('aucun JARVIS_ACCESS_TOKEN trouve — connexion refusee cote Bramio');
       return;
     }
     authEnvoyee = true;
@@ -406,7 +406,7 @@ function connecter() {
   ws.on('message', (brut) => {
     let msg;
     try { msg = JSON.parse(brut.toString()); } catch { return; }
-    // JARVIS envoie beaucoup d'actions (meteo, vpn, obsidian...) : on ne
+    // Bramio envoie beaucoup d'actions (meteo, vpn, obsidian...) : on ne
     // traite que celles qui concernent la conversation, le reste est ignore
     // sans bruit plutot que mal interprete.
     if (msg.type === 'auth_ok') {
@@ -417,7 +417,7 @@ function connecter() {
     }
     if (msg.type === 'auth_failed') {
       pret = false;
-      journal('AUTHENTIFICATION REFUSEE — verifier JARVIS_ACCESS_TOKEN dans le .env de JARVIS');
+      journal('AUTHENTIFICATION REFUSEE — verifier JARVIS_ACCESS_TOKEN dans le .env de Bramio');
       return;
     }
     // Reponses aux requetes modele (get_available_models / get_agent_models),
@@ -426,7 +426,7 @@ function connecter() {
         || msg.type === 'agent_model_updated') {
       if (resoudreReponse(msg.type, msg)) return;
     }
-    // Fonction desactivee : JARVIS repond par ce type-la, pas par celui qu'on attend. Sans ce relais, la page
+    // Fonction desactivee : Bramio repond par ce type-la, pas par celui qu'on attend. Sans ce relais, la page
     // attendait jusqu'au delai au lieu de dire pourquoi.
     if (msg.type === 'capacite_desactivee') {
       const attendus = MESSAGES_AUTORISES[msg.demande]?.reponse;
@@ -442,9 +442,9 @@ function connecter() {
       broadcastEvent('av-threat', { threat: msg.threat, quarantineFile: msg.quarantine_file });
       return;
     }
-    // Outil declenche par le socle tools/ de JARVIS. Relaye tel quel : le
+    // Outil declenche par le socle tools/ de Bramio. Relaye tel quel : le
     // navigateur l'affiche dans la conversation, pour qu'on voie ce que
-    // JARVIS a FAIT et pas seulement ce qu'il a repondu. Le message ne
+    // Bramio a FAIT et pas seulement ce qu'il a repondu. Le message ne
     // contient jamais la reponse de l'outil, seulement son nom et sa duree.
     if (msg.type === 'tool_call') {
       broadcastEvent('tool-call', {
@@ -458,12 +458,12 @@ function connecter() {
       broadcastEvent('jarvis-event', { evenement: msg });
       return;
     }
-    // Demandes de capture. JARVIS ne capture pas lui-meme : il DEMANDE au
+    // Demandes de capture. Bramio ne capture pas lui-meme : il DEMANDE au
     // frontend, qui utilise getDisplayMedia / getUserMedia et lui renvoie une
-    // image base64. Tant que personne ne repond, la vision de JARVIS est
+    // image base64. Tant que personne ne repond, la vision de Bramio est
     // aveugle — c'etait le cas depuis que le HUD a remplace l'ancien front.
     //
-    // Noter l'incoherence du protocole cote JARVIS, reproduite telle quelle
+    // Noter l'incoherence du protocole cote Bramio, reproduite telle quelle
     // plutot que « corrigee » unilateralement : l'ecran arrive en `action`,
     // la camera en `type`.
     if (msg.type === 'request_camera_capture') {
@@ -482,9 +482,9 @@ function connecter() {
         break;
       case 'open_panel':
         // Poussee par main2.py sur « montre/ouvre/affiche le panneau
-        // scolaire ». Le navigateur ne parle jamais au WebSocket JARVIS en
+        // scolaire ». Le navigateur ne parle jamais au WebSocket Bramio en
         // direct (voir l'entete de ce fichier) : ce cas est le seul chemin
-        // par lequel JARVIS peut faire basculer un onglet du HUD sans
+        // par lequel Bramio peut faire basculer un onglet du HUD sans
         // action de souris/clavier.
         broadcastEvent('open-panel', { panel: msg.panel, sub: msg.sub });
         break;
@@ -518,7 +518,7 @@ function planifierReconnexion() {
 
 export function initGateway({ url, token, sessionKey, onChat }) {
   // token / sessionKey (parametres) : ignores volontairement. Ce sont ceux
-  // d'OpenClaw ; JARVIS a sa propre authentification par jeton (lu depuis
+  // d'OpenClaw ; Bramio a sa propre authentification par jeton (lu depuis
   // son .env, voir lireJeton) et pas de notion de sessions. Les garder dans
   // la signature evite de toucher index.js.
   onChatEvent = onChat;
@@ -531,7 +531,7 @@ export function initGateway({ url, token, sessionKey, onChat }) {
  *
  * Volontairement ETROITE : trois types autorises, pas un passe-plat. Ce
  * chemin contourne la liste blanche de jarvis.send parce qu'il repond a une
- * demande que JARVIS a lui-meme initiee ; il ne doit donc pas pouvoir servir
+ * demande que Bramio a lui-meme initiee ; il ne doit donc pas pouvoir servir
  * a autre chose.
  */
 export function repondreCapture(genre, id, donnees, erreur) {
@@ -560,14 +560,14 @@ export function getSessionKey() { return SESSION_JARVIS; }
 export function gwRequest(method, params = {}) {
   return new Promise((resolve, reject) => {
     if (!pret || !ws || ws.readyState !== WebSocket.OPEN) {
-      return reject(new Error('JARVIS injoignable sur ' + urlJarvis));
+      return reject(new Error('Bramio injoignable sur ' + urlJarvis));
     }
     switch (method) {
       case 'chat.send': {
         const texte = params.text || params.message || '';
         runCourant = 'jarvis-' + (++compteurRun);
         ws.send(JSON.stringify({ type: 'user_input', text: texte }));
-        // JARVIS ne renvoie pas d'accuse : la reponse arrivera en push via
+        // Bramio ne renvoie pas d'accuse : la reponse arrivera en push via
         // action:jarvis_text. On resout tout de suite avec le runId pour que
         // le client puisse filtrer le flux.
         return resolve({ runId: runCourant, accepted: true });
@@ -576,12 +576,12 @@ export function gwRequest(method, params = {}) {
         ws.send(JSON.stringify({ type: 'stop_audio' }));
         return resolve({ aborted: true });
       case 'chat.history':
-        // Pas d'historique expose par le WebSocket de JARVIS. Renvoyer une
+        // Pas d'historique expose par le WebSocket de Bramio. Renvoyer une
         // liste vide est correct pour le HUD (il affiche juste rien) ; le
         // brancher sur jarvis_conversations.json serait une etape a part.
         return resolve({ messages: [] });
       case 'sessions.list':
-        return resolve({ sessions: [{ key: SESSION_JARVIS, title: 'JARVIS' }] });
+        return resolve({ sessions: [{ key: SESSION_JARVIS, title: 'Bramio' }] });
 
       // Selection de modele : les 3 messages reellement geres par main2.py
       // (get_agent_models / get_available_models / set_primary_model),
@@ -598,14 +598,14 @@ export function gwRequest(method, params = {}) {
           .catch(reject);
       case 'models.set':
         if (!params.model) return reject(new Error('parametre model requis'));
-        // JARVIS ne renvoie pas d'accuse pour set_primary_model (verifie
+        // Bramio ne renvoie pas d'accuse pour set_primary_model (verifie
         // dans main2.py : sauvegarde config, pas de websocket.send derriere).
         // On resout tout de suite ; l'appelant relit models.list pour l'etat
         // a jour, comme le fait deja le selecteur TTS du meme HUD.
         ws.send(JSON.stringify({ type: 'set_primary_model', model: params.model }));
         return resolve({ accepted: true, model: params.model });
 
-      // Passe-plat borne : jarvis.send + le type du message JARVIS.
+      // Passe-plat borne : jarvis.send + le type du message Bramio.
       // Sert de socle a la migration des panneaux de l'ancien frontend.
       case 'jarvis.send': {
         const decl = MESSAGES_AUTORISES[params.type];

@@ -189,7 +189,7 @@ async def executer_scan_antivirus(ws_broadcast_callback, parler_callback):
         # Étape 1 : Initialisation
         await ws_broadcast_callback({
             "type": "av_start",
-            "message": "Initialisation du moteur antivirus de J.A.R.V.I.S..."
+            "message": "Initialisation du moteur antivirus de Bramio..."
         })
         await asyncio.sleep(1.0)
         

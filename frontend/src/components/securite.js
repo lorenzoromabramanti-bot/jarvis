@@ -81,7 +81,7 @@ function initAntivirus(zone) {
     try { await appeler('av_scan_cancel'); } catch { /* le flux tranchera */ }
   });
 
-  // Flux pousse par JARVIS pendant le scan
+  // Flux pousse par Bramio pendant le scan
   window.addEventListener('jarvis-event', (e) => {
     const ev = e.detail || {};
     switch (ev.type) {
@@ -134,7 +134,7 @@ function initVpn(zone) {
     chargement: async () => {
       if (!pays.length) {
         const r = await appeler('vpn_get_countries');
-        // Forme reelle verifiee contre JARVIS : un TABLEAU d'objets
+        // Forme reelle verifiee contre Bramio : un TABLEAU d'objets
         // {code, name, count}, pas un dictionnaire. On tolere les deux.
         const brut = r.countries || [];
         const entrees = Array.isArray(brut)
@@ -185,7 +185,7 @@ function initVpn(zone) {
     } catch (e) {
       // Le NameError historique sur ip_info est corrige cote main2.py
       // (variable jamais definie -> aucune reponse, 45s d'attente puis
-      // echec). Ce qui reste ici couvre les vraies pannes : JARVIS eteint,
+      // echec). Ce qui reste ici couvre les vraies pannes : Bramio eteint,
       // PowerShell qui ne rend pas la main, VPN absent de la machine.
       etat.textContent = `ETAT VPN INDISPONIBLE — ${e.message}`;
       etat.className = 'sec-etat erreur';
@@ -263,7 +263,7 @@ function initWinget(zone) {
       // on dit exactement ce qu'on sait.
       etat.textContent = maj.length
         ? `${maj.length} MISE(S) A JOUR`
-        : 'AUCUNE MISE A JOUR REMONTEE PAR JARVIS (verifier avec `winget upgrade`)';
+        : 'AUCUNE MISE A JOUR REMONTEE PAR Bramio (verifier avec `winget upgrade`)';
       return maj.map((p, i) => ({
         id: p.id || `pkg-${i}`,
         titre: p.name || p.id || '(inconnu)',

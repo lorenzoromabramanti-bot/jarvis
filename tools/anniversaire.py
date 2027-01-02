@@ -15,7 +15,7 @@ from . import outil, sans_accents
 FICHIER = os.path.join(str(RACINE), "jarvis_config.json")
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 _MOIS_NUS = [sans_accents(m) for m in MOIS]
-_SUJET = re.compile(r"\bmon anniv(?:ersaire)?\b|^(?:jarvis )?je suis nee? le\b")
+_SUJET = re.compile(r"\bmon anniv(?:ersaire)?\b|^(?:(?:bramio|jarvis) )?je suis nee? le\b")
 _DATE = re.compile(r"\b(\d{1,2})(?:er)?[ /.-]+(%s|\d{1,2})(?:[ /.-]+(\d{4}))?\b" % "|".join(_MOIS_NUS))
 
 

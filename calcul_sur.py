@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Évaluation d'expressions arithmétiques, sans eval()
+Bramio — Évaluation d'expressions arithmétiques, sans eval()
 =================================================================
 
 CE QUI EXISTAIT
@@ -15,7 +15,7 @@ MAIS IL RESTAIT UNE VRAIE PANNE
     « 9 puissance 9 puissance 9 puissance 9 »  ->  9**9**9**9
 
 Python calcule cela indéfiniment. Mesuré : toujours bloqué après 15 secondes,
-processus tué. N'importe qui pouvant envoyer du texte à JARVIS — la voix, la
+processus tué. N'importe qui pouvant envoyer du texte à Bramio — la voix, la
 barre rapide, le WebSocket — pouvait donc le figer pour de bon. Ce n'est pas
 une faille théorique dans un fichier, c'est un déni de service à une phrase.
 

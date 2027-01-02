@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Presence dans la zone de notification
+Bramio — Presence dans la zone de notification
 ===================================================
-JARVIS continue de tourner quand on ferme le HUD. Une icone pres de l'horloge
+Bramio continue de tourner quand on ferme le HUD. Une icone pres de l'horloge
 permet de le rouvrir, et surtout de le QUITTER.
 
 LA REGLE QUI COMPTE
@@ -29,7 +29,7 @@ import os
 import sys
 import threading
 
-NOM_REGISTRE = "JARVIS"
+NOM_REGISTRE = "Bramio"
 CLE_DEMARRAGE = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 _icone = None
@@ -58,7 +58,7 @@ def _image():
 # ── Demarrage avec Windows ───────────────────────────────────────────────
 
 def _commande_demarrage():
-    """De quoi relancer JARVIS. pythonw evite la console qui clignote."""
+    """De quoi relancer Bramio. pythonw evite la console qui clignote."""
     racine = os.path.dirname(os.path.abspath(__file__))
     pyw = os.path.join(racine, "venv", "Scripts", "pythonw.exe")
     py = pyw if os.path.exists(pyw) else os.path.join(racine, "venv", "Scripts", "python.exe")
@@ -88,12 +88,12 @@ def definir_demarrage_automatique(actif):
             if actif:
                 winreg.SetValueEx(k, NOM_REGISTRE, 0, winreg.REG_SZ,
                                   _commande_demarrage())
-                return True, "JARVIS demarrera avec Windows"
+                return True, "Bramio demarrera avec Windows"
             try:
                 winreg.DeleteValue(k, NOM_REGISTRE)
             except FileNotFoundError:
                 pass
-            return True, "JARVIS ne demarrera plus avec Windows"
+            return True, "Bramio ne demarrera plus avec Windows"
     except Exception as e:
         return False, "registre inaccessible : %r" % (e,)
 
@@ -104,7 +104,7 @@ def demarrer(ouvrir_hud, ouvrir_barre, quitter):
     """
     Affiche l'icone. Renvoie (actif, raison).
 
-    `quitter` est la SEULE sortie volontaire de JARVIS une fois que la
+    `quitter` est la SEULE sortie volontaire de Bramio une fois que la
     fermeture du HUD ne quitte plus. L'appelant ne doit changer ce
     comportement que si cette fonction a renvoye True.
     """
@@ -127,11 +127,11 @@ def demarrer(ouvrir_hud, ouvrir_barre, quitter):
         pystray.MenuItem("Demarrer avec Windows", _basculer_demarrage,
                          checked=lambda item: demarrage_automatique()),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem("Quitter JARVIS", lambda i, it: quitter()),
+        pystray.MenuItem("Quitter Bramio", lambda i, it: quitter()),
     )
 
     try:
-        _icone = pystray.Icon("jarvis", _image(), "J.A.R.V.I.S", menu)
+        _icone = pystray.Icon("jarvis", _image(), "Bramio", menu)
     except Exception as e:
         return False, "icone impossible : %r" % (e,)
 
@@ -184,6 +184,6 @@ if __name__ == "__main__":
     print("  icone : %s (%s)" % (ok, raison))
     print("  demarrage automatique actif : %s" % demarrage_automatique())
     if ok:
-        notifier("JARVIS", "Essai de la zone de notification.")
+        notifier("Bramio", "Essai de la zone de notification.")
         fini.wait(20)
     arreter()

@@ -2,7 +2,7 @@
 """
 LOR-9 : fuite de BACKGROUND_TASKS (main2.lancer_tache_arriere_plan).
 
-Trois chemins verifies, sans reseau et sans lancer JARVIS :
+Trois chemins verifies, sans reseau et sans lancer Bramio :
 
   1. WEB_LOOP inactif + boucle qui reste vivante : add_done_callback retire
      la tache du set a la fin, qu'elle reussisse ou echoue -> pas de fuite.

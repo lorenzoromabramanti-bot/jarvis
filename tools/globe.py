@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Outil JARVIS : commandes du globe 3D (affichage, trajets, geocodage).
+"""Outil Bramio : commandes du globe 3D (affichage, trajets, geocodage).
 
 Migre depuis main2.py (passe 2, lot B). Corps repris a l'identique.
 Les 3 capacites runtime utilisees (parler, send_globe_command, geocode_lieu)
@@ -37,7 +37,7 @@ async def resoudre_globe_localement(texte: str):
 
     _mots_fermer  = ["ferme la carte", "ferme le globe", "cache la carte",
                      "cache le globe", "ferme la navigation", "quitte le globe",
-                     "retour à jarvis", "ferme la vue", "masque la carte"]
+                     "retour à jarvis", "retour à bramio", "ferme la vue", "masque la carte"]
 
     _mots_position = ["ma position", "où suis-je", "ou suis-je",
                       "affiche ma position", "montre ma position",
@@ -101,7 +101,7 @@ async def resoudre_globe_localement(texte: str):
                 cleaned_reste = reste.lower()
                 if any(cleaned_reste.startswith(art) for art in ["un ", "une ", "des ", "du ", "de la ", "de l'"]):
                     continue
-                # 3. Si la phrase contient des mots exclus liés à d'autres fonctionnalités de Jarvis (météo, e-mails, actualités, etc.)
+                # 3. Si la phrase contient des mots exclus liés à d'autres fonctionnalités de Bramio (météo, e-mails, actualités, etc.)
                 if any(k in t for k in ["météo", "meteo", "temps", "température", "temperature", "actualité", "actualite", "news", "mail", "message", "calendrier", "agenda", "blague", "citation", "note", "courses", "commande"]):
                     continue
             

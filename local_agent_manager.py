@@ -8,7 +8,7 @@ from openai import OpenAI
 class JarvisLocalAgentManager:
     """
     Gestionnaire pour l'agent local via Ollama.
-    Permet une intégration optionnelle (opt-in), privée et gratuite dans JARVIS.
+    Permet une intégration optionnelle (opt-in), privée et gratuite dans Bramio.
 
     Le défaut "ornith:9b" n'a jamais existé sur cette machine — vérifié via
     `ollama list` : aucun modèle de ce nom n'est pull.
@@ -104,7 +104,7 @@ class JarvisLocalAgentManager:
         print("    3. Ouvrez un nouveau terminal (ou invite de commandes) et tapez exactement :")
         print(f"       > ollama pull {self.model}")
         print("    4. Patientez pendant le téléchargement du modèle.")
-        print("    5. Relancez JARVIS. C'est tout !")
+        print("    5. Relancez Bramio. C'est tout !")
         print("\n" + "="*70 + "\n")
 
     def clean_thinking(self, text: str, strip_thinking: bool = True) -> str:
@@ -156,7 +156,7 @@ class JarvisLocalAgentManager:
                     # 32768 mesuré en reel : ~40% de temps en plus pour "cite 3 capitales"
                     # (15.5s -> 9.0s a 4096) -- le cache KV se reserve a la taille de num_ctx
                     # AVANT de generer quoi que ce soit, meme pour un prompt de 10 mots. 8192
-                    # reste large pour l'usage vocal/texte courant de JARVIS sans payer ce cout
+                    # reste large pour l'usage vocal/texte courant de Bramio sans payer ce cout
                     # a chaque appel ; a remonter au cas par cas si un vrai besoin de contexte
                     # long se presente (delegation de code, gros documents).
                     "num_ctx": 8192
@@ -180,14 +180,14 @@ class JarvisLocalAgentManager:
 
 
 # ==============================================================================
-# EXEMPLE D'INTÉGRATION DANS LA BOUCLE PRINCIPALE JARVIS (FAUX MENU TERMINAL)
+# EXEMPLE D'INTÉGRATION DANS LA BOUCLE PRINCIPALE Bramio (FAUX MENU TERMINAL)
 # ==============================================================================
 if __name__ == "__main__":
     import time
 
     def main_jarvis_loop():
         print("="*50)
-        print(" 🧠 JARVIS DEVELOPER OS - Menu Principal")
+        print(" 🧠 Bramio DEVELOPER OS - Menu Principal")
         print("="*50)
         print(" [1] Discuter avec l'agent Cloud (OpenAI/Gemini)")
         print(" [2] Discuter avec l'agent Local (Ornith-1.0)")
@@ -211,7 +211,7 @@ if __name__ == "__main__":
             print("✅ Agent local prêt. Vous pouvez discuter (tapez 'exit' pour quitter).")
             
             # Boucle de chat
-            messages = [{"role": "system", "content": "Tu es JARVIS, un assistant IA expert."}]
+            messages = [{"role": "system", "content": "Tu es Bramio, un assistant IA expert."}]
             
             while True:
                 user_input = input("\nVous : ").strip()

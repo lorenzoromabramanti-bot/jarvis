@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Vocal natif Discord (rejoindre un salon, écouter, répondre)
+Bramio — Vocal natif Discord (rejoindre un salon, écouter, répondre)
 =============================================================================
-Différent du bot texte (discord_bot.py) : ici JARVIS rejoint un salon
+Différent du bot texte (discord_bot.py) : ici Bramio rejoint un salon
 VOCAL Discord et parle/écoute en direct, comme le micro du PC mais sur
 Discord — gratuit (voix native Discord, pas de téléphonie payante comme
 le plugin voice-call d'OpenClaw qui passe par Twilio/Telnyx/Plivo).
@@ -18,7 +18,7 @@ Pipeline par segment de parole :
 
 PLAFOND CONNU (ponytail) : un seul utilisateur écouté à la fois (celui
 autorisé, DISCORD_USER_ID) — pas de vraie diarisation multi-locuteurs.
-Écoute suspendue pendant que JARVIS parle (pas d'écho, pas de vraie
+Écoute suspendue pendant que Bramio parle (pas d'écho, pas de vraie
 duplex simultanée). Segmentation par silence simple (seuil RMS fixe),
 pas de VAD ML — un bruit de fond fort peut couper une phrase trop tôt.
 """
@@ -121,7 +121,7 @@ class EcouteurUtilisateur(voice_recv.AudioSink):
         self._diag_premier_match = False
 
     def suspendre(self, suspendu):
-        """Coupe l'écoute pendant que JARVIS parle (anti-écho)."""
+        """Coupe l'écoute pendant que Bramio parle (anti-écho)."""
         self._suspendu = suspendu
         if suspendu:
             self._buffer.clear()

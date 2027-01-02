@@ -35,7 +35,7 @@ def verifier(libelle, condition):
 REPONSES = {
     "/companies": [{"id": "c1", "name": "Alex"}],
     "/companies/c1/agents": [{"id": "a1", "name": "Dev MiMo", "status": "running"},
-                             {"id": "a2", "name": "Chef JARVIS", "status": "idle"}],
+                             {"id": "a2", "name": "Chef Bramio", "status": "idle"}],
     "/companies/c1/issues": [
         {"title": "[P1] Memory leak in BACKGROUND_TASKS set", "status": "in_progress", "assigneeAgentId": "a1"},
         {"title": "[P0] Race conditions on global CONNECTED_CLIENTS set", "status": "todo", "assigneeAgentId": "a1"},
@@ -48,7 +48,7 @@ REPONSES = {
 _vrai_lire = p._lire
 try:
     print("Reconnaissance de la demande")
-    verifier("« où en est Paperclip ? »", p.reconnait_demande("Jarvis, où en est Paperclip ?"))
+    verifier("« où en est Paperclip ? »", p.reconnait_demande("Bramio, où en est Paperclip ?"))
     verifier("« paper clip » de la reconnaissance vocale", p.reconnait_demande("ça avance paper clip"))
     verifier("« qu'est-ce que fait Paperclip »", p.reconnait_demande("qu'est-ce que Paperclip fait quoi en ce moment"))
     verifier("une simple mention ne déclenche rien", not p.reconnait_demande("ouvre Paperclip"))

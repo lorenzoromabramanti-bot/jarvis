@@ -1,4 +1,4 @@
-"""Banc d'essai de JARVIS : lance tous les _test_*.py et dit ce qui a change depuis le passage precedent.
+"""Banc d'essai de Bramio : lance tous les _test_*.py et dit ce qui a change depuis le passage precedent.
 
     venv/Scripts/python.exe banc.py            -> tous les tests, resume, comparaison avec banc-dernier.json
     venv/Scripts/python.exe banc.py calcul     -> seulement les tests dont le nom contient « calcul »

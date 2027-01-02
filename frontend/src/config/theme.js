@@ -100,7 +100,7 @@ export function appliquerStyleOrbe(nom) {
  * 取得當前主題色相
  * @returns {number} 色相值
  */
-// Teinte par defaut du HUD JARVIS : teal/turquoise.
+// Teinte par defaut du HUD Bramio : teal/turquoise.
 // 169 = teinte exacte de #4dd9c0, la couleur des references Manina Labs.
 // (le rouge 5 etait la valeur du projet clone d'origine)
 export const HUE_DEFAUT_JARVIS = 169;
@@ -174,7 +174,7 @@ export const THEME_PRESETS = [
   { name: 'Rouge', emoji: '🔴', hue: 5 },
   { name: 'Orange', emoji: '🟠', hue: 30 },
   { name: 'Vert', emoji: '🟢', hue: 140 },
-  { name: 'JARVIS teal', emoji: '🩵', hue: HUE_DEFAUT_JARVIS },
+  { name: 'Bramio teal', emoji: '🩵', hue: HUE_DEFAUT_JARVIS },
   { name: 'Bleu', emoji: '🔵', hue: 220 },
   { name: 'Violet', emoji: '🟣', hue: 270 }
 ];

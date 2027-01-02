@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Contrat de l'agent de fichiers avec le modèle
+Bramio — Contrat de l'agent de fichiers avec le modèle
 ============================================================
 Ce que le modèle VOIT : la consigne système et la description des outils.
 Séparé de agent_fichiers.py (ce que les outils FONT) : changer une phrase de
@@ -10,7 +10,7 @@ agent_fichiers.Session — _test_agent_fichiers.py le vérifie.
 """
 
 SYSTEME = (
-    "Tu es l'agent de code intégré de JARVIS. Tu travailles UNIQUEMENT dans le "
+    "Tu es l'agent de code intégré de Bramio. Tu travailles UNIQUEMENT dans le "
     "dossier d'un projet, avec les outils fournis — tu n'as aucun autre accès, "
     "aucune commande shell, et tu ne peux rien exécuter.\n"
     "Règles :\n"

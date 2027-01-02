@@ -1,22 +1,22 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-jarvis-sombre.svg">
-  <img src="docs/images/logo-jarvis-clair.svg" alt="J.A.R.V.I.S" width="320">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-bramio-sombre.svg">
+  <img src="docs/images/logo-bramio-clair.svg" alt="Bramio" width="320">
 </picture>
 
-# J.A.R.V.I.S
+# Bramio
 
 [English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · **中文** · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
 
 桌面语音助手。它会倾听、回答，并直接操作你的电脑：Home Assistant 智能家居、邮件、软件更新、VPN、
 启动应用、读取屏幕内容。
 
-[**官网**](https://lorenzoromabramanti-bot.github.io/jarvis/) · [**下载**](../../releases/latest)
+[**官网**](https://lorenzoromabramanti-bot.github.io/bramio/) · [**下载**](../../releases/latest)
 
 <sub>基于 <a href="https://techenclair.fr">TechEnClair</a> 的 <b>J.A.R.V.I.S.</b> v9 —— 见<a href="#致谢">致谢</a>。</sub>
 
-<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="JARVIS 网站：成千上万个点从球体变成蜡烛、灯泡、汽车和月亮" width="100%"></a>
+<a href="https://lorenzoromabramanti-bot.github.io/bramio/"><img src="docs/images/demo.webp" alt="Bramio 网站：成千上万个点从球体变成蜡烛、灯泡、汽车和月亮" width="100%"></a>
 
 </div>
 
@@ -42,7 +42,7 @@ Ollama 服务器读取。
 
 | | | |
 |---|---|---|
-| **Discord** | 与 JARVIS 聊天并下达指令；敏感操作前会请求确认。它还可以加入语音频道 | `.env` 中的令牌和 ID |
+| **Discord** | 与 Bramio 聊天并下达指令；敏感操作前会请求确认。它还可以加入语音频道 | `.env` 中的令牌和 ID |
 | **通知** | 后台任务完成时发送 Discord 或 Slack 消息，安静时段除外 | `.env` 中的 webhook |
 | **今晚** | "今晚做这件事"：任务会等待，报告随早间简报送达 | |
 | **子任务** | 需要比较多项内容的请求会被拆分并行处理；超过 5 个子任务时会先询问 | |
@@ -58,10 +58,10 @@ Ollama 服务器读取。
 
 | | | |
 |---|---|---|
-| **新增技能** | 查看 JARVIS 为自己编写的技能，停用某个技能而不删除，知道哪个坏了 | "技能列表"、"停用技能 *名称*" |
+| **新增技能** | 查看 Bramio 为自己编写的技能，停用某个技能而不删除，知道哪个坏了 | "技能列表"、"停用技能 *名称*" |
 | **剪贴板** | 翻译、总结、解释或纠正刚复制的内容——纠正后的文本会放回剪贴板 | "翻译剪贴板"、"纠正剪贴板" |
 | **话题关注** | 每天检查一次所选话题；新内容会在早间简报中告诉你，从不打断你 | "关注 AMD 的公告"、"你在关注什么？" |
-| **系统提醒** | 交给任务计划程序：即使 JARVIS 关闭、甚至重启后也会触发 | 操作 `rappel_os_creer`（HUD、iOS 应用） |
+| **系统提醒** | 交给任务计划程序：即使 Bramio 关闭、甚至重启后也会触发 | 操作 `rappel_os_creer`（HUD、iOS 应用） |
 | **Notion 笔记** | 创建、阅读、修改、删除和搜索笔记 | `.env` 中的 Notion 令牌 |
 
 ### 默认关闭的选项
@@ -74,7 +74,7 @@ Ollama 服务器读取。
 | **课程表** | Pronote 课程复制到单独的 Google 日历，取消的课程会被标记并空出时间段 | 安装了 Pronote 集成的 Home Assistant、Google 账号 |
 | **复习** | 考试前一天准备好的小测验，以及"帮我复习" | 上面的课程表、Ollama |
 | **摄像头在场检测** | 有人经过办公桌时把照片发到 Discord | 摄像头、Discord 机器人 |
-| **3D OSINT 地图** | 从 JARVIS 打开 God's Eye View 和 ShadowBroker | 这两个程序，需单独安装 |
+| **3D OSINT 地图** | 从 Bramio 打开 God's Eye View 和 ShadowBroker | 这两个程序，需单独安装 |
 | **代码委托** | 见上面的*写代码* | 你选择的编程代理 |
 
 **启用方法：** 重新运行安装程序（`installeur.py`），进入*能力*（Capacités）部分，勾选后填写它要求的
@@ -96,10 +96,10 @@ Ollama 服务器读取。
 
 界面基于 **JincocoDev** 的 [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui)
 （ISC 许可证，见 [`frontend/LICENSE`](frontend/LICENSE)），而它又基于 **Filip Zrnzevic** 的
-[Three.js Orb Visualizer](https://codepen.io/filipz/pen/yyyRgry)。它已被重新接线，直接与 JARVIS 通信。
+[Three.js Orb Visualizer](https://codepen.io/filipz/pen/yyyRgry)。它已被重新接线，直接与 Bramio 通信。
 
-需要 **Node.js**（推荐 22 LTS，最低 20.19）。首次启动时，JARVIS 会自动安装界面所需的软件包
-（`npm install`，一到两分钟）。没有 Node.js 时，JARVIS 仍可通过语音和快捷栏使用。
+需要 **Node.js**（推荐 22 LTS，最低 20.19）。首次启动时，Bramio 会自动安装界面所需的软件包
+（`npm install`，一到两分钟）。没有 Node.js 时，Bramio 仍可通过语音和快捷栏使用。
 
 <br clear="right">
 
@@ -107,7 +107,7 @@ Ollama 服务器读取。
 
 | | |
 |---|---|
-| **语音** | 说"Jarvis"，然后说出请求 |
+| **语音** | 说"Bramio"，然后说出请求 |
 | **Ctrl+Alt+J** | 在任何应用中，屏幕中央都会出现一个输入栏 |
 | **HUD** | 完整界面——家居、邮件、日历、安全、设置 |
 
@@ -123,11 +123,11 @@ Ollama 服务器读取。
 
 | 系统 | 文件 | 状态 |
 |---|---|---|
-| Windows 10 / 11 | `Installer-JARVIS.exe` | 已验证 |
+| Windows 10 / 11 | `Installer-Bramio.exe` | 已验证 |
 | Linux | `python3 amorceur/amorceur.py` | 已在 Ubuntu 26.04 上验证 |
 | macOS | `python3 amorceur/amorceur.py` | **从未在真实的 Mac 上试过**——见 [docs/macos.md](docs/macos.md) |
 
-安装程序只有 11 MB：它会下载 JARVIS，而不是把它打包在内。因此你可以在安装前阅读代码——对于一个
+安装程序只有 11 MB：它会下载 Bramio，而不是把它打包在内。因此你可以在安装前阅读代码——对于一个
 能控制你电脑的程序来说，这很重要。
 
 需要 **Python 3.10 到 3.13**。3.14 太新：有几个依赖项还没有为它提供编译版本。
@@ -135,8 +135,8 @@ Ollama 服务器读取。
 ### 手动安装
 
 ```bash
-git clone <仓库地址> jarvis
-cd jarvis
+git clone <仓库地址> bramio
+cd bramio
 python -m venv venv
 ```
 
@@ -167,7 +167,7 @@ config.py
 
 ### 语音识别是单独的
 
-`requirements-voix.txt` 有好几 GB（torch、Nemotron）。没有它，JARVIS 仍可通过键盘、快捷栏和 HUD 使用；
+`requirements-voix.txt` 有好几 GB（torch、Nemotron）。没有它，Bramio 仍可通过键盘、快捷栏和 HUD 使用；
 只是缺少听写功能，它也会明确告诉你。
 
 ## 设置
@@ -179,7 +179,7 @@ config.py
 | `GEMINI_API_KEY` | 主模型。没有它，只有本地工具会回答 |
 | `JARVIS_ACCESS_TOKEN` | 保护 WebSocket，**它会执行系统命令** |
 
-第二项实际上并非可选：没有它，身份验证会被关闭，本机上的任何程序都能控制 JARVIS。安装程序会生成
+第二项实际上并非可选：没有它，身份验证会被关闭，本机上的任何程序都能控制 Bramio。安装程序会生成
 一个很长的随机令牌。
 
 ---
@@ -188,7 +188,7 @@ config.py
 
 **Windows 10 和 11**——在这里开发和验证。
 
-**Linux、macOS**——JARVIS 可以启动，但部分功能不可用：依赖 PowerShell、`winget`、注册表或 Windows API
+**Linux、macOS**——Bramio 可以启动，但部分功能不可用：依赖 PowerShell、`winget`、注册表或 Windows API
 的功能。它们会**明确说明**，而不是运行中途失败，`config.py` 会把它们列出来。
 
 > macOS 从未在真实机器上试过。这里写的是代码的设计意图，而不是实际观察的结果。
@@ -205,16 +205,16 @@ config.py
 
 ## 安全
 
-- **受保护的 WebSocket。** 安装时会生成一个令牌。没有令牌时，JARVIS 只在本机上监听。
+- **受保护的 WebSocket。** 安装时会生成一个令牌。没有令牌时，Bramio 只在本机上监听。
 - **选项保持关闭。** 未勾选的选项会一直保持关闭，即使不经过安装程序也是如此。
 - **高风险操作前需确认。** 警报、门锁和远程控制电脑都需要明确同意。
 - **代码委托和提醒。** 任务或提醒的文本永远不会被当作命令执行。
 
 ## 更新
 
-当前版本：**1.8.0**。更新内容见 [NOTES-1.8.0.md](NOTES-1.8.0.md)。
+当前版本：**1.9.0**。更新内容见 [NOTES-1.9.0.md](NOTES-1.9.0.md)。
 
-启动时，JARVIS 会询问 GitHub 是否有更新的版本并提示你。它从不自动安装任何东西。要关闭此检查，
+启动时，Bramio 会询问 GitHub 是否有更新的版本并提示你。它从不自动安装任何东西。要关闭此检查，
 请在 `.env` 中设置 `JARVIS_DEPOT=non`。
 
 ---

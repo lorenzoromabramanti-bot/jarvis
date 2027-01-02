@@ -87,7 +87,7 @@ def verifier():
           % (len(reservees), ", ".join(sorted(reservees))))
 
     # ── L'interdiction ne tient pas qu'a l'affichage ────────────────────
-    # Fichier de choix temporaire : le vrai (AppData\JARVIS) est relu et reecrit par JARVIS en marche et
+    # Fichier de choix temporaire : le vrai (AppData\Bramio) est relu et reecrit par Bramio en marche et
     # par _test_installeur ; le partager faisait echouer ce test par moments (08/10/2026).
     chemin = os.path.join(tempfile.mkdtemp(prefix="jarvis_choix_"), "capacites.json")
     vrai_chemin, cat._chemin_choix = cat._chemin_choix, lambda: chemin

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Ce que JARVIS sait de la machine ou il tourne
+Bramio — Ce que Bramio sait de la machine ou il tourne
 ===========================================================
 Adresse IP, espace disque, nom d'hote, version du systeme, memoire, reseau.
 
 POURQUOI CE FICHIER EXISTE
-Mesure du 12/08/2026, questions posees au vrai JARVIS :
+Mesure du 12/08/2026, questions posees au vrai Bramio :
 
     « quelle est ma version de windows »   14 988 ms  « mes capteurs ne me
                                                         permettent pas »
@@ -23,7 +23,7 @@ non. Pendant ce temps le HUD affichait le CPU et la RAM en direct : psutil
 etait installe et deja utilise ailleurs. Il ne manquait que le raccordement.
 
 La derniere reponse est la pire : « puisque nous conversons en temps reel,
-la reponse est oui » est un sophisme. JARVIS et le navigateur sont sur la
+la reponse est oui » est un sophisme. Bramio et le navigateur sont sur la
 MEME machine ; leur dialogue ne prouve rien sur Internet.
 
 PORTABILITE
@@ -138,7 +138,7 @@ def _nom_systeme():
         version = platform.version()          # ex. 10.0.26200
         edition = platform.win32_edition() if hasattr(platform, "win32_edition") else ""
         # Windows 11 se declare toujours 10.0 ; c'est le numero de build qui
-        # les separe. Sans ce test, JARVIS annoncerait « Windows 10 » sur un
+        # les separe. Sans ce test, Bramio annoncerait « Windows 10 » sur un
         # Windows 11 — faux avec l'air d'etre juste.
         try:
             build = int(version.split(".")[-1])
@@ -170,7 +170,7 @@ def _nom_processeur():
 
 
 # `bloquant` : _ssid() lance netsh et _internet() ouvre des sockets. En mode
-# `sync` ces appels bloqueraient la boucle asyncio de JARVIS — la famille de
+# `sync` ces appels bloqueraient la boucle asyncio de Bramio — la famille de
 # bugs la plus frequente de ce projet.
 @outil(nom="machine", priorite=25, mode="bloquant",
        description="IP, disque, memoire, nom d'hote, version du systeme, Wi-Fi")

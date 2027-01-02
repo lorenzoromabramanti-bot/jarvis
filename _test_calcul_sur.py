@@ -3,7 +3,7 @@
 Verifie l'evaluateur arithmetique qui remplace eval().
 
 Ce qui est teste n'est pas « ca calcule juste » — c'est facile — mais que
-l'expression qui FIGEAIT JARVIS soit refusee, et qu'aucun eval() ne revienne.
+l'expression qui FIGEAIT Bramio soit refusee, et qu'aucun eval() ne revienne.
 
     « 9 puissance 9 puissance 9 puissance 9 »  ->  9**9**9**9
 

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Assistant de configuration
+Bramio — Assistant de configuration
 ========================================
-Ce qu'on voit au premier lancement : ce que JARVIS peut faire, ce qu'on active,
+Ce qu'on voit au premier lancement : ce que Bramio peut faire, ce qu'on active,
 et ce qu'il lui faut pour que ça marche.
 
 DEUX MODES, UN SEUL CATALOGUE
@@ -36,7 +36,7 @@ import config
 RACINE = config.RACINE
 PAGE = os.path.join(RACINE, "installeur", "page.html")
 
-# ── Cerveaux : les modèles que JARVIS sait utiliser ──────────────────────
+# ── Cerveaux : les modèles que Bramio sait utiliser ──────────────────────
 # Des clés d'API et Ollama, rien d'autre. Pas d'abonnement Claude ou Gemini :
 # leurs conditions interdisent de les brancher dans un logiciel distribué, et
 # le compte de l'utilisateur risquerait d'être suspendu.
@@ -149,7 +149,7 @@ def _http(url, entetes=None, delai=8):
     """(code HTTP, corps). Code 0 : personne n'a répondu."""
     import urllib.error
     import urllib.request
-    entetes = dict(entetes or {}, **{"User-Agent": "JARVIS-installeur"})
+    entetes = dict(entetes or {}, **{"User-Agent": "Bramio-installeur"})
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=entetes),
                                     timeout=delai) as r:
@@ -389,7 +389,7 @@ def lancer():
 
     api = Api()
     fenetre = webview.create_window(
-        title="Configuration de J.A.R.V.I.S",
+        title="Configuration de Bramio",
         url="file:///" + PAGE.replace("\\", "/"),
         width=980, height=720, min_size=(820, 600),
         background_color="#0B0D12",   # fond sombre de l'Orbe de verre

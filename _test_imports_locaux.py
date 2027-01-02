@@ -11,7 +11,7 @@ compris six cents lignes plus haut, où elle n'est pas encore assignée.
 
 Résultat mesuré sur l'installation qui tourne : « supprime la compétence X »
 et « exécute la compétence X » levaient UnboundLocalError avant d'atteindre
-quoi que ce soit. JARVIS passait de « thinking » à « idle » sans un mot, et
+quoi que ce soit. Bramio passait de « thinking » à « idle » sans un mot, et
 sans rien faire — le fichier n'était pas supprimé, la compétence pas lancée.
 Aucun message d'erreur côté utilisateur : exactement le silence que ce dépôt
 refuse, mais causé par une règle du langage, pas par une omission.

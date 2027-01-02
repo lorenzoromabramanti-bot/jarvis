@@ -1,5 +1,5 @@
 # ==========================================
-# J.A.R.V.I.S — Dépendances Python
+# Bramio — Dépendances Python
 # ==========================================
 # Python supporté : 3.10, 3.11, 3.12 (recommandé), 3.13 (expérimental)
 # IMPORTANT : Les versions utilisent >= pour garantir

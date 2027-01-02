@@ -1,9 +1,9 @@
 // ── Creation : images, videos, sites, prompts (lot 10) ───────────────────
 //
-// JARVIS demande « avec quel modele ? » (ask_image_model, ask_website_model),
+// Bramio demande « avec quel modele ? » (ask_image_model, ask_website_model),
 // annonce le travail (generation_loading, coding_started) puis pousse le
 // resultat (show_generated_image / _video / _prompt). Rien de tout cela
-// n'atteignait le HUD : JARVIS disait « clique sur les boutons a l'ecran »
+// n'atteignait le HUD : Bramio disait « clique sur les boutons a l'ecran »
 // sans aucun bouton, et annoncait une image qui n'apparaissait nulle part.
 //
 // Une seule <dialog> modale sert au choix du modele et au resultat. Elle vit
@@ -19,7 +19,7 @@ const MODELES_IMAGE = [
   ['openai', 'gpt-image-2'], ['gemini', 'Imagen 4'],
   ['gemini_flash_lite', 'Gemini 3.1 Flash Lite'], ['grok', 'xAI Grok'],
 ];
-// ask_image_model SANS prompt = images d'un site demande a la voix : JARVIS
+// ask_image_model SANS prompt = images d'un site demande a la voix : Bramio
 // attend alors le NOM du modele dans une phrase, et ne connait que ces trois.
 const MODELES_IMAGE_PHRASE = [['ChatGPT', 'gpt-image-2'], ['Gemini', 'Imagen 4'], ['Grok', 'xAI Grok']];
 const NOMS_SITE = {
@@ -63,7 +63,7 @@ function brancherCopie(racine, texte) {
 /** Vue MEDIA > CREATIONS : historique des resultats de la session. */
 export function initCreations(zone) {
   zone.innerHTML = `
-    <div class="rg-note">Images, videos et prompts generes par JARVIS
+    <div class="rg-note">Images, videos et prompts generes par Bramio
       (« genere une image de ... »). Le dernier s'affiche aussi en grand.</div>
     <div class="sec-etat" id="cr-hist-etat">AUCUNE CREATION</div>
     <div id="cr-hist"></div>`;
@@ -104,7 +104,7 @@ export function initCreation() {
     bandeau.textContent = texte;
     bandeau.hidden = false;
     clearTimeout(filet);
-    // Si JARVIS plante sans jamais signaler la fin, on n'affiche pas
+    // Si Bramio plante sans jamais signaler la fin, on n'affiche pas
     // « en cours » indefiniment.
     filet = setTimeout(() => { bandeau.hidden = true; }, 6 * 60 * 1000);
   }
@@ -119,7 +119,7 @@ export function initCreation() {
       `<button class="btn cr-modele" data-id="${ech(id)}">${ech(nom)}</button>`).join('')}</div>`;
   }
 
-  /** Envoie le choix ; la fenetre se ferme si JARVIS l'a recu, sinon elle dit pourquoi. */
+  /** Envoie le choix ; la fenetre se ferme si Bramio l'a recu, sinon elle dit pourquoi. */
   function surChoix(appel) {
     dlg.querySelectorAll('.cr-modele').forEach((b) => b.addEventListener('click', async () => {
       const tous = dlg.querySelectorAll('.cr-modele');
@@ -164,7 +164,7 @@ export function initCreation() {
       <div class="cr-prompt">${ech(prompt)}</div>
       <div class="cr-question">Quel modele code le site ?</div>
       ${modeles.length ? boutons(modeles.map((m) => [m, NOMS_SITE[m] || m]))
-        : '<div class="sec-etat erreur">AUCUN MODELE DISPONIBLE COTE JARVIS</div>'}
+        : '<div class="sec-etat erreur">AUCUN MODELE DISPONIBLE COTE Bramio</div>'}
       <div class="sec-etat cr-etat"></div>`, 'choix');
     // Deux questions, un seul envoi : generate_website_selected porte les
     // deux modeles, comme le faisait l'ancien frontend.
@@ -196,7 +196,7 @@ export function initCreation() {
       case 'generation_loading':
         enCours(ev.media_type === 'video' ? 'GENERATION DE LA VIDEO...' : "GENERATION DE L'IMAGE...");
         break;
-      case 'coding_started': enCours('JARVIS CODE LE SITE...'); break;
+      case 'coding_started': enCours('Bramio CODE LE SITE...'); break;
       case 'hide_generation_loading':
       case 'coding_finished': fini(); break;
       case 'show_generated_image':
@@ -206,7 +206,7 @@ export function initCreation() {
         montrer({ genre: 'video', url: ev.url, prompt: ev.prompt_fr || '', source: ev.source });
         break;
       case 'show_generated_prompt':
-        montrer({ genre: 'prompt', prompt: ev.prompt || '', source: 'JARVIS' });
+        montrer({ genre: 'prompt', prompt: ev.prompt || '', source: 'Bramio' });
         break;
       default: break;
     }

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""« Allume mon PC » : réveille une machine du réseau local (Wake-on-LAN). Utile quand JARVIS tourne ailleurs que
+"""« Allume mon PC » : réveille une machine du réseau local (Wake-on-LAN). Utile quand Bramio tourne ailleurs que
 sur ce PC (SERVEUR.md). Le signal ne reçoit jamais de réponse : on dit qu'il est parti, pas que le PC est allumé."""
 
 import os
@@ -10,8 +10,8 @@ import psutil
 
 from . import outil, sans_accents
 
-_ORDRE = re.compile(r"(?:jarvis )?(?:(?:tu peux|peux tu|est ce que tu peux) )?(?:allume|allumer|reveille|reveiller|demarre|demarrer)(?: moi)? "
-                    r"(?:le|mon|l) ?(?:pc|ordi|ordinateur)(?: (?:fixe|de bureau|a distance|de la maison|de ma chambre))?(?: (?:s il te plait|stp|jarvis))?")
+_ORDRE = re.compile(r"(?:(?:bramio|jarvis) )?(?:(?:tu peux|peux tu|est ce que tu peux) )?(?:allume|allumer|reveille|reveiller|demarre|demarrer)(?: moi)? "
+                    r"(?:le|mon|l) ?(?:pc|ordi|ordinateur)(?: (?:fixe|de bureau|a distance|de la maison|de ma chambre))?(?: (?:s il te plait|stp|bramio|jarvis))?")
 
 
 def paquet(mac):

@@ -1,4 +1,4 @@
-// ── OpenClaw JARVIS UI — 主入口 ──
+// ── OpenClaw Bramio UI — 主入口 ──
 
 // 設定載入（最先）
 import { loadConfig } from './config/config-loader.js';
@@ -55,8 +55,8 @@ document.addEventListener('DOMContentLoaded', async function () {
   initTheme();
 
   // 動態更新 HTML 中的個人化文字
-  document.title = config.name || 'JARVIS';
-  const agentName = config.agent?.name || 'JARVIS';
+  document.title = config.name || 'Bramio';
+  const agentName = config.agent?.name || 'Bramio';
   const chatLabel = document.querySelector('.terminal-panel.chat-panel .terminal-header span');
   if (chatLabel) chatLabel.textContent = `${agentName} CHAT`;
 
@@ -131,11 +131,11 @@ document.addEventListener('DOMContentLoaded', async function () {
   //
   // Affichait « WHATSAPP · N MSGS ». Les deux moitiés étaient fausses :
   //   - le canal venait de ~/.openclaw/openclaw.json, où OpenClaw déclare
-  //     whatsapp/discord. JARVIS n'a aucun canal de messagerie de ce type.
+  //     whatsapp/discord. Bramio n'a aucun canal de messagerie de ce type.
   //   - le compteur s'incrémentait à chaque événement 'thinking', qui peut
   //     survenir plusieurs fois par échange — d'où une valeur qui n'avait
   //     aucun rapport avec un nombre de messages.
-  // Rebrancher ici le jour où une vraie métrique JARVIS mérite cette place.
+  // Rebrancher ici le jour où une vraie métrique Bramio mérite cette place.
   const orbMeta = document.getElementById('orb-meta');
   if (orbMeta) orbMeta.textContent = '';
 

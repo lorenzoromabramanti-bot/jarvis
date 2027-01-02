@@ -3,15 +3,15 @@ r"""
 Vérifie le verrou d'instance unique — SANS tuer quoi que ce soit.
 
 CE QU'IL GARDE VRAIMENT
-1. La reconnaissance d'un « vrai » JARVIS. Une recherche naïve de « main2.py »
+1. La reconnaissance d'un « vrai » Bramio. Une recherche naïve de « main2.py »
    dans la ligne de commande attrape aussi `python -c "...main2.py..."` : un
    script de diagnostic. Mesuré pendant l'écriture de ce module — quatre
    instances comptées, dont deux étaient les sondes qui comptaient. Tuer ça
    reviendrait à tirer sur l'observateur.
 2. On ne tue jamais un ancêtre. Le lanceur (`DEMARRER_JARVIS.bat` puis le
    python du venv) est le parent du processus courant : le fermer tuerait
-   le JARVIS qu'on est en train de démarrer.
-3. Un dossier différent n'est pas notre affaire : une autre copie de JARVIS
+   le Bramio qu'on est en train de démarrer.
+3. Un dossier différent n'est pas notre affaire : une autre copie de Bramio
    ailleurs sur le disque ne doit pas être fermée.
 
     venv\Scripts\python.exe _test_instance_unique.py
@@ -50,22 +50,22 @@ verifier("les guillemets autour de l'argument ne genent pas",
 
 # Le piege qui a REELLEMENT fausse le comptage.
 SONDE = ["python.exe", "-c", "import psutil\nfor p in ...: 'main2.py' in cmd"]
-verifier("une sonde qui MENTIONNE main2.py n'est PAS prise pour JARVIS",
+verifier("une sonde qui MENTIONNE main2.py n'est PAS prise pour Bramio",
          not iu.est_jarvis(SONDE, RACINE))
-verifier("un module autre que main2.py n'est pas pris pour JARVIS",
+verifier("un module autre que main2.py n'est pas pris pour Bramio",
          not iu.est_jarvis(["python.exe", "agenda_scolaire.py"], RACINE))
 verifier("une ligne de commande trop courte est rejetee",
          not iu.est_jarvis(["python.exe"], RACINE) and not iu.est_jarvis([], RACINE))
 
 # ── Le dossier compte ────────────────────────────────────────────────────
-verifier("un JARVIS lance depuis un AUTRE dossier n'est pas notre affaire",
+verifier("un Bramio lance depuis un AUTRE dossier n'est pas notre affaire",
          not iu.est_jarvis(["python.exe", "main2.py"], AILLEURS))
 verifier("sans repertoire de travail connu, on s'abstient",
          not iu.est_jarvis(["python.exe", "main2.py"], None))
 verifier("la casse du chemin ne change rien (Windows)",
          iu.est_jarvis(["python.exe", "main2.py"], RACINE.upper()))
 
-# ── Oreille et HUD laissés par un ancien JARVIS ──────────────────────────
+# ── Oreille et HUD laissés par un ancien Bramio ──────────────────────────
 HUD = os.path.abspath(os.path.join(RACINE, "..", "interface-hud"))
 verifier("l'oreille de ce dossier est un compagnon",
          iu.est_compagnon([r".\venv\Scripts\pythonw.exe", os.path.join(RACINE, "oreille.py")], RACINE))
@@ -111,7 +111,7 @@ else:
 ligne = iu.journaliser("test : ligne de verification")
 verifier("la ligne journalisee porte l'horodatage et le pid",
          "pid=" in ligne and str(os.getpid()) in ligne)
-verifier("le fichier de journal est bien dans le dossier JARVIS",
+verifier("le fichier de journal est bien dans le dossier Bramio",
          os.path.dirname(iu.chemin_journal()) == RACINE)
 verifier("le journal existe apres ecriture", os.path.exists(iu.chemin_journal()))
 

@@ -120,7 +120,7 @@ perso = {"id": "perso1", "summary": "Dentiste",
 a_creer, a_modifier, a_supprimer = ag.diff([], deja + [perso])
 verifier("un evenement ajoute a la main n'est JAMAIS supprime",
          "perso1" not in a_supprimer)
-verifier("mais les cours poses par JARVIS le sont",
+verifier("mais les cours poses par Bramio le sont",
          sorted(a_supprimer) == ["ev0", "ev1", "ev2"])
 
 # ── Fenetre ──────────────────────────────────────────────────────────────
@@ -209,7 +209,7 @@ verifier("journee normale -> pas d'alarme inutile",
 
 # ── Comprehension de la demande parlee ───────────────────────────────────
 verifier("« synchronise mon emploi du temps » declenche",
-         ag.reconnait_demande("Jarvis, synchronise mon emploi du temps"))
+         ag.reconnait_demande("Bramio, synchronise mon emploi du temps"))
 verifier("« mets a jour mon agenda » declenche",
          ag.reconnait_demande("mets a jour mon agenda"))
 verifier("« ouvre mon agenda » NE declenche PAS une ecriture",

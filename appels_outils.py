@@ -13,7 +13,7 @@ Certains modèles (celui du repli, un modèle local) n'écrivent pas {"action": 
 brut était lu à voix haute et affiché dans le HUD, puis recopié dans la mémoire de conversation, où il donnait
 l'exemple au modèle (6 fois entre le 07/11 et le 12/11/2026).
 
-Pourquoi on ne l'exécute pas : tous les cas vus étaient « voir_ecran », que JARVIS utilise pour CLIQUER, alors que
+Pourquoi on ne l'exécute pas : tous les cas vus étaient « voir_ecran », que Bramio utilise pour CLIQUER, alors que
 le modèle voulait seulement regarder l'écran. L'exécuter aurait déclenché un clic au hasard.
 
 Où c'est appelé (le texte du modèle passe par ces points) : traiter_reponse_ia (retire le faux appel et, s'il n'y
@@ -42,7 +42,7 @@ NOTE_REPRISE = (
 
 # Réponse qui n'est qu'un objet JSON « message » (sans « action »). 13-14/11/2026 : « auto/best-chat » d'OmniRoute tombait
 # parfois sur schematron-v2-turbo, un modèle d'extraction JSON, qui répondait {"message": "Je ne peux pas répondre…"}.
-# main2.py retire tout bloc {...} du texte dit (ce sont ses actions) : JARVIS restait muet (« il réfléchit mais ne répond pas »).
+# main2.py retire tout bloc {...} du texte dit (ce sont ses actions) : Bramio restait muet (« il réfléchit mais ne répond pas »).
 _MESSAGE_SEUL = re.compile(r"^\s*(?:```(?:json)?\s*)?\{\s*\"message\"\s*:", re.I)
 
 NOTE_REPRISE_JSON = (

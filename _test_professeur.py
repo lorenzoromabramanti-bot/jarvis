@@ -68,7 +68,7 @@ def lancer(demande, appel):
 
 # 1. Reconnaître la demande
 for phrase, attendu in [
-        ("Jarvis, interroge-moi sur la Révolution française s'il te plaît", ("quiz", "la Révolution française")),
+        ("Bramio, interroge-moi sur la Révolution française s'il te plaît", ("quiz", "la Révolution française")),
         ("fais-moi un quiz sur les volcans", ("quiz", "les volcans")),
         ("fais-moi réviser les fractions", ("quiz", "les fractions")),
         ("fais-moi un cours sur la photosynthèse", ("cours", "la photosynthèse")),
@@ -78,7 +78,7 @@ for phrase, attendu in [
         ("fais-moi un cours", ("cours", None)),
         ("mode professeur", ("menu", None)),
         ("révise mes erreurs", ("erreurs", None)),
-        ("Jarvis, refais mes erreurs", ("erreurs", None)),
+        ("Bramio, refais mes erreurs", ("erreurs", None)),
         ("reprends la révision", ("reprise", None)),
         ("on reprend le quiz", ("reprise", None)),
         ("interroge-moi en maths", None),
@@ -110,7 +110,7 @@ verifier("cours : le cours, sans Markdown, puis 4 questions", t.startswith("Une 
 verifier("« répète » redonne la question sans la compter",
          "Question 1 sur 4" in r.repondre("Tu peux répéter s'il te plaît ?") and r._ETAT["repondues"] == 0)
 verifier("« indice » sur un QCM écarte deux choix", r.repondre("un indice") == "Indice : ce n'est ni B, ni D.")
-verifier("« redis le cours »", r.repondre("Jarvis redis le cours").startswith("Une fraction"))
+verifier("« redis le cours »", r.repondre("Bramio redis le cours").startswith("Une fraction"))
 verifier("indice d'une question ouverte : le début d'un mot", r.indice(ouverte(0)) == "Indice : un mot de la réponse commence par « pri… ».")
 verifier("indice d'un nombre : ne le donne pas", r.indice({"q": "?", "reponse": "-8"}) == "Indice : c'est un nombre négatif à 1 chiffre.")
 

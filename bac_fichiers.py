@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Bac à sable des chemins de l'agent de fichiers
+Bramio — Bac à sable des chemins de l'agent de fichiers
 =============================================================
 Résout un chemin donné par un MODÈLE sous une racine de projet, ou dit
 pourquoi non. Séparé de agent_fichiers.py : c'est la seule partie dont

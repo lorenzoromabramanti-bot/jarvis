@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Voix Fish Audio pour JARVIS.
+Voix Fish Audio pour Bramio.
 La clé vient de FISH_API_KEY (.env, saisie par lui dans le panneau Réglages). Sans clé ou en cas de
-panne, vers_fichier() rend False et main2 retombe sur Edge TTS : JARVIS ne devient jamais muet.
+panne, vers_fichier() rend False et main2 retombe sur Edge TTS : Bramio ne devient jamais muet.
 """
 import json
 import os
 import urllib.request
 
 URL = "https://api.fish.audio/v1/tts"
-VOIX = "e13fa398a7f445a685316a3de6089ce7"   # la voix « JARVIS » de l'appli d'Eric (FISH_VOICE pour changer)
+VOIX = "e13fa398a7f445a685316a3de6089ce7"   # la voix « Bramio » de l'appli d'Eric (FISH_VOICE pour changer)
 MODELE = "s2.1-pro-free"                     # gratuit, limité ; « s2.1-pro » est payant (402 sans crédit, vu le 07/12). FISH_MODEL pour changer
 
 

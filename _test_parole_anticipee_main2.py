@@ -38,7 +38,7 @@ async def scenario():
 
     sauve = (main2.omniroute_client, main2._sauvegarder_echange_conv, list(main2.historique),
              main2._ROUTE_OMNI_EN_PANNE_JUSQUA, main2.OMNIROUTE_MODEL)
-    main2._sauvegarder_echange_conv = lambda *a, **k: None  # rien dans la vraie mémoire de JARVIS
+    main2._sauvegarder_echange_conv = lambda *a, **k: None  # rien dans la vraie mémoire de Bramio
     main2.OMNIROUTE_MODEL = "route-dediee-de-test"
     main2._ROUTE_OMNI_EN_PANNE_JUSQUA = 0.0
     try:

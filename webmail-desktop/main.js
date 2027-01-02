@@ -1,5 +1,5 @@
-// JARVIS Mail — application de bureau (Electron)
-// Charge la messagerie unifiée servie par JARVIS (http://localhost:8090).
+// Bramio Mail — application de bureau (Electron)
+// Charge la messagerie unifiée servie par Bramio (http://localhost:8090).
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 
@@ -11,7 +11,7 @@ function createWindow() {
     height: 820,
     minWidth: 360,
     minHeight: 560,
-    title: 'JARVIS Mail',
+    title: 'Bramio Mail',
     backgroundColor: '#000000',
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.ico'),
@@ -23,7 +23,7 @@ function createWindow() {
   const loadApp = () => win.loadURL(JARVIS_URL);
   loadApp();
 
-  // Si JARVIS n'est pas démarré → page d'attente avec bouton Réessayer
+  // Si Bramio n'est pas démarré → page d'attente avec bouton Réessayer
   win.webContents.on('did-fail-load', () => {
     win.loadFile(path.join(__dirname, 'offline.html'));
   });

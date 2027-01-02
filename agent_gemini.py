@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Adaptateur Gemini de l'agent de fichiers
+Bramio — Adaptateur Gemini de l'agent de fichiers
 =======================================================
 agent_fichiers.py ne connaît aucun fournisseur : il reçoit un appelable
 `modele(systeme, historique, declarations)`. Ce fichier fabrique celui de

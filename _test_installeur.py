@@ -99,7 +99,7 @@ def verifier():
         assert "un commentaire que personne ne doit perdre" in apres, \
             "les commentaires ont ete perdus"
         assert "UNE_CLE_INCONNUE=gardee" in apres, \
-            "une cle inconnue de JARVIS a ete supprimee"
+            "une cle inconnue de Bramio a ete supprimee"
         assert "GEMINI_API_KEY=valeur_existante_longue" in apres, \
             "une cle non touchee a ete modifiee"
         assert "HA_URL=http://nouveau" in apres, "la mise a jour n'a pas eu lieu"
@@ -227,10 +227,10 @@ def verifier():
     for interdit in ("http://", "https://cdn", "<script src", "@import", "url(http"):
         assert interdit not in page, \
             "la page charge une ressource externe (%s) : elle doit tenir seule" % interdit
-    # Le HUD est devenu l'Orbe de verre (1.5) : l'installeur reprend ses couleurs.
-    assert "#7FB8F5" in page and "#1F6FC4" in page, \
-        "la page ne reprend pas les couleurs de l'Orbe de verre"
-    print("  OK  page autonome, sans ressource externe, couleurs de l'Orbe de verre")
+    # Le logo est pris dans docs/ : sans lui, l'accueil aurait un trou.
+    logo = re.search(r'url\("([^"]+\.svg)"\)', page)
+    assert logo and os.path.exists(os.path.join(os.path.dirname(installeur.PAGE), logo[1])), "logo introuvable"
+    print("  OK  page autonome, sans ressource externe, logo present")
 
     # ── Le jeton du WebSocket est genere, jamais renvoye ────────────────
     # Sans jeton, le WebSocket se limite a la machine : l'assistant doit le

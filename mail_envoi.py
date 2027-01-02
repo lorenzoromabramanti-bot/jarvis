@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Envoi d'e-mail
+Bramio — Envoi d'e-mail
 ============================
 La seule action de tout le projet qui soit **irréversible ET adressée à un
 tiers**. Un message parti ne se rattrape pas, et il engage l'utilisateur

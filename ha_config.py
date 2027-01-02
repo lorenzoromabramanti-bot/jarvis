@@ -225,7 +225,7 @@ def ha_entite_existe(entity_id):
     L'entité est-elle connue de Home Assistant ?
 
     HA accepte un appel de service sur une entité INEXISTANTE et répond 200 :
-    il n'a simplement rien à faire. Sans cette vérification, JARVIS annonçait
+    il n'a simplement rien à faire. Sans cette vérification, Bramio annonçait
     « c'est fait » pour une lampe qui n'existe pas — le pire mensonge possible,
     puisqu'il porte sur une action physique.
     """

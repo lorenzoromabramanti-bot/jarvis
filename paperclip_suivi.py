@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Où en est Paperclip
+Bramio — Où en est Paperclip
 =================================
-« Jarvis, où en est Paperclip ? » : JARVIS lit l'API locale de Paperclip
+« Bramio, où en est Paperclip ? » : Bramio lit l'API locale de Paperclip
 (http://127.0.0.1:3100/api) et répond en une phrase faite
 pour être DITE : pas d'identifiants « LOR-9 » épelés, des titres courts, des
 nombres en lettres quand ils sont petits.

@@ -1,4 +1,4 @@
-// ── JARVIS 後端入口 ──
+// ── Bramio 後端入口 ──
 
 import express from 'express';
 import path from 'path';
@@ -44,7 +44,7 @@ const OC_CONFIG = path.join(os.homedir(), '.openclaw', 'openclaw.json');
 // ── Express ──
 const app = express();
 // 12 Mo : une capture d'ecran en base64 depasse largement les 100 ko par
-// defaut d'express.json(). Sans cette limite, la vision de JARVIS
+// defaut d'express.json(). Sans cette limite, la vision de Bramio
 // echouerait en 413 sans message comprehensible. Borne quand meme :
 // au-dela, c'est une anomalie et non une capture.
 app.use(express.json({ limit: '12mb' }));
@@ -95,8 +95,9 @@ initTTS(config.tts);
 initGateway({ url: GATEWAY_URL, sessionKey: SESSION_KEY, onChat: broadcastChat });
 startSystemMonitor();
 
-// HOST=127.0.0.1 en mode serveur : seul Tailscale, sur la meme machine, y accede.
-app.listen(PORT, process.env.HOST, () => {
-  console.log(`[JARVIS] API server on http://localhost:${PORT}`);
-  if (SERVE_STATIC) console.log(`[JARVIS] Serving static files from dist/`);
+// Jamais ouvert sur le reseau : ces routes commandent le PC sans mot de passe. Le telephone passe par Vite et sa cle
+// (acces-telephone.js), ou par « tailscale serve ».
+app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
+  console.log(`[BRAMIO] API server on http://localhost:${PORT}`);
+  if (SERVE_STATIC) console.log(`[BRAMIO] Serving static files from dist/`);
 });

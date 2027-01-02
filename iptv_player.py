@@ -1,5 +1,5 @@
 """
-iptv_player.py — J.A.R.V.I.S IPTV & Video Player Backend v2
+iptv_player.py — Bramio IPTV & Video Player Backend v2
 ============================================================
 Nouvelles fonctionnalités :
   - Serveur HTTP local (port 8766) pour streaming vidéo avec support Range
@@ -423,7 +423,7 @@ def parse_playlist_file(file_path: str) -> dict:
 def parse_playlist_url(url: str) -> dict:
     try:
         import requests
-        resp = requests.get(url, headers={"User-Agent": "JARVIS/8.0"}, timeout=15)
+        resp = requests.get(url, headers={"User-Agent": "Bramio/8.0"}, timeout=15)
         resp.raise_for_status()
         content = resp.text
         content_lower = content.strip().lower()

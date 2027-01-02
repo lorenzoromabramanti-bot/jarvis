@@ -26,7 +26,7 @@ CONFIG = os.path.join(ICI, "jarvis_config.json")
 # Prenoms qui ont ete, ou pourraient etre, ecrits en dur dans des reponses.
 INTERDITS = re.compile(r"Micka[eë]l", re.IGNORECASE)
 
-# Ce test garde CE QUE JARVIS DIT, pas les identifiants Home Assistant.
+# Ce test garde CE QUE Bramio DIT, pas les identifiants Home Assistant.
 # Un identifiant comme `sensor.sm_xxx_battery_level` est une chaine fixe cote
 # HA : la remplacer par le nom de l'utilisateur casserait la correspondance
 # au lieu

@@ -11,14 +11,14 @@ if __name__ == "__main__":
     sys.modules.setdefault("main2", sys.modules[__name__])
 
 # Lance par pythonw (cle Run au demarrage de Windows), sys.stdout/stderr valent
-# None : le sys.stdout.flush() plus bas tuait JARVIS en silence, avant meme
+# None : le sys.stdout.flush() plus bas tuait Bramio en silence, avant meme
 # instance_unique. stderr va dans un fichier (ecrase a chaque demarrage) pour
 # garder la trace d'un crash.
 if sys.stdout is None:
     sys.stdout = open(os.devnull, "w", encoding="utf-8")
 if sys.stderr is None:
     sys.stderr = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jarvis_stderr.log"), "w", encoding="utf-8")
-# La cle Run lance JARVIS avec C:\Windows\System32 comme dossier courant :
+# La cle Run lance Bramio avec C:\Windows\System32 comme dossier courant :
 # instance_unique.est_jarvis() ne reconnaissait alors pas l'instance (doublons
 # possibles) et les chemins relatifs (.env, fichiers) visaient System32.
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -33,6 +33,9 @@ if sys.platform.startswith("win"):
         sys.stderr.reconfigure(encoding='utf-8')
     except Exception:
         pass
+import accueil_console  # la fenêtre noire : des phrases pour tout le monde, le technique dans bramio.log
+if __name__ == "__main__":
+    accueil_console.installer()
 import logging
 logging.getLogger("websockets").setLevel(logging.WARNING)
 
@@ -102,7 +105,7 @@ if pygame is None:
     print("  -> Pour l'installer : pip install pygame --only-binary :all:")
 from dotenv import load_dotenv
 import agent_model_manager
-from config import PAGE_PAR_DEFAUT, nom_utilisateur
+from config import PAGE_PAR_DEFAUT, VERSION, nom_utilisateur
 
 _JARVIS_CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jarvis_config.json")
 
@@ -289,7 +292,7 @@ def _charger_user_name():
     # Delegue a config : une seule lecture du fichier, un seul repli, un seul
     # cache. Cette fonction relisait le JSON de son cote, avec un prenom
     # fige en valeur par defaut — c'est ce doublon qui laissait diverger le nom reel
-    # et celui que JARVIS prononcait.
+    # et celui que Bramio prononcait.
     return nom_utilisateur()
 
 def _charger_user_age():
@@ -321,20 +324,20 @@ def activer_demarrage_windows():
         bat_path = _get_bat_path()
         winreg.SetValueEx(key, "JARVIS", 0, winreg.REG_SZ, f'"{bat_path}"')
         winreg.CloseKey(key)
-        print("[JARVIS] Démarrage automatique avec Windows activé.")
+        print("[BRAMIO] Démarrage automatique avec Windows activé.")
     except Exception as e:
-        print(f"[JARVIS] Erreur activation démarrage Windows: {e}")
+        print(f"[BRAMIO] Erreur activation démarrage Windows: {e}")
 
 def desactiver_demarrage_windows():
     try:
         key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run", 0, winreg.KEY_SET_VALUE)
         winreg.DeleteValue(key, "JARVIS")
         winreg.CloseKey(key)
-        print("[JARVIS] Démarrage automatique avec Windows désactivé.")
+        print("[BRAMIO] Démarrage automatique avec Windows désactivé.")
     except FileNotFoundError:
         pass
     except Exception as e:
-        print(f"[JARVIS] Erreur désactivation démarrage Windows: {e}")
+        print(f"[BRAMIO] Erreur désactivation démarrage Windows: {e}")
 
 # --- GLOBALS TTS/AUDIO ---
 WEB_LOOP = None
@@ -507,7 +510,7 @@ def _effet_visuel_iron_man(stop_event):
     caracteres = "0123456789ABCDEFghijklmnopqrstuvwxyz[]{}()$#@!*&%^-_=+"
 
     print("\n\033[93m" + "="*60)
-    print("   J.A.R.V.I.S — PLUGINS SYSTEM: COMPILING NEW SKILL")
+    print("   Bramio — PLUGINS SYSTEM: COMPILING NEW SKILL")
     print("="*60 + "\033[0m\n")
 
     iteration = 0
@@ -536,7 +539,7 @@ def _effet_visuel_iron_man(stop_event):
         time.sleep(0.04)
 
     print("\n\033[92m" + "="*60)
-    print("   J.A.R.V.I.S — SKILL SUCCESSFULLY INTEGRATED")
+    print("   Bramio — SKILL SUCCESSFULLY INTEGRATED")
     print("="*60 + "\033[0m\n")
 
     # Restaurer l'état d'origine de l'orbe et du texte
@@ -573,12 +576,12 @@ def jarvis_creer_competence(nom_competence: str, description_demande: str) -> st
 
     try:
         system_instruction = (
-            "Tu es l'agent de génération de compétences autonomes de JARVIS.\n"
+            "Tu es l'agent de génération de compétences autonomes de Bramio.\n"
             "Tu dois écrire du code Python strict, propre et valide.\n\n"
             "RÈGLES CRITIQUES :\n"
             "1. Renvoie UNIQUEMENT le code Python pur. Ne mets AUCUNE balise de code markdown comme ```python ou ```. Pas de texte explicatif en dehors du code.\n"
             "2. Le script doit être entièrement autonome.\n"
-            "3. Tu dois obligatoirement implémenter une fonction principale nommée `executer(texte_utilisateur=None)` qui prend un argument optionnel (string) et qui RETOURNE obligatoirement une string (le texte formaté que JARVIS lira à voix haute).\n"
+            "3. Tu dois obligatoirement implémenter une fonction principale nommée `executer(texte_utilisateur=None)` qui prend un argument optionnel (string) et qui RETOURNE obligatoirement une string (le texte formaté que Bramio lira à voix haute).\n"
             "4. Évite tout appel externe nécessitant des credentials non fournis (clés d'APIs tierces) à moins que ce ne soit faisable via des APIs publiques ou des mocks. Tu peux utiliser des bibliothèques standards ou requests."
         )
 
@@ -617,13 +620,13 @@ def jarvis_creer_competence(nom_competence: str, description_demande: str) -> st
         stop_event.set()
         thread_anim.join()
 
-        print(f"[JARVIS PLUGINS] Nouvelle compétence écrite dans {filename}")
+        print(f"[Bramio PLUGINS] Nouvelle compétence écrite dans {filename}")
         return f"La compétence '{nom_competence}' a été générée et installée avec succès. Elle est prête à être exécutée."
 
     except Exception as e:
         stop_event.set()
         thread_anim.join()
-        print(f"[JARVIS PLUGINS] Erreur lors de la création de compétence : {e}")
+        print(f"[Bramio PLUGINS] Erreur lors de la création de compétence : {e}")
         return f"Désolé {nom_utilisateur()}, la génération de la compétence a échoué. Détail de l'erreur : {e}"
 
 
@@ -637,7 +640,7 @@ def jarvis_supprimer_competence(nom_competence: str) -> str:
     if os.path.exists(filename):
         try:
             os.remove(filename)
-            print(f"[JARVIS PLUGINS] Compétence supprimée : {filename}")
+            print(f"[Bramio PLUGINS] Compétence supprimée : {filename}")
             return f"La compétence '{nom_competence}' a été désinstallée et son fichier a été supprimé."
         except Exception as e:
             return f"Erreur lors de la suppression du fichier : {e}"
@@ -685,7 +688,7 @@ def executer_competence_vocale(nom_competence: str, texte_recu: str = None) -> s
             return "Erreur : cette compétence ne possède pas de point d'entrée 'executer'."
 
     except Exception as e:
-        print(f"[JARVIS PLUGINS] Erreur lors de l'exécution de {nom_competence} : {e}")
+        print(f"[Bramio PLUGINS] Erreur lors de l'exécution de {nom_competence} : {e}")
         return f"Erreur d'exécution dans la compétence '{nom_competence}' : {e}"
 
 
@@ -838,7 +841,7 @@ async def generer_et_chanter_musique(prompt_utilisateur: str) -> bool:
                 try:
                     with open(tmp_wav, "rb") as f:
                         audio_b64 = base64.b64encode(f.read()).decode('utf-8')
-                    message = json.dumps({"action": "jarvis_audio", "text": "🎵 [Musique générée par JARVIS] 🎵", "audio_b64": audio_b64})
+                    message = json.dumps({"action": "jarvis_audio", "text": "🎵 [Musique générée par Bramio] 🎵", "audio_b64": audio_b64})
                     await asyncio.gather(*[ws.send(message) for ws in CONNECTED_CLIENTS])
                 except Exception as e:
                     print(f"[MOBILE] Erreur envoi musique : {e}")
@@ -876,7 +879,7 @@ async def generer_et_chanter_musique(prompt_utilisateur: str) -> bool:
         return False
 
 def _retenir_parole(texte):
-    """Ce que JARVIS dit entre dans sa mémoire de conversation, sauf si c'est déjà sa dernière réplique."""
+    """Ce que Bramio dit entre dans sa mémoire de conversation, sauf si c'est déjà sa dernière réplique."""
     if historique and len(historique) > 0:
         dernier_texte_modele = historique[-1].parts[0].text
         if dernier_texte_modele != texte:
@@ -913,7 +916,7 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
     # renvoyees par les outils gardaient le mauvais nom. La cause est corrigee
     # a la source : plus aucun prenom n'est ecrit en dur.)
 
-    # ENREGISTRER CE QUE JARVIS DIT DANS SA MÉMOIRE
+    # ENREGISTRER CE QUE Bramio DIT DANS SA MÉMOIRE
     if memoire:
         _retenir_parole(texte)
 
@@ -921,7 +924,7 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
     #
     # Ce qui suit decoupe la reponse en phrases et en envoie UNE A LA FOIS,
     # calee sur la lecture vocale. C'est un affichage de sous-titres : chaque
-    # phrase remplace la precedente. Parfait quand JARVIS parle.
+    # phrase remplace la precedente. Parfait quand Bramio parle.
     #
     # Desastreux pour une question TAPEE : le HUD n'affichait que le premier
     # fragment d'une reponse fouillee, et un bloc de code se serait fait
@@ -934,11 +937,11 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
     _sink_discord = DISCORD_SINK.get()
     if _sink_discord is not None:
         _sink_discord.append(texte)
-        print(f"[JARVIS] (canal discord, {len(texte)} caracteres) {texte[:120]}...")
+        print(f"[BRAMIO] (canal discord, {len(texte)} caracteres) {texte[:120]}...")
         return
 
     if CANAL_COURANT.get() == "texte":
-        print(f"[JARVIS] (canal ecrit, {len(texte)} caracteres) {texte[:120]}...")
+        print(f"[BRAMIO] (canal ecrit, {len(texte)} caracteres) {texte[:120]}...")
         await send_web_text(texte)
         await send_web_state("idle")
         return
@@ -1112,7 +1115,7 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
 
                 # Impression synchronisée dans le terminal au moment exact où le texte s'affiche
                 if not _texte_complet_imprime:
-                    print(f"[JARVIS] {texte}")
+                    print(f"[BRAMIO] {texte}")
                     _texte_complet_imprime = True
 
                 await send_web_state("speaking")
@@ -1129,7 +1132,7 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
 
             # Impression synchronisée dans le terminal au moment exact où l'audio va se jouer
             if not _texte_complet_imprime:
-                print(f"[JARVIS] {texte}")
+                print(f"[BRAMIO] {texte}")
                 _texte_complet_imprime = True
 
             # 2. Jouer l'audio
@@ -1158,7 +1161,7 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
                 while pygame.mixer.music.get_busy():
                     _tour_lecture += 1
                     if not STOP_PARLER and _tour_lecture % 3 == 0 and oreille.interruption():
-                        STOP_PARLER = True  # « stop », « attends », « Jarvis » pendant qu'il parle
+                        STOP_PARLER = True  # « stop », « attends », « Bramio » pendant qu'il parle
                     if STOP_PARLER:
                         pygame.mixer.music.stop()
                         break
@@ -1260,7 +1263,7 @@ try:
         print(f"[AVERTISSEMENT] outil '{_m}' non charge ({_err}).")
 
     # Chaque outil declenche est annonce aux interfaces. Sans ca, le HUD
-    # montre ce que JARVIS REPOND sans jamais montrer ce qu'il FAIT : une
+    # montre ce que Bramio REPOND sans jamais montrer ce qu'il FAIT : une
     # meteo lue en cache et une meteo appelee en ligne s'affichent pareil.
     # Les echecs passent par le meme canal — un outil qui leve ne se voyait
     # que dans la console, personne ne regarde la console.
@@ -1314,7 +1317,7 @@ except Exception as _e_mail:
     _EMAIL_HUB_OK = False
     print(f"[AVERTISSEMENT] email_hub.py indisponible — messagerie unifiée désactivée ({_e_mail}).")
 
-# --- Module musique multi-genres JARVIS ---
+# --- Module musique multi-genres Bramio ---
 try:
     from jarvis_music import JarvisMusic as _JarvisMusic, resoudre_genre as _resoudre_genre, GENRES as _MUSIC_GENRES
     _jarvis_music_instance = None  # instancié à la première utilisation
@@ -1344,7 +1347,7 @@ def lancer_tache_arriere_plan(coro):
         try:
             return asyncio.run_coroutine_threadsafe(coro, WEB_LOOP)
         except Exception as e:
-            print(f"[JARVIS] Erreur run_coroutine_threadsafe : {e}")
+            print(f"[BRAMIO] Erreur run_coroutine_threadsafe : {e}")
     try:
         loop = asyncio.get_running_loop()
         task = loop.create_task(coro)
@@ -1422,7 +1425,7 @@ def lister_mises_a_jour_winget():
     # Le HUD affichait donc un systeme parfaitement a jour. Une casse.
     #
     # On accepte aussi bien l'en-tete francais qu'anglais : winget suit la
-    # langue de Windows, pas celle de JARVIS.
+    # langue de Windows, pas celle de Bramio.
     def _colonne(*noms):
         # Limites de mot : chercher "id" nu risquerait de tomber sur les
         # lettres d'une autre colonne. On veut la colonne, pas une syllabe.
@@ -1891,13 +1894,13 @@ async def installer_dep_nemotron(websocket_client):
             "                 GUIDE D'INSTALLATION MANUELLE DE NEMOTRON\n"
             "=======================================================================\n"
             "Si l'installation automatique a échoué, vous pouvez l'installer manuellement :\n\n"
-            "1. Créez le dossier 'models' s'il n'existe pas, à la racine du projet J.A.R.V.I.S :\n"
+            "1. Créez le dossier 'models' s'il n'existe pas, à la racine du projet Bramio :\n"
             "   -> Dossier cible : [chemin_jarvis]/models\n\n"
             "2. Téléchargez le fichier du modèle Canary-1B (~4 Go) depuis Hugging Face :\n"
             "   -> URL : https://huggingface.co/nvidia/canary-1b/resolve/main/canary-1b.nemo\n"
             "   -> Enregistrez-le sous le nom EXACT : canary-1b.nemo\n"
             "   -> Déplacez-le dans le dossier 'models' créé ci-dessus.\n\n"
-            "3. Ouvrez une invite de commande (CMD) dans le dossier racine de J.A.R.V.I.S :\n"
+            "3. Ouvrez une invite de commande (CMD) dans le dossier racine de Bramio :\n"
             "   a) Activez le venv local et installez PyTorch :\n"
             "      - Pour support GPU NVIDIA CUDA (Recommandé si vous avez un GPU Nvidia):\n"
             "        .\\venv\\Scripts\\python.exe -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu124\n"
@@ -1905,7 +1908,7 @@ async def installer_dep_nemotron(websocket_client):
             "        .\\venv\\Scripts\\python.exe -m pip install torch torchaudio\n"
             "   b) Installez le package NeMo Toolkit :\n"
             "      .\\venv\\Scripts\\python.exe -m pip install nemo_toolkit[asr]\n\n"
-            "4. Relancez J.A.R.V.I.S. Le système détectera automatiquement l'installation !\n"
+            "4. Relancez Bramio. Le système détectera automatiquement l'installation !\n"
             "=======================================================================\n"
         )
 
@@ -2024,7 +2027,7 @@ async def desinstaller_dep_nemotron(websocket_client):
             "status": "uninstalling",
             "stage": "Finalisation...",
             "progress": 90,
-            "log": "Mise à jour de la configuration de Jarvis...\n"
+            "log": "Mise à jour de la configuration de Bramio...\n"
         }))
 
         _nemotron_asr_ok = False
@@ -2065,7 +2068,7 @@ async def desinstaller_dep_nemotron(websocket_client):
 # module_ou_substitut et non `import` : sur Linux sans tkinter,
 # `import pyautogui` leve SystemExit — qui n'herite PAS de Exception et
 # tue donc le processus meme entoure d'un try/except Exception. Mesure sur
-# Ubuntu 26.04 : JARVIS mourait a cette ligne, sans un mot.
+# Ubuntu 26.04 : Bramio mourait a cette ligne, sans un mot.
 from config import module_ou_substitut as _module_ou_substitut
 pyautogui = _module_ou_substitut("pyautogui", "pyautogui exige un affichage graphique ; sur Linux il reclame aussi tkinter (sudo apt install python3-tk)")
 import webbrowser
@@ -2079,7 +2082,7 @@ def _ouvrir_url(url, new=2):
     chacun garantissait d'en oublier un — et un garde-fou contourne a un seul
     endroit ne protege de rien.
 
-    Si garde_fous manque, on ouvre quand meme : empecher JARVIS d'afficher une
+    Si garde_fous manque, on ouvre quand meme : empecher Bramio d'afficher une
     page parce qu'un module de securite est absent serait une panne, pas une
     protection.
     """
@@ -2265,11 +2268,11 @@ from ha_config import (
 
 gemini_actif = False
 omniroute_client = None
-# Route Omniroute dédiée à JARVIS (gemini-2.5-pro → llama-3.3-70b → grok-3 …),
+# Route Omniroute dédiée à Bramio (gemini-2.5-pro → llama-3.3-70b → grok-3 …),
 # vérifiée fonctionnelle. Surchargeable via EXTRA_LLM_1_MODEL dans .env.
 OMNIROUTE_MODEL = "jarvis-auto-fallback"
 # Dernier recours si la route dédiée disparaît : une route PRÉCISE qui répond bien en chat. 14/11/2026 : « auto/best-chat »
-# choisissait au hasard, parfois schematron-v2-turbo (extraction JSON : réponses {"message": …} absurdes, JARVIS muet).
+# choisissait au hasard, parfois schematron-v2-turbo (extraction JSON : réponses {"message": …} absurdes, Bramio muet).
 # Pas « gemini/… » : la route Gemini d'Omniroute passe par cliproxy (127.0.0.1:8317), un binaire Linux qui ne peut pas tourner ici
 # (ECONNREFUSED, 5 relances = 25 s perdues à chaque question).
 # 03/12 : « groq/openai/gpt-oss-120b » d'Omniroute passe aussi par 127.0.0.1:8317 (mort). auto/best-coding-fast répond (3,3 s) ;
@@ -2628,7 +2631,7 @@ def _install_jarvis_os(path, websocket, loop):
             subprocess.run(wsl_cmd, creationflags=subprocess.CREATE_NO_WINDOW if hasattr(subprocess, 'CREATE_NO_WINDOW') else 0)
 
             send_progress("Redémarrage requis !", 2, "L'installation de WSL est terminée. VOUS DEVEZ REDÉMARRER VOTRE PC MAINTENANT.")
-            send_progress("Redémarrage requis !", 2, "Après le redémarrage, relancez JARVIS et recommencez l'installation.")
+            send_progress("Redémarrage requis !", 2, "Après le redémarrage, relancez Bramio et recommencez l'installation.")
             return
 
         # 1. Vérification de Docker
@@ -2723,7 +2726,7 @@ def _install_jarvis_os(path, websocket, loop):
                 with open(_JARVIS_CONFIG_PATH, "w", encoding="utf-8") as _f:
                     _j.dump(cfg, _f, indent=4)
             except Exception as e:
-                print(f"[JARVIS OS] Save port config error: {e}")
+                print(f"[Bramio OS] Save port config error: {e}")
             send_progress("Installation terminée avec succès.", 100, "Le conteneur est prêt.", True, port_os)
         else:
             send_progress("Erreur lors du démarrage du conteneur.", 95, run_proc.stderr)
@@ -2761,18 +2764,18 @@ def _demarrer_gods_eye():
         except Exception:
             return False
     def _sb_up():
-        # Le serveur mobile de JARVIS ecoute aussi sur 0.0.0.0:8000 (SB, lui,
+        # Le serveur mobile de Bramio ecoute aussi sur 0.0.0.0:8000 (SB, lui,
         # sur 127.0.0.1:8000) : _up(8000) repondait « deja actif » et SB
-        # n'etait jamais lance. Seul SB sert /api/health en 200 (JARVIS : 401).
+        # n'etait jamais lance. Seul SB sert /api/health en 200 (Bramio : 401).
         import urllib.request
         try:
             with urllib.request.urlopen("http://127.0.0.1:8000/api/health", timeout=3) as r:
                 return r.status == 200 and b'"sources"' in r.read()
         except Exception:
             return False
-    # Les enfants ne doivent PAS heriter des secrets de JARVIS : load_dotenv a
+    # Les enfants ne doivent PAS heriter des secrets de Bramio : load_dotenv a
     # copie tout le .env dans os.environ, et God's Eye View lit par exemple
-    # OPENAI_API_KEY pour sa commande vocale (facturee sur la cle de JARVIS).
+    # OPENAI_API_KEY pour sa commande vocale (facturee sur la cle de Bramio).
     from dotenv import dotenv_values
     cles_jarvis = set(dotenv_values(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")))
     env_enfant = {k: v for k, v in os.environ.items() if k not in cles_jarvis}
@@ -2916,7 +2919,7 @@ def _shadowbroker_pin(lat, lng, label, description="", color="#00e5ff", category
     """Pose un pin cliquable sur la carte ShadowBroker. Retourne le dict (avec 'id')."""
     return _shadowbroker_api("place_pin", {
         "lat": lat, "lng": lng, "label": label, "category": category,
-        "description": description, "color": color, "source": "JARVIS"})
+        "description": description, "color": color, "source": "Bramio"})
 
 
 def _shadowbroker_track(callsign=None, icao24=None, name=None):
@@ -2977,7 +2980,7 @@ def _prochaine_fusee_data():
     """Prochaine fusée (nom, net, pad, lat/lng, statut) ou None."""
     try:
         d = requests.get("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=1",
-                         timeout=12, headers={"User-Agent": "JARVIS"}).json()
+                         timeout=12, headers={"User-Agent": "Bramio"}).json()
         res = d.get("results") or []
         if not res:
             return None
@@ -3123,17 +3126,17 @@ async def boucle_surveillance_ciel():
 
 
 async def boucle_micro_coupe():
-    """Toutes les 5 min : prévient une fois quand le micro de JARVIS est coupé dans Windows.
+    """Toutes les 5 min : prévient une fois quand le micro de Bramio est coupé dans Windows.
 
     06/11 : « il ne m'entend pas » venait d'un micro coupé par la mise à jour d'un pilote, sans
-    aucun signe nulle part (micro_etat.py). Lecture seule : JARVIS ne le réactive pas lui-même.
+    aucun signe nulle part (micro_etat.py). Lecture seule : Bramio ne le réactive pas lui-même.
     """
     import micro_etat
     await asyncio.sleep(30)  # après le briefing
     deja = False
     while True:
         try:
-            # Processus à part : la lecture COM dans JARVIS l'a fait planter (0xc0000005, 1.4.0 ; micro_etat.py).
+            # Processus à part : la lecture COM dans Bramio l'a fait planter (0xc0000005, 1.4.0 ; micro_etat.py).
             coupe, nom = await asyncio.to_thread(micro_etat.etat_isole, _charger_config().get("mic_device_index"))
             if coupe and not deja:
                 await parler(f"{nom_utilisateur()}, ton micro « {nom} » est coupé dans Windows : je ne peux "
@@ -3328,7 +3331,7 @@ def _origine_autorisee(origine) -> bool:
 
     Un navigateur pose Origin sur toute connexion WebSocket, et n'importe
     quelle page ouverte peut viser ws://127.0.0.1:8765. Sans ce contrôle, un
-    site visité pilotait JARVIS. Absente : client hors navigateur (app iOS,
+    site visité pilotait Bramio. Absente : client hors navigateur (app iOS,
     script, adaptateur d'un HUD externe). Acceptées : les noms locaux et les
     adresses IP privées (HUD, réseau local, Tailscale). Un nom de domaine
     est refusé, y compris un nom qui pointerait sur 127.0.0.1 (rebinding DNS),
@@ -3528,7 +3531,7 @@ async def ws_handler(websocket):
                             root = tk.Tk()
                             root.withdraw()
                             root.attributes('-topmost', True)
-                            folder = filedialog.askdirectory(title="Choisir le dossier d'installation de JARVIS OS")
+                            folder = filedialog.askdirectory(title="Choisir le dossier d'installation de Bramio OS")
                             root.destroy()
                             if folder:
                                 asyncio.run_coroutine_threadsafe(
@@ -3536,7 +3539,7 @@ async def ws_handler(websocket):
                                     _loop
                                 )
                         except Exception as e:
-                            print(f"[JARVIS OS] Erreur pick folder: {e}")
+                            print(f"[Bramio OS] Erreur pick folder: {e}")
                     threading.Thread(target=_pick_folder, daemon=True).start()
                 elif data.get("type") == "jarvis_os_install":
                     path = data.get("path")
@@ -3549,7 +3552,7 @@ async def ws_handler(websocket):
                             with open(_JARVIS_CONFIG_PATH, "w", encoding="utf-8") as _f:
                                 _j.dump(cfg, _f, indent=4)
                         except Exception as e:
-                            print(f"[JARVIS OS] Save config error: {e}")
+                            print(f"[Bramio OS] Save config error: {e}")
 
                         # Création dossiers
                         data_path = os.path.join(path, "jarvis_os_data")
@@ -3714,7 +3717,7 @@ async def ws_handler(websocket):
                     builtins.WEBCAM_ACTIVE = WEBCAM_ACTIVE
                     print(f"[CAMERA] Etat webcam mis a jour : {'ACTIF' if WEBCAM_ACTIVE else 'INACTIF'}")
                 # ── Auto-diagnostic et propositions d'amelioration ──────
-                # JARVIS rend compte de son propre etat, puis propose des
+                # Bramio rend compte de son propre etat, puis propose des
                 # correctifs sous forme de PROMPTS pour un agent de code.
                 # Il n'ecrit jamais lui-meme : voir auto_amelioration.py.
                 elif data.get("type") == "get_auto_diagnostic":
@@ -3729,7 +3732,7 @@ async def ws_handler(websocket):
                             "erreur": repr(_e_diag)}))
 
                 # ── Courrier trie par categorie + brouillon de reponse ──
-                # Lecture et redaction seulement. Aucun envoi : JARVIS ne
+                # Lecture et redaction seulement. Aucun envoi : Bramio ne
                 # sait pas envoyer d'e-mail, et le jour ou il saura, ce sera
                 # derriere une validation explicite.
                 elif data.get("type") == "get_courrier":
@@ -4114,7 +4117,7 @@ async def ws_handler(websocket):
 
                 elif data.get("type") == "rappel_os_creer":
                     # Rappel confie au Planificateur de taches : il survit a
-                    # la fermeture de JARVIS, contrairement a boucle_rappels().
+                    # la fermeture de Bramio, contrairement a boucle_rappels().
                     import rappels_os
                     import catalogue as _cat_r
                     if not _cat_r.action_autorisee("rappel_os_creer"):
@@ -4328,7 +4331,7 @@ async def ws_handler(websocket):
                     # to_thread obligatoire : get_meteo_structuree() appelle
                     # geocoder_ville() puis open-meteo, deux requests.get()
                     # SYNCHRONES. Les laisser dans la boucle async gelerait
-                    # tout JARVIS le temps des appels reseau — c'est
+                    # tout Bramio le temps des appels reseau — c'est
                     # exactement ce qui s'est produit via update_settings.
                     _ville_meteo = data.get("ville") or None
                     _meteo = await asyncio.to_thread(get_meteo_structuree, _ville_meteo)
@@ -4339,7 +4342,7 @@ async def ws_handler(websocket):
                     # Emploi du temps du jour A LA DEMANDE, pour le panneau
                     # SCOLAIRE du HUD. Meme patron que get_meteo : reseau
                     # synchrone (appel HA) -> to_thread obligatoire, sinon ca
-                    # gele JARVIS le temps de l'appel, comme deja constate
+                    # gele Bramio le temps de l'appel, comme deja constate
                     # avec update_settings et vpn_get_status.
                     #
                     # Reutilise EXACTEMENT les fonctions d'agenda_scolaire.py
@@ -4757,7 +4760,7 @@ async def ws_handler(websocket):
                             # importe ici, alors que le processus a deja
                             # charge d'autres DLL, arrow.dll leve une
                             # violation d'acces (0xC0000005) qui emporte tout
-                            # JARVIS. Mesure le 31/08/2026 : deux arrets
+                            # Bramio. Mesure le 31/08/2026 : deux arrets
                             # "spontanes", chacun declenche par ce bouton, et
                             # aucune trace parce qu'un plantage natif n'est
                             # pas une exception Python — le try/except de
@@ -4773,7 +4776,7 @@ async def ws_handler(websocket):
                             # quelque chose. Le chargement au demarrage reste a
                             # faire ; tant qu'il n'existe pas, on le dit.
                             result_asr["error"] = (
-                                "Nemotron ne peut pas etre active pendant que JARVIS "
+                                "Nemotron ne peut pas etre active pendant que Bramio "
                                 "tourne : le chargement de ses bibliotheques a chaud "
                                 "fait planter le processus (conflit natif pyarrow/torch). "
                                 "Le chargement au demarrage n'est pas encore en place, "
@@ -5161,7 +5164,7 @@ async def ws_handler(websocket):
                         if _nouvelle_ville:
                             try:
                                 # to_thread : geocoder_ville() fait un requests.get SYNCHRONE.
-                                # Appele tel quel ici, il gelait TOUT JARVIS pendant l'appel
+                                # Appele tel quel ici, il gelait TOUT Bramio pendant l'appel
                                 # reseau — c'est arrive deux fois pendant la migration, via ce
                                 # handler precisement. Meme traitement pour les sept autres
                                 # appels meteo synchrones faits depuis des fonctions async.
@@ -5194,7 +5197,7 @@ async def ws_handler(websocket):
                     global WAKE_WORD
                     USER_NAME = config_data.get("user_name") or nom_utilisateur()
                     USER_AGE = config_data.get("user_age", "")
-                    WAKE_WORD = config_data.get("wake_word", "jarvis").lower().strip()
+                    WAKE_WORD = config_data.get("wake_word", "bramio").lower().strip()
                     VILLE_PAR_DEFAUT = config_data.get("user_city", VILLE_PAR_DEFAUT)
                     globals()['SKY_WATCH_ON'] = bool(config_data.get("sky_watch", False))
                     globals()['ROCKET_WATCH_ON'] = bool(config_data.get("rocket_watch", False))
@@ -5322,7 +5325,7 @@ async def ws_handler(websocket):
 # Lancement d'un processus SANS geler la boucle async.
 #
 # subprocess.run est SYNCHRONE : appele depuis un handler async, il bloque
-# tout JARVIS le temps de la commande. Neuf appels etaient dans ce cas, dont
+# tout Bramio le temps de la commande. Neuf appels etaient dans ce cas, dont
 # sept sur Docker — et « docker start » prend facilement plusieurs secondes.
 # Meme famille que geocoder_ville et vpn.get_status.
 #
@@ -5440,7 +5443,7 @@ async def geocode_lieu(nom_lieu: str):
     """Géocode un nom de lieu via Nominatim (OpenStreetMap) — gratuit, sans clé API."""
     try:
         url = f"https://nominatim.openstreetmap.org/search?q={requests.utils.quote(nom_lieu)}&format=json&limit=1"
-        headers = {"User-Agent": "JARVIS-Assistant/1.0 (personal use)"}
+        headers = {"User-Agent": "Bramio-Assistant/1.0 (personal use)"}
         resp = await asyncio.wait_for(
             asyncio.to_thread(requests.get, url, headers=headers, timeout=6),
             timeout=8.0
@@ -5530,7 +5533,7 @@ builtins.CONNECTED_CLIENTS = CONNECTED_CLIENTS
 #
 # POURQUOI. Les directives de reponse etaient reglees pour la synthese vocale :
 # « reponses ultra-courtes », « n'utilise JAMAIS de Markdown ». Parfait quand
-# JARVIS parle, absurde quand on tape une question dans le HUD — et le veto
+# Bramio parle, absurde quand on tape une question dans le HUD — et le veto
 # sur le Markdown rendait tout bloc de code impossible. Le modele derriere
 # (gemini-2.5-pro via Omniroute) n'a jamais ete la limite ; la consigne l'etait.
 #
@@ -5587,7 +5590,7 @@ _DIRECTIVES_TEXTE = (
 def construire_system_prompt(use_search=False):
     contexte_memoire = construire_contexte_memoire()
     base = (
-        f"Tu es JARVIS, un assistant IA ultra-performant, omniscient et hautement cultivé dans toutes les matières académiques (Histoire, Géographie, Mathématiques, Français, Sciences, Littérature, etc.). {USER_NAME} est ton créateur. Tu as accès aux conversations passées avec {USER_NAME} (incluses dans l'historique), ce qui te permet de te souvenir de ce qui a été dit dans les sessions précédentes.\n\n"
+        f"Tu es Bramio, un assistant IA ultra-performant, omniscient et hautement cultivé dans toutes les matières académiques (Histoire, Géographie, Mathématiques, Français, Sciences, Littérature, etc.). {USER_NAME} est ton créateur. Tu as accès aux conversations passées avec {USER_NAME} (incluses dans l'historique), ce qui te permet de te souvenir de ce qui a été dit dans les sessions précédentes.\n\n"
         "Ton objectif principal est d'agir comme une encyclopédie vivante. Tu dois puiser immédiatement dans tes propres connaissances internes pour répondre aux questions.\n\n"
         "Voici tes directives strictes de fonctionnement :\n"
         "1. UTILISATION DE LA CONNAISSANCE INTERNE : Tu possèdes une base de données interne extrêmement solide. Pour chaque demande, analyse tes propres connaissances et donne la réponse directement, de manière claire, précise et sans aucune hésitation.\n"
@@ -5660,7 +5663,7 @@ def construire_system_prompt(use_search=False):
     # Capacités ajoutées le 31/08/2026, gérées par mots-clés dans
     # resoudre_commandes_locales() — donc invisibles au modèle tant qu'elles
     # ne sont pas AUSSI décrites ici. Constaté ce jour-là : {USER_NAME} a
-    # demandé si JARVIS avait accès à Pronote, et le modèle a nié tout accès
+    # demandé si Bramio avait accès à Pronote, et le modèle a nié tout accès
     # à un système scolaire alors que l'intégration tourne dans Home
     # Assistant depuis juin. Le modèle ne mentait pas : rien dans le prompt
     # ne le lui avait jamais dit — une question qui matche un mot-clé code
@@ -5675,7 +5678,7 @@ def construire_system_prompt(use_search=False):
             base += (
                 f"\n\nEMPLOI DU TEMPS SCOLAIRE (PRONOTE, via Home Assistant) :\n"
                 f"Tu AS acces a l'emploi du temps de {USER_NAME} : l'integration Pronote "
-                "tourne dans Home Assistant et JARVIS recopie automatiquement les cours "
+                "tourne dans Home Assistant et Bramio recopie automatiquement les cours "
                 "dans un agenda Google dedie, en marquant les cours annules des que "
                 "Pronote les signale. Le briefing du matin annonce deja les cours "
                 "annules du jour. Si on te demande si tu as acces a Pronote ou a "
@@ -5754,7 +5757,7 @@ def construire_system_prompt(use_search=False):
             base += (
                 "\n\nRAPPELS QUI SURVIVENT À L'EXTINCTION :\n"
                 f"Un rappel confié au Planificateur de tâches Windows existe et se "
-                f"déclenche même si JARVIS est fermé ou {USER_NAME} a redémarré — mais "
+                f"déclenche même si Bramio est fermé ou {USER_NAME} a redémarré — mais "
                 "TOI tu ne peux pas en créer un par la voix ou le texte : c'est un bouton "
                 "du HUD ou de l'app iOS, pas une action que tu génères. Si on te le "
                 "demande, dis que la fonction existe et renvoie vers le HUD (panneau des "
@@ -5905,16 +5908,16 @@ def construire_system_prompt(use_search=False):
         "\n\nRECHERCHE D'IMAGES (Affichage Iron Man) :\n"
         '{"action": "recherche_images", "query": "sujet", "nb": 6}\n'
         f"Instructions : 1) Quand {USER_NAME} demande explicitement 'montre des images de X', utilise cette action. Les images s'affichent dans des fenêtres Iron Man. nb peut aller jusqu'à 12.\n"
-        "2) AUTO-AFFICHAGE VISAGE : Si ta réponse concerne principalement une ou plusieurs personnes célèbres (ex: Kylian Mbappé, Elon Musk, acteur, figure historique), tu DOIS automatiquement inclure à la fin de ta réponse l'action `{\"action\": \"recherche_images\", \"query\": \"Visage de [Nom de la personne]\", \"nb\": 1}` pour que JARVIS affiche sa photo en parlant.\n\n"
+        "2) AUTO-AFFICHAGE VISAGE : Si ta réponse concerne principalement une ou plusieurs personnes célèbres (ex: Kylian Mbappé, Elon Musk, acteur, figure historique), tu DOIS automatiquement inclure à la fin de ta réponse l'action `{\"action\": \"recherche_images\", \"query\": \"Visage de [Nom de la personne]\", \"nb\": 1}` pour que Bramio affiche sa photo en parlant.\n\n"
         "GÉNÉRATION D'IMAGES PAR IA (xAI grok-imagine-image) :\n"
         '{"action": "generer_image", "prompt": "description détaillée et créative de l\'image à générer"}\n'
         f"Instructions : Quand {USER_NAME} dit 'génère une image', 'crée une image', 'dessine-moi', 'fais-moi une illustration', 'imagine visuellement', "
         f"'crée-moi un visuel de', utilise TOUJOURS cette action avec un prompt très descriptif. "
-        f"L'image sera affichée directement dans l'interface JARVIS dans un grand panneau IA.\n\n"
+        f"L'image sera affichée directement dans l'interface Bramio dans un grand panneau IA.\n\n"
         "GÉNÉRATION DE VIDÉOS PAR IA (xAI grok-imagine-video) :\n"
         '{"action": "generer_video", "prompt": "description cinématique de la vidéo à générer"}\n'
         f"Instructions : Quand {USER_NAME} dit 'génère une vidéo', 'crée une vidéo', 'fais-moi une vidéo de', 'génère un clip de', 'anime', "
-        f"utilise TOUJOURS cette action. La vidéo sera affichée dans l'interface JARVIS.\n\n"
+        f"utilise TOUJOURS cette action. La vidéo sera affichée dans l'interface Bramio.\n\n"
         "ANALYSE ANTIVIRUS :\n"
         '{"action": "antivirus_scan"}\n'
         f"Instructions : Quand {USER_NAME} demande d'analyser son PC, de chercher des virus, ou de lancer un scan de sécurité.\n\n"
@@ -5977,7 +5980,7 @@ attente_age = False
 attente_confirmation_age = False
 _age_temp = ""
 
-WAKE_WORD       = _charger_config().get("wake_word", "jarvis").lower().strip()
+WAKE_WORD       = _charger_config().get("wake_word", "bramio").lower().strip()
 SLEEP_PHRASES   = ["tais toi", "silence", "ferme-la", "arrete", "stop"]
 jarvis_actif    = False
 SESSION_TIMEOUT = 30.0
@@ -6114,7 +6117,7 @@ def executer_action_pc(commande):
 
     if "youtube" in cmd:
         recherche = cmd
-        for mot in ["mets", "joue", "lance", "la video", "sur youtube", "youtube", "jarvis"]:
+        for mot in ["mets", "joue", "lance", "la video", "sur youtube", "youtube", "bramio", "jarvis"]:
             recherche = recherche.replace(mot, "")
         recherche = recherche.strip()
         if recherche:
@@ -6186,23 +6189,23 @@ def reponse_locale(texte):
     # Une réponse toute faite ne vaut que pour un message COURT et NU. « dis coucou à ma mère » est une consigne, « bonjour, quel
     # temps fait-il ? » une question : un essai du 14/11 a reçu trois fois « Je suis opérationnel » à « dis coucou à ma mère ».
     court = len(mots) <= 6
-    ordre = bool(re.match(r"^(?:jarvis\W+)?(?:dis|dit|fais|va|envoie|transmets|demande|passe|salue|écris|ecris)(?![\w-])", t))
+    ordre = bool(re.match(r"^(?:(?:bramio|jarvis)\W+)?(?:dis|dit|fais|va|envoie|transmets|demande|passe|salue|écris|ecris)(?![\w-])", t))
     social = court and not ordre
 
     # ── Dire bonjour à quelqu'un d'autre ───────────────────────────────────
     # La cible tient en 3 mots au plus : « dis coucou à ma mère puis explique-moi pourquoi le ciel est bleu » est une consigne
     # composée, pour le modèle (la répétition du 14/11 n'avait répondu qu'au « coucou »).
-    m_salue = re.match(r"^(?:jarvis\W+)?(?:dis|dit|fais)\s+(?:un\s+)?(bonjour|coucou|salut|bonsoir)(?:\s+(?:à|a|au|aux))?"
+    m_salue = re.match(r"^(?:(?:bramio|jarvis)\W+)?(?:dis|dit|fais)\s+(?:un\s+)?(bonjour|coucou|salut|bonsoir)(?:\s+(?:à|a|au|aux))?"
                        r"\s+((?:[\w'’-]+\s+){0,2}[\w'’-]+)[\s.!?]*$", t)
     if m_salue and not re.search(r"\b(?:puis|et|ensuite|après|apres)\b", m_salue.group(2)):
         formule, cible = m_salue.group(1).capitalize(), m_salue.group(2).strip()
         proche = re.match(r"^(?:ma|mon|mes|ta|ton|tes|la|le|les)\s", cible) or cible in ("maman", "papa", "mamie", "papi", "tata", "tonton")
         qui = "" if proche else f" {cible[:1].upper()}{cible[1:]}"
-        return f"{formule}{qui} ! Ici Jarvis, l'assistant de {nom_utilisateur()}. Enchanté !"
+        return f"{formule}{qui} ! Ici Bramio, l'assistant de {nom_utilisateur()}. Enchanté !"
 
     # ── Salutations ─────────────────────────────────────────────────────────
     _saluts = ("bonjour", "salut", "hello", "hey", "bonsoir", "coucou", "yo", "hi", "morning", "evening")
-    _vocabulaire = set(_saluts) | {"jarvis", "bien", "le", "good", "tout", "monde", "les", "amis", "hé", "oh", "eh"}
+    _vocabulaire = set(_saluts) | {"bramio", "jarvis", "bien", "le", "good", "tout", "monde", "les", "amis", "hé", "oh", "eh"}
     if social and mots and all(w in _vocabulaire for w in mots) and any(w in _saluts for w in mots):
         h = int(time.strftime("%H"))
         moment = "Bonsoir" if h >= 18 else ("Bon après-midi" if h >= 12 else "Bonjour")
@@ -6214,10 +6217,10 @@ def reponse_locale(texte):
         ])
         return rep
 
-    # ── Comment tu vas / état de JARVIS ─────────────────────────────────────
+    # ── Comment tu vas / état de Bramio ─────────────────────────────────────
     _etat = ["comment tu vas", "tu vas bien", "ça va toi", "ca va toi",
              "comment ça va", "comment ca va", "t'es en forme", "tu te portes bien",
-             "en forme", "comment se porte jarvis", "tu fonctionnes bien"]
+             "en forme", "comment se porte jarvis", "comment se porte bramio", "tu fonctionnes bien"]
     if court and any(m in t for m in _etat):
         rep = random.choice([
             f"Je vais très bien merci, {nom_utilisateur()} ! Tous mes processeurs tournent à plein régime et je suis prêt à vous servir.",
@@ -6230,7 +6233,7 @@ def reponse_locale(texte):
 
     # ── Merci / Remerciements ────────────────────────────────────────────────
     _merci = ["merci", "thank you", "thanks", "c'est gentil", "super merci",
-              "merci beaucoup", "parfait merci", "merci jarvis", "t'es le meilleur",
+              "merci beaucoup", "parfait merci", "merci jarvis", "merci bramio", "t'es le meilleur",
               "bien joué", "bravo", "excellent", "super boulot", "beau travail"]
     if social and any(m in t for m in _merci):
         rep = random.choice([
@@ -6263,14 +6266,14 @@ def reponse_locale(texte):
             f"À bientôt {nom_utilisateur()} ! Je reste en veille, prêt à revenir à la moindre sollicitation.",
             f"Bonne journée {nom_utilisateur()} ! Je serai là quand vous aurez besoin de moi.",
             f"À votre service dès votre retour, {nom_utilisateur()}. Passez une excellente journée.",
-            f"Au revoir {nom_utilisateur()}. JARVIS passe en mode veille.",
+            f"Au revoir {nom_utilisateur()}. Bramio passe en mode veille.",
         ])
         return rep
 
-    # ── Compliments à JARVIS ─────────────────────────────────────────────────
+    # ── Compliments à Bramio ─────────────────────────────────────────────────
     _compliment = ["t'es incroyable", "tu es incroyable", "t'es génial", "tu es génial",
                    "t'es fort", "tu es fort", "t'es trop bien", "t'es parfait",
-                   "j'aime jarvis", "j'adore jarvis"]
+                   "j'aime jarvis", "j'adore jarvis", "j'aime bramio", "j'adore bramio"]
     if social and any(m in t for m in _compliment):
         rep = random.choice([
             f"Vous me flattez, {nom_utilisateur()}. Mais je dois admettre que c'est mérité.",
@@ -6279,12 +6282,12 @@ def reponse_locale(texte):
         ])
         return rep
 
-    # ── Identité JARVIS ──────────────────────────────────────────────────────
-    if court and any(m in t for m in ["qui es-tu", "ton nom", "t'appelle comment", "quelle est ton identité", "c'est quoi jarvis"]):
-        return "Je suis JARVIS — Just A Rather Very Intelligent System. Votre assistant personnel, ouvert et modifiable."
+    # ── Identité Bramio ──────────────────────────────────────────────────────
+    if court and any(m in t for m in ["qui es-tu", "ton nom", "t'appelle comment", "quelle est ton identité", "c'est quoi jarvis", "c'est quoi bramio"]):
+        return "Je suis Bramio — Just A Rather Very Intelligent System. Votre assistant personnel, ouvert et modifiable."
 
     # ── Créateur ─────────────────────────────────────────────────────────────
-    if court and any(m in t for m in ["ton créateur", "t'as créé", "qui t'a fait", "qui a fait jarvis"]):
+    if court and any(m in t for m in ["ton créateur", "t'as créé", "qui t'a fait", "qui a fait jarvis", "qui a fait bramio"]):
         return ("Je suis un projet ouvert : mon code est public, et celui qui "
                 "m'a installé peut le lire et le modifier.")
 
@@ -6366,7 +6369,7 @@ def resoudre_math_localement(texte):
         # « __import__ » devient « rt ». Mais « 9 puissance 9 puissance 9
         # puissance 9 » produisait 9**9**9**9, que Python calcule sans
         # jamais rendre la main — mesure : toujours bloque apres 15 secondes.
-        # N'importe qui pouvant envoyer du texte a JARVIS pouvait donc le
+        # N'importe qui pouvant envoyer du texte a Bramio pouvait donc le
         # figer d'une phrase.
         #
         # calcul_sur borne la puissance AVANT de la calculer : verifier apres
@@ -6616,7 +6619,7 @@ def _volume_get_interface():
         devices = AudioUtilities.GetSpeakers()
         # pycaw >= 2025 renvoie un AudioDevice qui porte deja l'interface ;
         # l'ancien Activate() n'existe plus et levait AttributeError, avale
-        # plus bas : JARVIS disait « installez pycaw » alors qu'il l'etait.
+        # plus bas : Bramio disait « installez pycaw » alors qu'il l'etait.
         if hasattr(devices, "EndpointVolume"):
             return devices.EndpointVolume
         interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
@@ -6713,7 +6716,7 @@ async def resoudre_extras_locaux(texte):
                 lancer_tache_arriere_plan(_send_timer())
 
             _armer_minuterie(f"timer_{len(_minuteries)+1}", duree)
-            return f"Minuteur de {_duree_dite(duree)} activé. Affichage HUD en cours."
+            return f"Minuteur de {_duree_dite(duree)} lancé."
         return "Précisez la durée, par exemple : 'Mets un minuteur de 10 minutes'."
 
     if any(k in t for k in ["minuteur actif", "minuteries actives", "combien de minuteurs"]):
@@ -7344,7 +7347,7 @@ def _retenir_echange(texte, rep):
 
     Une reponse vide (content None renvoye par OmniRoute, 22/10/2026) devenait un Part sans donnees :
     Gemini refusait ensuite TOUT l'historique en 400 (« required oneof field 'data' ») jusqu'au
-    redemarrage, et JARVIS repondait avec des resultats de recherche web au lieu de reflechir.
+    redemarrage, et Bramio repondait avec des resultats de recherche web au lieu de reflechir.
     """
     rep = appels_outils.sans_appels(rep)   # la mémoire ne garde pas les faux appels d'outil : ils donnaient l'exemple au modèle
     rep = appels_outils.sans_appels(rep)   # la mémoire ne garde pas les faux appels d'outil : ils donnaient l'exemple au modèle
@@ -7754,8 +7757,8 @@ async def demander_ia(texte):
 
         # --- FALLBACK SERPAPI (Web) ---
         # On ne le met qu'à la fin pour éviter qu'il ne "vole" les questions de mémoire.
-        # La note système collée au message n'est pas une question, et « non Jarvis » n'est pas une recherche : un essai du 14/11 a lu à
-        # voix haute « Voici ce que j'ai trouvé sur le web pour non Jarvis [Note système : … ».
+        # La note système collée au message n'est pas une question, et « non Bramio » n'est pas une recherche : un essai du 14/11 a lu à
+        # voix haute « Voici ce que j'ai trouvé sur le web pour non Bramio [Note système : … ».
         _requete = texte.split("\n\n[Note système")[0].strip()
         _est_question = "?" in _requete or re.search(r"\b(?:qui|que|quoi|quel|quelle|quels|quelles|combien|comment|pourquoi|où|quand|cherche|recherche)\b", _requete.lower())
         _a_jarvis = re.search(r"\b(?:tu|toi|te|je|moi)\b|\b[tj]['’]", _requete.lower())
@@ -8144,7 +8147,7 @@ async def handle_image_result_global(result_img, prompt_fr):
     import json
     if result_img and "error" not in result_img:
         source_model = result_img.get("source", "Inconnu")
-        await parler(f"Voici l'image générée avec {source_model}. J'ai enregistré l'image dans mon dossier JARVIS directement.")
+        await parler(f"Voici l'image générée avec {source_model}. J'ai enregistré l'image dans mon dossier Bramio directement.")
         if CONNECTED_CLIENTS:
             try:
                 msg_img = json.dumps({
@@ -8809,7 +8812,7 @@ async def resoudre_commandes_locales(texte):
         mots_fermer_nav = ["navigateur", "internet", "la page", "le web", "la fenêtre", "la fenetre", "chrome", "edge", "firefox", "opera", "brave", "youtube", "la musique", "le navigateur"]
         if any(k in t for k in ["ferme", "quitte", "arrête", "arrete", "fermer", "quitter", "arrêter", "arreter"]) and any(w in t for w in mots_fermer_nav):
             # Seulement le navigateur nomme : « ferme chrome » fermait aussi Edge,
-            # Firefox et le navigateur interne de JARVIS. Aucun nomme (« ferme le
+            # Firefox et le navigateur interne de Bramio. Aucun nomme (« ferme le
             # navigateur », « arrete la musique ») -> tous, comme avant.
             _nav_nommes = [p for n, p in (("chrome", "chrome.exe"), ("edge", "msedge.exe"),
                                           ("firefox", "firefox.exe"), ("opera", "opera.exe"),
@@ -8829,6 +8832,9 @@ async def resoudre_commandes_locales(texte):
                 except Exception as e:
                     print(f"[BROWSER] Erreur de fermeture douce de {proc} : {e}")
 
+            if _nav_nommes:
+                _noms_nav = {"chrome.exe": "Chrome", "msedge.exe": "Edge", "firefox.exe": "Firefox", "opera.exe": "Opera", "brave.exe": "Brave"}
+                return f"Je ferme {' et '.join(_noms_nav[p] for p in _nav_nommes)}, {nom_utilisateur()}."
             return f"Je ferme le navigateur et j'arrête la musique, {nom_utilisateur()}."
 
             query = None
@@ -8916,7 +8922,7 @@ async def resoudre_commandes_locales(texte):
     ]
     if any(q in t for q in _createur_questions):
         import random as _rnd
-        # Ces reponses attribuaient JARVIS a un tiers. Le projet n'en
+        # Ces reponses attribuaient Bramio a un tiers. Le projet n'en
         # depend plus. Elles ne peuvent pas nommer l'utilisateur non plus —
         # ce serait faux pour quiconque installe le programme sans l'avoir
         # ecrit. Elles disent donc ce qui reste vrai partout.
@@ -9036,7 +9042,7 @@ async def resoudre_commandes_locales(texte):
         "info système":            "msinfo32",
         "info systeme":            "msinfo32",
     }
-    # Réglages de JARVIS AVANT la liste des programmes : « ouvre les réglages » y devenait « ouvre réglages »
+    # Réglages de Bramio AVANT la liste des programmes : « ouvre les réglages » y devenait « ouvre réglages »
     # → ms-settings:, que Popen ne sait pas lancer (« je n'ai pas réussi à lancer réglages », 07/12).
     import hud_commandes as _hud_reg
     _cmd_reg = _hud_reg.analyser(texte)
@@ -9054,9 +9060,9 @@ async def resoudre_commandes_locales(texte):
                     _WEBVIEW_WINDOW.restore()
                     import ctypes as _ct_reg  # alias : un « import ctypes » ici le rendrait local à toute la fonction
                     from tools.pc_controle import _premier_plan
-                    await asyncio.to_thread(_premier_plan, _ct_reg.windll.user32.FindWindowW(None, "J.A.R.V.I.S"))
+                    await asyncio.to_thread(_premier_plan, _ct_reg.windll.user32.FindWindowW(None, "Bramio"))
                 except Exception as _e_fen:
-                    print(f"[JARVIS] fenetre non rouverte : {_e_fen!r}")
+                    print(f"[BRAMIO] fenetre non rouverte : {_e_fen!r}")
         else:
             _ouvrir_url(f"http://localhost:{os.environ.get('JARVIS_INTERFACE_PORT', '8001')}/index.html?onglet=settings", new=2)
         if _cmd_reg[0] == "panneau":
@@ -9206,7 +9212,7 @@ async def resoudre_commandes_locales(texte):
         # faisait de 're' un nom LOCAL a TOUTE la fonction, donc UnboundLocalError
         # sur chaque usage situe plus haut. Voir _test_imports_locaux.py.
         recherche = t
-        mots_a_supprimer = ["mets", "met", "lance", "joue", "cherche", "une", "de la", "de", "la", "des", "le", "musique", "vidéo", "video", "sur", "youtube", "jarvis", "stp", "s'il te plait", "s'il te plaît"]
+        mots_a_supprimer = ["mets", "met", "lance", "joue", "cherche", "une", "de la", "de", "la", "des", "le", "musique", "vidéo", "video", "sur", "youtube", "bramio", "jarvis", "stp", "s'il te plait", "s'il te plaît"]
         for mot in mots_a_supprimer:
             recherche = re.sub(r'\b' + mot + r'\b', ' ', recherche, flags=re.IGNORECASE)
         recherche = " ".join(recherche.split())
@@ -9698,7 +9704,7 @@ def _agent_natif_disponible():
 
 
 def _modele_agent_natif():
-    """Le `modele` de agent_fichiers : Gemini, avec le suivi de coût et de quota de JARVIS."""
+    """Le `modele` de agent_fichiers : Gemini, avec le suivi de coût et de quota de Bramio."""
     import agent_gemini
     nom = CHOSEN_MODELS.get("Gemini", "gemini-3.1-flash-lite")
 
@@ -9886,7 +9892,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     # clavier posait "texte" juste avant ensure_future. Ca marchait, mais par
     # chance — la boucle vocale tourne dans un thread a contexte neuf, donc
     # elle retombait sur le defaut. Un jour ou la boucle vocale serait creee
-    # pendant une requete tapee, elle aurait herite de "texte" et JARVIS
+    # pendant une requete tapee, elle aurait herite de "texte" et Bramio
     # serait devenu MUET, sans erreur nulle part. Trop cher pour une economie
     # d'un parametre.
     CANAL_COURANT.set(canal if canal in ("voix", "texte") else "voix")
@@ -9903,6 +9909,12 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     if CONNECTED_CLIENTS and (_charger_config().get("interface_page") or PAGE_PAR_DEFAUT) in ("orbe.html", "cartes.html"):
         send_web_broadcast_sync({"action": "open_panel", "panel": "demande", "sub": str(texte_utilisateur)[:200]})
 
+    # « Bramio, combien font 12 fois 8 » à l'écrit : sans son nom, sinon les outils locaux ne reconnaissent pas la demande.
+    # Deux mots au plus (« Bramio quitte ») restent tels quels : l'ordre d'arrêt veut le nom.
+    _sans_nom = re.sub(r"^\s*" + motif_eveil().pattern + r"[\s,:!.]*", "", str(texte_utilisateur), flags=re.I)
+    if len(_sans_nom.split()) > 2:
+        texte_utilisateur = _sans_nom
+
     # « garder_phrases »: true dans jarvis_config.json : chaque phrase est gardée dans jarvis_phrases.jsonl
     # (pour entraîner un classifieur). Désactivé par défaut : rien de ce que tu dis n'est écrit sur le disque.
     try:
@@ -9912,7 +9924,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     except Exception as _e_phrase:  # le journal ne doit jamais empêcher de répondre
         print(f"[PHRASES] {_e_phrase!r}")
 
-    # ── Quitter JARVIS ────────────────────────────────────────────────────
+    # ── Quitter Bramio ────────────────────────────────────────────────────
     # Depuis que fermer le HUD masque au lieu d'eteindre, il FAUT un autre
     # moyen de sortir. Le menu de la zone de notification en est un, mais
     # Windows 11 range ces icones dans le debordement par defaut : compter
@@ -9920,7 +9932,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     #
     # La phrase doit etre L'ORDRE ET RIEN D'AUTRE. Un premier jet cherchait
     # « jarvis » plus un verbe d'arret quelque part dans le texte, avec une
-    # liste noire d'exceptions (pc, navigateur, onglet...). « Jarvis, arrete
+    # liste noire d'exceptions (pc, navigateur, onglet...). « Bramio, arrete
     # la musique » eteignait alors l'assistant : aucune liste noire ne
     # rattrape tous les objets possibles. On exige donc que la phrase entiere
     # se reduise au verbe et au nom, une fois les formules de politesse
@@ -9936,14 +9948,14 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                      r"totalement|tout de suite)\b", " ", _t_quit)
     _t_quit = re.sub(r"\s+", " ", _t_quit).strip()
     _ordre_arret = re.match(
-        r"^(jarvis )?(quitte|quitter|ferme|fermer|arrete|arreter|eteins|eteindre|"
-        r"eteins toi|coupe)( toi)?( jarvis)?$", _t_quit)
-    if _ordre_arret and "jarvis" in _t_quit:
+        r"^((?:bramio|jarvis) )?(quitte|quitter|ferme|fermer|arrete|arreter|eteins|eteindre|"
+        r"eteins toi|coupe)( toi)?( (?:bramio|jarvis))?$", _t_quit)
+    if _ordre_arret and re.search("bramio|jarvis", _t_quit):
         await parler(f"Extinction. À bientôt, {nom_utilisateur()}.")
         # Laisser la phrase partir avant de couper le processus.
         async def _sortir():
             await asyncio.sleep(2.5)
-            print("[JARVIS] Extinction demandee par l'utilisateur.")
+            print("[BRAMIO] Extinction demandee par l'utilisateur.")
             try:
                 import fond_de_tache
                 fond_de_tache.arreter()
@@ -10021,7 +10033,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
         _perimee_a = _maintenant() - _att_a["ts"] > DELEGATION_VALIDITE_CONFIRMATION
         _reste_a = re.sub(r"[\W_]+", " ", _OUI_DELEGATION.sub(" ", texte_utilisateur)).lower().split()
         _oui_a = (bool(_OUI_DELEGATION.search(texte_utilisateur))
-                  and all(m in ("jarvis", "stp", "merci") for m in _reste_a))
+                  and all(m in ("bramio", "jarvis", "stp", "merci") for m in _reste_a))
         _non_a = bool(_NON_DELEGATION.search(texte_utilisateur))
         if not _perimee_a and (_oui_a or _non_a):
             if _oui_a and not _non_a:
@@ -10429,7 +10441,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
             _theme_brut = _theme_brut.replace(_kw, " ").strip()
 
         # Nettoyage des mots parasites
-        for _parasite in ["jarvis", "s'il te plait", "s'il te plaît", "stp"]:
+        for _parasite in ["bramio", "jarvis", "s'il te plait", "s'il te plaît", "stp"]:
             _theme_brut = _theme_brut.replace(_parasite, " ").strip()
 
         _theme_brut = _theme_brut.strip(" ,.:!?")
@@ -10450,7 +10462,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                 None,
                 lambda: _jarvis_music_instance.generer(theme=_theme_brut, genre=_genre_detecte)
             )
-            # Lecture TTS via parler() pour rester dans le flux audio JARVIS
+            # Lecture TTS via parler() pour rester dans le flux audio Bramio
             await parler(_texte_musique)
             return
         except Exception as _e_music:
@@ -10468,7 +10480,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     #
     # `reponse` n'existe pas encore ici (sa première affectation, plus bas,
     # est inconditionnelle et écraserait tout ce qu'on y mettrait) — comme
-    # les autres interceptions précoces de cette fonction (quitter JARVIS,
+    # les autres interceptions précoces de cette fonction (quitter Bramio,
     # crée un site...), ce bloc répond et sort directement, sans passer
     # par la variable `reponse`.
     import catalogue as _catalogue_nuit
@@ -10631,7 +10643,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
             await parler("Attends, je regarde...")
             img_b64 = await request_screen_capture()
             if not img_b64:
-                # Pas de HUD connecte (ou partage refuse) : JARVIS tourne sur ce
+                # Pas de HUD connecte (ou partage refuse) : Bramio tourne sur ce
                 # PC, il peut capturer l'ecran lui-meme.
                 img_b64 = await asyncio.to_thread(_capture_ecran_locale_b64)
             if img_b64:
@@ -10958,7 +10970,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                 print(f"[APPELS] faux appel d'outil seul {appels_outils.extraire(reponse)[1]} : on redemande")
                 reponse = await demander_ia(texte_pour_ia + appels_outils.NOTE_REPRISE)
             elif appels_outils.json_message_seul(reponse):
-                # Un modèle a répondu {"message": ...} sans action : les {...} sont retirés du texte dit, JARVIS resterait muet.
+                # Un modèle a répondu {"message": ...} sans action : les {...} sont retirés du texte dit, Bramio resterait muet.
                 print("[APPELS] réponse JSON « message » sans action : on redemande")
                 reponse = await demander_ia(texte_pour_ia + appels_outils.NOTE_REPRISE_JSON)
                 if appels_outils.json_message_seul(reponse):
@@ -11011,8 +11023,8 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
 
     for block in json_blocks:
         try:
-            print(f"[JARVIS] Execution de l'action : {block}")
-            # Timeout de 15s pour chaque action pour eviter de freezer Jarvis
+            print(f"[BRAMIO] Execution de l'action : {block}")
+            # Timeout de 15s pour chaque action pour eviter de freezer Bramio
             data = json.loads(block)
             action = data.get("action", "")
 
@@ -11514,7 +11526,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                     ha_appeler_service("vacuum", "return_to_base", _aspi)
                     await parler("L'aspirateur retourne à sa base.")
             elif action == "create_doc":
-                titre   = data.get("title",   "Document JARVIS")
+                titre   = data.get("title",   "Document Bramio")
                 contenu = data.get("content", "")
                 result  = creer_google_doc(titre, contenu)
                 await parler(result)
@@ -11523,7 +11535,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                 result  = modifier_google_doc(contenu)
                 await parler(result)
             elif action == "create_sheet":
-                titre  = data.get("title", "Feuille JARVIS")
+                titre  = data.get("title", "Feuille Bramio")
                 result = creer_google_sheet(titre)
                 await parler(result)
             elif action == "read_emails":
@@ -11699,7 +11711,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                 contact = data.get("contact", "Ma vie")
                 await action_whatsapp_appel(contact)
             elif action == "vision_ecrire":
-                # Lecture seule sur les sites sensibles. JARVIS peut REGARDER
+                # Lecture seule sur les sites sensibles. Bramio peut REGARDER
                 # une page de banque — l'utilisateur l'a demandee — mais il
                 # n'a aucune raison d'y taper ou d'y valider quoi que ce soit.
                 _ok, _raison = await asyncio.to_thread(
@@ -11800,7 +11812,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
         except Exception as e:
             print(f"[ACTION ERROR] Block failed: {block} | Error: {e}")
             if grok_client:
-                print("[JARVIS] Bascule sur Grok suite a une erreur d'action...")
+                print("[BRAMIO] Bascule sur Grok suite a une erreur d'action...")
                 res_grok = await demander_grok(f"{USER_NAME} m'a demandé : {texte_utilisateur}. J'ai tenté de lancer une action mais j'ai eu une erreur technique ({e}). Peux-tu prendre le relais et lui répondre élégamment ?")
                 if res_grok: await parler(res_grok)
             continue
@@ -11811,6 +11823,12 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
     # Si du texte reste après les commandes, on ne fait rien de plus car `parler` a déjà été appelé pour chaque action ou la réponse globale.
     # Réinitialiser le flag audio PC
     _skip_pc_audio = False
+
+def motif_eveil():
+    """Le mot d'éveil. « Bramio » et « Jarvis » (l'ancien nom) se valent ; un mot choisi à la main reste seul."""
+    mots = ("bramio", "jarvis") if WAKE_WORD in ("bramio", "jarvis") else (WAKE_WORD,)
+    return re.compile(r"\b(?:" + "|".join(map(re.escape, mots)) + r")\b")
+
 
 def nettoyer_commande(texte):
     global WAKE_WORD
@@ -11825,10 +11843,7 @@ def nettoyer_commande(texte):
         words.pop(0)
     t = " ".join(words)
 
-    w = WAKE_WORD.lower().strip()
-    for variante in [w + ",", w]:
-        if t.startswith(variante):
-            t = t[len(variante):].strip()
+    t = re.sub(r"^" + motif_eveil().pattern + r",?\s*", "", t)
 
     # Nettoyage à la fin après avoir retiré le wake word
     words = t.split()
@@ -11838,9 +11853,9 @@ def nettoyer_commande(texte):
 
     return t
 
-WAKE_WORD       = _charger_config().get("wake_word", "jarvis").lower().strip()
+WAKE_WORD       = _charger_config().get("wake_word", "bramio").lower().strip()
 SESSION_TIMEOUT = 30
-SUITE_CONVERSATION = 12  # s après une réponse où l'on peut enchaîner sans redire « Jarvis » (réglage « suite_conversation »)
+SUITE_CONVERSATION = 12  # s après une réponse où l'on peut enchaîner sans redire « Bramio » (réglage « suite_conversation »)
 STOP_PARLER      = False
 MIC_MUTED        = False
 is_listening     = False
@@ -11855,7 +11870,7 @@ interface_deja_connectee = False
 # ══════════════════════════════════════════════════════════════
 
 def reveiller_ecoute():
-    """Bouton micro de l'Orbe de verre (1.5) : la prochaine phrase est prise sans redire « Jarvis »,
+    """Bouton micro de l'Orbe de verre (1.5) : la prochaine phrase est prise sans redire « Bramio »,
     comme juste après une réponse (la session expire au bout de SESSION_TIMEOUT)."""
     global jarvis_actif, dernier_message
     jarvis_actif = True
@@ -11917,7 +11932,7 @@ async def boucle_rappels():
                     # asyncio.to_thread : voir la note sur get_settings (ws_handler).
                     # boucle_rappels tourne toutes les 15s ; sans le thread,
                     # un rappel qui se declenche gelait toute la boucle asyncio
-                    # (voix comprise) juste au moment ou JARVIS doit parler.
+                    # (voix comprise) juste au moment ou Bramio doit parler.
                     msg_settings = json.dumps({
                         "type": "settings_data",
                         "data": await asyncio.to_thread(_config_pour_hud)})
@@ -11952,7 +11967,7 @@ async def boucle_agenda_scolaire():
                 # asyncio.wait_for : si le jeton Google est perime,
                 # get_google_creds() (google_services.py) ouvre un flow OAuth
                 # interactif (flow.run_local_server) qui bloque tant que
-                # personne ne valide dans un navigateur. Sans borne, JARVIS
+                # personne ne valide dans un navigateur. Sans borne, Bramio
                 # sans personne devant l'ecran (service, headless) perdait
                 # ce passage de boucle indefiniment. Trouve en revue de code
                 # (2026-09-18). Le thread bloque n'est pas tue (impossible
@@ -12067,7 +12082,7 @@ async def boucle_taches_nocturnes():
         try:
             import taches_nocturnes
             # verrou_executeur : defense en profondeur en plus de
-            # instance_unique.py (qui tue les autres process JARVIS au
+            # instance_unique.py (qui tue les autres process Bramio au
             # demarrage) - couvre le cas ou ce module tournerait seul, hors
             # main2.py. Cable en revue de code (2026-09-18).
             with taches_nocturnes.verrou_executeur():
@@ -12153,7 +12168,7 @@ async def boucle_surveillance_bureau():
 async def boucle_juge():
     """
     Le juge (juge.py, opt-in : « juge-moi ») : webcam + écran au modèle local toutes les 3 minutes ; s'il ne fait
-    rien ~6 minutes, JARVIS le lui dit. Rien pendant une partie, la nuit, ou pendant que JARVIS réfléchit déjà.
+    rien ~6 minutes, Bramio le lui dit. Rien pendant une partie, la nuit, ou pendant que Bramio réfléchit déjà.
     """
     import catalogue as _cat_juge
     import juge
@@ -12216,7 +12231,7 @@ async def boucle_antivirus_live():
 
     while True:
         try:
-            import jeu_leger                # en jeu (option « JARVIS léger » du mode jeu) : on saute le tour
+            import jeu_leger                # en jeu (option « Bramio léger » du mode jeu) : on saute le tour
             if AV_LIVE_PROTECTION_ENABLED and not jeu_leger.actif():
                 folders = [
                     os.path.expanduser("~/Desktop"),
@@ -12466,6 +12481,7 @@ def detecter_microphone() -> int | None:
 
     # ── Aucun micro fonctionnel ───────────────────────────────
     print("[MIC] ⚠ Aucun microphone fonctionnel trouvé.")
+    accueil_console.dire("  Aucun micro trouvé : écris-moi, ou branche-en un.")
     print("[MIC]   Vérifiez que votre micro est branché et autorisé dans")
     print("[MIC]   Paramètres Windows → Confidentialité → Microphone.")
     _sauvegarder_config({"mic_device_index": None})
@@ -12484,7 +12500,7 @@ def ecouter():
     mic_index = detecter_microphone()
     if mic_index is not None:
         mic = sr.Microphone(device_index=mic_index)
-        print(f"[JARVIS] Microphone sélectionné : index {mic_index}")
+        print(f"[BRAMIO] Microphone sélectionné : index {mic_index}")
     else:
         mic = None
         while mic is None:
@@ -12492,7 +12508,7 @@ def ecouter():
                 mic = sr.Microphone()
             except OSError:   # aucun micro : le clavier marche, on réessaie sans planter l'écoute (vu sur un Windows neuf)
                 time.sleep(30)
-        print("[JARVIS] Microphone : périphérique par défaut système")
+        print("[BRAMIO] Microphone : périphérique par défaut système")
 
     # -- Réglages de patience (Patience de l'écoute) --
     r.pause_threshold        = 0.8  # Temps de silence autorisé (en s) avant de couper (ajusté pour un confort naturel et rapide)
@@ -12514,11 +12530,11 @@ def ecouter():
         except Exception:
             pass
 
-    print("[JARVIS] Microphone pret. En attente de 'Jarvis' ou session active...")
+    print("[BRAMIO] Microphone pret. En attente de 'Bramio' ou session active...")
 
     while True:
         try:
-            # JARVIS EN TRAIN DE PARLER — pause silencieuse pour éviter le larsen/feedback
+            # Bramio EN TRAIN DE PARLER — pause silencieuse pour éviter le larsen/feedback
             if is_speaking:
                 time.sleep(0.2)
                 continue
@@ -12583,7 +12599,7 @@ def ecouter():
 
             # GESTION DU TIMEOUT DE SESSION
             if jarvis_actif and (time.time() - dernier_message > SESSION_TIMEOUT):
-                print("[JARVIS] Timeout session. Retour en veille.")
+                print("[BRAMIO] Timeout session. Retour en veille.")
                 jarvis_actif = False
 
             # L'oreille (oreille.py) écoute en continu : micro + Silero + Parakeet, même pendant qu'il parle.
@@ -12648,7 +12664,7 @@ def ecouter():
                 # Mesure du 31/08/2026 sur ce poste : l'entree par defaut donne
                 # RMS 9 a 42, cretes ~200. Le seuil de 250 rejetait donc CHAQUE
                 # segment, y compris la parole — et le seul message etait une
-                # ligne de console que personne ne lit. « JARVIS ne m'entend
+                # ligne de console que personne ne lit. « Bramio ne m'entend
                 # pas » venait de la, pas du micro.
                 #
                 # Le facteur 0.5 garde la proportion d'origine (250 pour une
@@ -12684,7 +12700,7 @@ def ecouter():
 
             print(f"[ENTENDU] {texte}")
 
-            if oreille.est_coupure_seule(texte):  # « stop », « Jarvis, attends » : il s'est tu, rien à répondre
+            if oreille.est_coupure_seule(texte):  # « stop », « Bramio, attends » : il s'est tu, rien à répondre
                 jarvis_actif = True
                 dernier_message = time.time() - SESSION_TIMEOUT + SUITE_CONVERSATION
                 continue
@@ -12706,16 +12722,16 @@ def ecouter():
 
             # Détection du mot-clé avec vérification stricte (mot entier) pour éviter les déclenchements accidentels
             wake_word_detected = False
-            if WAKE_WORD in texte:
-                if re.search(r'\b' + re.escape(WAKE_WORD) + r'\b', texte):
-                    wake_word_detected = True
+            if motif_eveil().search(texte):
+                wake_word_detected = True
 
             if wake_word_detected or jarvis_actif:
                 # Envoi de la transcription de l'utilisateur au frontend
                 send_web_broadcast_sync({"action": "user_speech", "text": texte})
 
+                accueil_console.dire("  Toi     " + texte)
                 if wake_word_detected:
-                    print("[JARVIS] Mot-clé détecté.")
+                    print("[BRAMIO] Mot-clé détecté.")
                     jarvis_actif = True
 
                 dernier_message = time.time()
@@ -12734,11 +12750,11 @@ def ecouter():
                     else:
                         loop.run_until_complete(traiter_reponse_ia(commande))
                     # Suite de conversation : quelques secondes après la réponse, on répond sans redire
-                    # « Jarvis » (la session expire SUITE_CONVERSATION s après, via SESSION_TIMEOUT).
+                    # « Bramio » (la session expire SUITE_CONVERSATION s après, via SESSION_TIMEOUT).
                     jarvis_actif = True
                     dernier_message = time.time() - SESSION_TIMEOUT + float(_charger_config().get("suite_conversation", SUITE_CONVERSATION))
                 else:
-                    if wake_word_detected: # "Jarvis" tout seul
+                    if wake_word_detected: # "Bramio" tout seul
                         loop.run_until_complete(parler("Oui, je t'écoute."))
 
                 loop.close()
@@ -12797,7 +12813,7 @@ def monitor_claps():
                 _pcm_clap = _np_clap.frombuffer(data, dtype=_np_clap.int16).astype(_np_clap.float32)
                 rms = int(_np_clap.sqrt(_np_clap.mean(_pcm_clap ** 2))) if len(_pcm_clap) > 0 else 0
 
-                # ON IGNORE LE CLAP UNIQUEMENT SI LE MODE IRON MAN EST ÉTEINT OU SI JARVIS PARLE
+                # ON IGNORE LE CLAP UNIQUEMENT SI LE MODE IRON MAN EST ÉTEINT OU SI Bramio PARLE
                 if not MODE_IRON_MAN or is_speaking or is_thinking:
                     last_clap_time = 0
                     continue
@@ -12868,7 +12884,7 @@ def verifier_mises_a_jour():
                 DERNIERE_MAJ_INFO = {
                     "type": "update_available",
                     "version": remote_version,
-                    "url": data.get("download_url", "https://github.com/lorenzoromabramanti-bot/jarvis/releases"),
+                    "url": data.get("download_url", "https://github.com/lorenzoromabramanti-bot/bramio/releases"),
                     "changelog": data.get("changelog", "")
                 }
             else:
@@ -12904,7 +12920,7 @@ def start_ia():
             print("[WEB] JARVIS_ACCESS_TOKEN vide : WebSocket limite a cette machine. "
                   "Pour y acceder depuis le telephone ou le reseau, relancez "
                   "l'assistant de configuration (installeur.py), qui genere le "
-                  "jeton dans .env, puis redemarrez JARVIS.")
+                  "jeton dans .env, puis redemarrez Bramio.")
 
         # Lancer le monitoring système en arrière-plan
         asyncio.create_task(broadcast_system_stats())
@@ -12987,8 +13003,8 @@ if pygame:
     pygame.init()
     try:
         pygame.mixer.init(frequency=44100, size=-16, channels=2, buffer=512)
-    except pygame.error as _e_son:   # ni haut-parleur ni casque : JARVIS s'arrêtait ici (vu sur un Windows neuf, 02/01)
-        print(f"[AUDIO] Aucune sortie son ({_e_son}) : JARVIS répond à l'écran seulement. Branche-en une puis relance-le.")
+    except pygame.error as _e_son:   # ni haut-parleur ni casque : Bramio s'arrêtait ici (vu sur un Windows neuf, 02/01)
+        print(f"[AUDIO] Aucune sortie son ({_e_son}) : Bramio répond à l'écran seulement. Branche-en une puis relance-le.")
         os.environ["SDL_AUDIODRIVER"] = "dummy"
         pygame.mixer.init(frequency=44100, size=-16, channels=2, buffer=512)
 else:
@@ -13052,7 +13068,7 @@ def start_mobile_http_server():
 
         def _refuser(self):
             corps = ("<!doctype html><meta charset=utf-8>"
-                     "<title>JARVIS</title>"
+                     "<title>Bramio</title>"
                      "<body style='font-family:system-ui;background:#111;color:#ddd;"
                      "display:flex;align-items:center;justify-content:center;height:100vh'>"
                      "<div style='text-align:center'><h1>🔒 Accès restreint</h1>"
@@ -13157,7 +13173,7 @@ def start_mobile_http_server():
 def pid_ecoute_toutes_interfaces(netstat, port):
     """PID qui ecoute sur 0.0.0.0:port ou [::]:port dans une sortie de `netstat -ano`, sinon None.
 
-    Port exact (avant, « :80 » attrapait aussi 8000, 8001, 8443...) et seulement l'adresse que JARVIS
+    Port exact (avant, « :80 » attrapait aussi 8000, 8001, 8443...) et seulement l'adresse que Bramio
     prend lui-meme : un service local sur 127.0.0.1 au meme port (ShadowBroker sur 127.0.0.1:8000)
     cohabite avec lui et etait tue a chaque demarrage (08/10/2026).
     """
@@ -13309,10 +13325,10 @@ def vider_cache_webview_complet():
 
 
 def main():
-    # ── Un seul JARVIS a la fois, et une trace de vie ────────────────────
+    # ── Un seul Bramio a la fois, et une trace de vie ────────────────────
     # AVANT tout le reste : un ancien processus tient le port 8765 ET le
     # micro. Sans ce nettoyage, le nouveau demarre, n'obtient pas le micro,
-    # et on parle a un JARVIS qui n'ecoute pas — en croyant utiliser la
+    # et on parle a un Bramio qui n'ecoute pas — en croyant utiliser la
     # version qu'on vient de modifier. Voir instance_unique.py.
     try:
         import instance_unique
@@ -13326,7 +13342,7 @@ def main():
         if _menage.get("recalcitrantes"):
             print("[INSTANCE] arret force pour : %s" % _menage["recalcitrantes"])
     except Exception as _e_inst:
-        # Le menage ne doit jamais empecher JARVIS de demarrer : au pire on
+        # Le menage ne doit jamais empecher Bramio de demarrer : au pire on
         # se retrouve avec l'ancien comportement, et on le DIT.
         print("[INSTANCE] menage impossible (%r) — un ancien processus peut "
               "encore tenir le micro." % (_e_inst,))
@@ -13343,6 +13359,7 @@ def main():
     if hasattr(asyncio, "WindowsSelectorEventLoopPolicy"):
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
+    accueil_console.accueil(VERSION)
     # Liberer les ports si une instance precedente tourne encore
     liberer_port(8765)
     # Ces deux-la ne servent qu'au dossier mobile/ : sans lui, on ne ferme pas le serveur web de quelqu'un d'autre.
@@ -13352,7 +13369,7 @@ def main():
         liberer_port(80)   # Redirection automatique port 80 → 8000
 
     # ── Interface principale ──────────────────────────────────────────────
-    # Bascule du 2026-08-12 : la fenetre JARVIS affiche desormais le HUD.
+    # Bascule du 2026-08-12 : la fenetre Bramio affiche desormais le HUD.
     # L'ancien frontend reste INTACT sur disque dans frontend/ et redevient
     # l'interface en remettant les deux valeurs de rollback ci-dessous.
     #
@@ -13362,20 +13379,20 @@ def main():
     #
     # Le script `npm run dev` du HUD demarre DEUX processus : son backend
     # (:9999, adaptateur vers ce WebSocket) et vite (:8001). Les deux sont
-    # necessaires — le HUD parle a JARVIS via son backend, pas en direct.
+    # necessaires — le HUD parle a Bramio via son backend, pas en direct.
     # Par defaut : le frontend livre dans ce depot. Un HUD externe se
     # branche par JARVIS_INTERFACE_DIR / JARVIS_INTERFACE_PORT (.env).
     INTERFACE_DIR = os.environ.get("JARVIS_INTERFACE_DIR", "").strip() or \
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend")
     INTERFACE_PORT = int(os.environ.get("JARVIS_INTERFACE_PORT", "") or "5173")
 
-    # L'oreille et le HUD de l'ancien JARVIS lui survivent : les fermer avant d'en lancer d'autres
+    # L'oreille et le HUD de l'ancien Bramio lui survivent : les fermer avant d'en lancer d'autres
     # (le HUD part juste en dessous, l'oreille avec start_ia).
     try:
         import instance_unique
         _compagnons = instance_unique.terminer_compagnons(dossier_hud=INTERFACE_DIR)
         if _compagnons:
-            print("[INSTANCE] %d oreille(s) ou HUD laisses par l'ancien JARVIS fermes" % len(_compagnons))
+            print("[INSTANCE] %d oreille(s) ou HUD laisses par l'ancien Bramio fermes" % len(_compagnons))
     except Exception as _e_comp:
         print("[INSTANCE] menage de l'oreille et du HUD impossible (%r)" % (_e_comp,))
 
@@ -13407,21 +13424,21 @@ def main():
         handler = http.server.SimpleHTTPRequestHandler
         handler.log_message = lambda *a: None  # silencieux
         with socketserver.TCPServer(("", port), handler) as httpd:
-            print(f"[JARVIS] Frontend servi via Python HTTP sur http://localhost:{port}")
+            print(f"[BRAMIO] Frontend servi via Python HTTP sur http://localhost:{port}")
             httpd.serve_forever()
 
     def _servir_dist():
         """Tentative 2 : servir dist/ avec Python (pas besoin de npm). Vrai si ca repond."""
         dist_dir = os.path.join(frontend_dir, "dist")
         if not os.path.exists(os.path.join(dist_dir, "index.html")):
-            print("[JARVIS] Aucun dossier dist/ trouve. Interface non disponible.")
-            print("[JARVIS] Pour corriger : cd frontend && npm install && npm run build")
+            print("[BRAMIO] Aucun dossier dist/ trouve. Interface non disponible.")
+            print("[BRAMIO] Pour corriger : cd frontend && npm install && npm run build")
             return False
-        print("[JARVIS] Fallback : service du dossier dist/ via Python HTTP...")
+        print("[BRAMIO] Fallback : service du dossier dist/ via Python HTTP...")
         threading.Thread(target=_servir_dist_python, args=(INTERFACE_PORT,), daemon=True).start()
         ok = _port_ecoute(INTERFACE_PORT, timeout=3.0)
         if ok:
-            print("[JARVIS] Frontend dist/ servi correctement.")
+            print("[BRAMIO] Frontend dist/ servi correctement.")
         return ok
 
     def _vite_repond():
@@ -13435,19 +13452,21 @@ def main():
         if (not os.path.isdir(os.path.join(frontend_dir, "node_modules"))
                 and os.path.exists(os.path.join(frontend_dir, "package.json"))
                 and shutil.which("npm")):
-            print("[JARVIS] Premier lancement de l'interface : installation de ses paquets (npm install, "
+            accueil_console.dire("  Premier lancement : j'installe l'interface. Une à deux minutes, une seule fois...")
+            print("[BRAMIO] Premier lancement de l'interface : installation de ses paquets (npm install, "
                   "une à deux minutes)...")
             try:
                 subprocess.run("npm install --no-audit --no-fund", cwd=frontend_dir, shell=True,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900)
             except Exception as e:
-                print(f"[JARVIS] npm install a échoué : {e}")
+                print(f"[BRAMIO] npm install a échoué : {e}")
         # Tentative 1 : Vite (npm run dev)
         try:
             # Une chaîne, pas une liste : avec shell=True, Linux ne lançait que « npm » tout court.
             _cmd_hud = "npm run serveur" if MODE_SERVEUR else "npm run dev"
-            print(f"[JARVIS] Tentative de lancement de l'interface ({_cmd_hud})...")
-            _env_hud = {**os.environ, "PORT": str(INTERFACE_PORT), "HOST": "127.0.0.1"} if MODE_SERVEUR else None
+            print(f"[BRAMIO] Tentative de lancement de l'interface ({_cmd_hud})...")
+            _env_hud = {**os.environ, "PORT": str(INTERFACE_PORT), "HOST": "127.0.0.1"} if MODE_SERVEUR else \
+                {**os.environ, "BRAMIO_CLE_TELEPHONE": accueil_console.cle_telephone()}
             frontend_process = subprocess.Popen(
                 _cmd_hud, cwd=frontend_dir, shell=True, env=_env_hud,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
@@ -13455,14 +13474,14 @@ def main():
             _etat_vite = attendre_vite(frontend_process, _vite_repond, 15.0)
             vite_ok, vite_en_route = _etat_vite == "ok", _etat_vite == "delai"
             if vite_ok:
-                print(f"[JARVIS] Interface demarree sur localhost:{INTERFACE_PORT}")
+                print(f"[BRAMIO] Interface demarree sur localhost:{INTERFACE_PORT}")
             elif vite_en_route:
-                print("[JARVIS] Vite demarre lentement : la fenetre l'attendra, les services partent sans lui.")
+                print("[BRAMIO] Vite demarre lentement : la fenetre l'attendra, les services partent sans lui.")
             else:
-                print("[JARVIS] Vite n'a pas demarre (npm/vite absent ou erreur).")
+                print("[BRAMIO] Vite n'a pas demarre (npm/vite absent ou erreur).")
                 frontend_process = None
         except Exception as e:
-            print(f"[JARVIS] Impossible de lancer Vite : {e}")
+            print(f"[BRAMIO] Impossible de lancer Vite : {e}")
             frontend_process = None
 
         if not vite_ok and not vite_en_route:
@@ -13479,29 +13498,11 @@ def main():
     # Nettoyage automatique du cache WebView2 si version changée
     vider_cache_webview_si_nouvelle_version()
 
-    # Nettoyage de la console pour une UI épurée après le chargement des services
-    def _nettoyer_console_demarrage():
-        time.sleep(3.5)  # Attendre que les services aient fini d'imprimer
-        os.system('cls' if os.name == 'nt' else 'clear')
-        print("=" * 60)
-        print("   J.A.R.V.I.S — Systeme En Ligne")
-        print("=" * 60)
-        print("  Interface PC    : " + FRONTEND_URL)
-        if _mobile:
-            print(f"  Interface Mobile: http://{LOCAL_IP}:8000")
-        print()
-        print("  Commandes vocales actives.")
-        print("  Dites 'Jarvis' pour commencer.")
-        print("=" * 60)
-        print()
-
-    threading.Thread(target=_nettoyer_console_demarrage, daemon=True).start()
-
     # Vite lent (demarrage de Windows) : les services tournent deja, seule la fenetre attend.
     if vite_en_route:
         vite_ok = attendre_vite(frontend_process, _vite_repond, 240.0) == "ok"
         if vite_ok:
-            print(f"[JARVIS] Interface demarree sur localhost:{INTERFACE_PORT}")
+            print(f"[BRAMIO] Interface demarree sur localhost:{INTERFACE_PORT}")
         else:
             # /T : npm lance par cmd (shell=True) ; terminate() ne tuait que cmd, vite survivait.
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(frontend_process.pid)],
@@ -13510,17 +13511,20 @@ def main():
             vite_ok = _servir_dist()
 
     if not vite_ok:
-        print("[JARVIS] ATTENTION : l'interface visuelle ne sera pas disponible.")
-        print("[JARVIS] JARVIS reste fonctionnel en mode vocal uniquement.")
+        print("[BRAMIO] ATTENTION : l'interface visuelle ne sera pas disponible.")
+        print("[BRAMIO] Bramio reste fonctionnel en mode vocal uniquement.")
+    _lien_tel = "" if MODE_SERVEUR or LOCAL_IP == "127.0.0.1" else \
+        f"http://{LOCAL_IP}:{INTERFACE_PORT}/cartes.html?cle={accueil_console.cle_telephone()}"
+    accueil_console.pret(PAGE_ACCUEIL, _lien_tel if frontend_process else "", vite_ok)
 
     if MODE_SERVEUR:
-        print(f"[JARVIS] Mode serveur : {PAGE_ACCUEIL}")
+        print(f"[BRAMIO] Mode serveur : {PAGE_ACCUEIL}")
         threading.Event().wait()   # jusqu'à l'arrêt du service
 
     # Choisir le mode d'affichage
     if _WEBVIEW_OK and webview is not None:
         # MODE FENETRE NATIVE (pywebview)
-        print("[JARVIS] Ouverture dans une fenetre native (pywebview)...")
+        print("[BRAMIO] Ouverture dans une fenetre native (pywebview)...")
 
         # Taille ET position en pixels LOGIQUES — l'unite que pywebview
         # attend et remultiplie par l'echelle de l'ecran (voir
@@ -13541,7 +13545,7 @@ def main():
         _win_y = max(0, (_sh - _win_h) // 2)
 
         window = webview.create_window(
-            title            = "J.A.R.V.I.S",
+            title            = "Bramio",
             url              = PAGE_ACCUEIL,
             width            = _win_w,
             height           = _win_h,
@@ -13560,8 +13564,8 @@ def main():
         _fond_actif = [False]
 
         def _eteindre():
-            """La seule extinction volontaire de JARVIS."""
-            print("\n[JARVIS] Extinction du systeme...")
+            """La seule extinction volontaire de Bramio."""
+            print("\n[BRAMIO] Extinction du systeme...")
             try:
                 import fond_de_tache
                 fond_de_tache.arreter()
@@ -13585,10 +13589,10 @@ def main():
             renvoie `len(false_values) != 0` — il annule quand un handler a
             renvoye False. Renvoyer True laisse donc la fenetre se fermer.
             Verifie a la lecture de webview/event.py apres qu'un premier jet,
-            ecrit dans l'autre sens, ait laisse JARVIS s'eteindre.
+            ecrit dans l'autre sens, ait laisse Bramio s'eteindre.
 
             On ne masque que si l'icone de notification tourne vraiment.
-            Sinon JARVIS deviendrait un programme sans fenetre et sans moyen
+            Sinon Bramio deviendrait un programme sans fenetre et sans moyen
             de l'arreter autrement que par le gestionnaire de taches.
             """
             if not _fond_actif[0]:
@@ -13597,7 +13601,7 @@ def main():
             try:
                 import fond_de_tache
                 fond_de_tache.notifier(
-                    "JARVIS tourne toujours",
+                    "Bramio tourne toujours",
                     "Ctrl+Alt+J pour la barre rapide. "
                     "Clic sur l'icone pour rouvrir, clic droit pour quitter.")
             except Exception:
@@ -13619,7 +13623,7 @@ def main():
                     window.evaluate_js("localStorage.setItem('jarvisToken', %s)"
                                        % json.dumps(jeton_acces()))
                 except Exception as _e_jeton:
-                    print(f"[JARVIS] Jeton non transmis au HUD : {_e_jeton!r}")
+                    print(f"[BRAMIO] Jeton non transmis au HUD : {_e_jeton!r}")
             try:
                 import ctypes
                 # import os retire : voir plus haut (nom local = UnboundLocalError)
@@ -13633,7 +13637,7 @@ def main():
                     pass
 
                 # Remplacement de l'icone de la fenetre webview
-                hwnd = ctypes.windll.user32.FindWindowW(None, "J.A.R.V.I.S")
+                hwnd = ctypes.windll.user32.FindWindowW(None, "Bramio")
                 if hwnd:
                     icon_path = os.path.abspath("jarvis.ico")
                     if os.path.exists(icon_path):
@@ -13650,12 +13654,12 @@ def main():
                     def on_main_window_resized(width, height):
                         secure_browser.resize_docked_window()
                     window.events.resized += on_main_window_resized
-                    print("[JARVIS] Module de navigation securise connecte au redimensionnement.")
+                    print("[BRAMIO] Module de navigation securise connecte au redimensionnement.")
                 except Exception as ex:
-                    print(f"[JARVIS] Erreur initialisation secure_browser : {ex}")
+                    print(f"[BRAMIO] Erreur initialisation secure_browser : {ex}")
 
             except Exception as e:
-                print(f"[JARVIS] Erreur chargement icone : {e}")
+                print(f"[BRAMIO] Erreur chargement icone : {e}")
 
         window.events.loaded += _on_loaded
 
@@ -13670,7 +13674,7 @@ def main():
             import barre_rapide
             _barre = barre_rapide.creer(FRONTEND_URL)
         except Exception as _e_barre:
-            print(f"[JARVIS] Barre rapide indisponible : {_e_barre!r}")
+            print(f"[BRAMIO] Barre rapide indisponible : {_e_barre!r}")
 
         # ── Orbe flottante ───────────────────────────────────────────────
         # Meme processus que le HUD, pour la meme raison que la barre.
@@ -13679,7 +13683,7 @@ def main():
             import orbe_flottante
             _orbe = orbe_flottante.creer(FRONTEND_URL)
         except Exception as _e_orbe:
-            print(f"[JARVIS] Orbe flottante indisponible : {_e_orbe!r}")
+            print(f"[BRAMIO] Orbe flottante indisponible : {_e_orbe!r}")
 
         def _au_demarrage():
             """Apres le lancement de la boucle graphique."""
@@ -13688,20 +13692,20 @@ def main():
                     import orbe_flottante
                     print("[ORBE] %s" % orbe_flottante.demarrer()[1])
                 except Exception as _e_ob:
-                    print(f"[JARVIS] Orbe flottante : {_e_ob!r}")
+                    print(f"[BRAMIO] Orbe flottante : {_e_ob!r}")
             if _barre is not None:
                 try:
                     import barre_rapide
                     actif, raison = barre_rapide.demarrer()
                     if not actif:
-                        print(f"[JARVIS] Raccourci global inactif : {raison}")
+                        print(f"[BRAMIO] Raccourci global inactif : {raison}")
                 except Exception as _e_hk:
-                    print(f"[JARVIS] Raccourci global impossible : {_e_hk!r}")
+                    print(f"[BRAMIO] Raccourci global impossible : {_e_hk!r}")
 
             # ── Zone de notification ─────────────────────────────────────
             # _fond_actif ne passe a True qu'une fois l'icone CONFIRMEE
             # visible. Tant qu'elle ne l'est pas, fermer le HUD eteint
-            # JARVIS comme avant : mieux vaut le comportement d'hier qu'un
+            # Bramio comme avant : mieux vaut le comportement d'hier qu'un
             # programme qu'on ne peut plus arreter.
             # Ces rappels sont declenches depuis le fil de pystray. Une
             # erreur avalee ici couterait le seul moyen de rouvrir le HUD
@@ -13710,18 +13714,18 @@ def main():
                 try:
                     window.show()
                 except Exception as _e:
-                    print(f"[JARVIS] show() a echoue : {_e!r}")
+                    print(f"[BRAMIO] show() a echoue : {_e!r}")
                 try:
                     window.restore()
                 except Exception as _e:
-                    print(f"[JARVIS] restore() a echoue : {_e!r}")
+                    print(f"[BRAMIO] restore() a echoue : {_e!r}")
 
             def _ouvrir_barre():
                 try:
                     import barre_rapide
                     barre_rapide.afficher()
                 except Exception as _e:
-                    print(f"[JARVIS] barre rapide : {_e!r}")
+                    print(f"[BRAMIO] barre rapide : {_e!r}")
 
             try:
                 import fond_de_tache
@@ -13730,19 +13734,19 @@ def main():
                     ouvrir_barre=_ouvrir_barre,
                     quitter=_eteindre)
                 _fond_actif[0] = ok
-                print("[JARVIS] Zone de notification : %s (%s)"
+                print("[BRAMIO] Zone de notification : %s (%s)"
                       % ("active" if ok else "inactive", raison))
                 if not ok:
-                    print("[JARVIS] Fermer la fenetre eteindra JARVIS, "
+                    print("[BRAMIO] Fermer la fenetre eteindra Bramio, "
                           "faute d'un autre moyen de le quitter.")
             except Exception as _e_ft:
-                print(f"[JARVIS] Zone de notification impossible : {_e_ft!r}")
+                print(f"[BRAMIO] Zone de notification impossible : {_e_ft!r}")
 
         # webview.start() DOIT etre appele depuis le thread principal
         try:
             webview.start(_au_demarrage, private_mode=False)
         except Exception as e:
-            print(f"[JARVIS] PyWebView impossible : {e} — bascule sur navigateur")
+            print(f"[BRAMIO] PyWebView impossible : {e} — bascule sur navigateur")
             _ouvrir_dans_navigateur(PAGE_ACCUEIL, frontend_process)
     else:
         # MODE NAVIGATEUR (fallback si pywebview absent)
@@ -13754,7 +13758,7 @@ def _ouvrir_dans_navigateur(url, frontend_process):
     Tente d'ouvrir l'URL en mode 'Application' (sans barres d'outils)
     pour conserver l'aspect 'Application Dédiée'.
     """
-    print(f"[JARVIS] Tentative d'ouverture en Mode App Dédiée sur {url}...")
+    print(f"[BRAMIO] Tentative d'ouverture en Mode App Dédiée sur {url}...")
 
     # Liste des navigateurs supportant le mode --app par ordre de préférence
     try:
@@ -13764,7 +13768,7 @@ def _ouvrir_dans_navigateur(url, frontend_process):
             try:
                 # La commande 'start' permet de lancer le processus indépendamment
                 subprocess.Popen(f'start {browser} --app="{url}"', shell=True)
-                print(f"[JARVIS] Interface lancée via {browser} (Mode App)")
+                print(f"[BRAMIO] Interface lancée via {browser} (Mode App)")
                 success = True
                 break
             except:
@@ -13774,10 +13778,10 @@ def _ouvrir_dans_navigateur(url, frontend_process):
             _attendre_interface(frontend_process)
             return
     except Exception as e:
-        print(f"[JARVIS] Erreur lancement Mode App : {e}")
+        print(f"[BRAMIO] Erreur lancement Mode App : {e}")
 
     # Fallback ultime : Navigateur par défaut standard
-    print("[JARVIS] Fallback : Ouverture dans le navigateur par défaut...")
+    print("[BRAMIO] Fallback : Ouverture dans le navigateur par défaut...")
     _ouvrir_url(url)
     _attendre_interface(frontend_process)
 
@@ -13788,18 +13792,18 @@ def _attendre_interface(frontend_process):
             time.sleep(1)
             # On ne ferme que si l'interface a été connectée au moins une fois
             if interface_deja_connectee and len(CONNECTED_CLIENTS) == 0:
-                print("\n[JARVIS] Interface deconnectee. Attente de reconnexion (60s)...")
+                print("\n[BRAMIO] Interface deconnectee. Attente de reconnexion (60s)...")
                 time.sleep(60)
                 if len(CONNECTED_CLIENTS) == 0:
-                    print("[JARVIS] Aucune reconnexion. Extinction automatique...")
+                    print("[BRAMIO] Aucune reconnexion. Extinction automatique...")
                     break
                 else:
-                    print("[JARVIS] Reconnexion detectee. Reprise.")
+                    print("[BRAMIO] Reconnexion detectee. Reprise.")
     except KeyboardInterrupt:
-        print("\n[JARVIS] Arret manuel.")
+        print("\n[BRAMIO] Arret manuel.")
 
     if frontend_process:
-        print("[JARVIS] Arret du serveur Web...")
+        print("[BRAMIO] Arret du serveur Web...")
         subprocess.run(
             ["taskkill", "/F", "/T", "/PID", str(frontend_process.pid)],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL

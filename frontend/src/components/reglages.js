@@ -1,4 +1,4 @@
-// ── Reglages JARVIS + cles API + modeles par agent (lot 2) ───────────────
+// ── Reglages Bramio + cles API + modeles par agent (lot 2) ───────────────
 //
 // Reprend les 3 panneaux de l'ancien frontend :
 //   settings-modal     -> get_settings / update_settings
@@ -231,7 +231,7 @@ async function enregistrer(conteneur) {
       // Raison : cote main2.py, ce champ declenche geocoder_ville(), un
       // requests.get() SYNCHRONE appele directement dans le handler async.
       // Il bloque toute la boucle d'evenements pendant l'appel reseau, et
-      // si l'API de geocodage ne repond pas, JARVIS se fige entierement
+      // si l'API de geocodage ne repond pas, Bramio se fige entierement
       // (constate en vrai pendant ce lot : plus aucune reponse WebSocket,
       // nouvelles connexions refusees, redemarrage necessaire).
       // Ne pas le renvoyer a chaque enregistrement limite l'exposition.
@@ -273,7 +273,7 @@ async function charger(conteneur, vueVoulue = null) {
     if (onglet) onglet.click();
     else if (corps) corps.innerHTML = rendreProfil();
   } catch (e) {
-    if (corps) corps.innerHTML = `<div class="rg-note erreur">JARVIS INJOIGNABLE : ${ech(e.message)}</div>`;
+    if (corps) corps.innerHTML = `<div class="rg-note erreur">Bramio INJOIGNABLE : ${ech(e.message)}</div>`;
   }
 }
 

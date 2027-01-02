@@ -1,8 +1,8 @@
 @echo off
 rem =====================================================================
-rem  J.A.R.V.I.S Mail — lanceur "application" (fenetre dediee, sans onglets)
+rem  Bramio Mail — lanceur "application" (fenetre dediee, sans onglets)
 rem  Ouvre la messagerie unifiee comme une vraie app de bureau.
-rem  Lance mail_server.py tout seul si besoin : pas besoin de JARVIS complet.
+rem  Lance mail_server.py tout seul si besoin : pas besoin de Bramio complet.
 rem  Cree un raccourci de ce fichier sur le Bureau pour un acces direct.
 rem =====================================================================
 set "URL=http://localhost:8090"

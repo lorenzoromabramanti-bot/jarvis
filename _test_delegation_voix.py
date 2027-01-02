@@ -132,7 +132,7 @@ async def scenario(projet_a, projet_b):
     verifier("« enregistre le projet ... » declare le projet", "déclaré" in dit
               and "autre" in dc.projets_connus())
     dit = await dire("enregistre le projet piege : %s" % os.path.dirname(os.path.abspath(main2.__file__)))
-    verifier("declarer l'installation de JARVIS elle-meme est refuse", "interdite" in dit
+    verifier("declarer l'installation de Bramio elle-meme est refuse", "interdite" in dit
               and "piege" not in dc.projets_connus(), (dit, list(dc.projets_connus())))
 
     # ── La demande : question, rien de lance ─────────────────────────────
@@ -201,17 +201,17 @@ async def scenario(projet_a, projet_b):
     verifier("pendant qu'une delegation tourne, la suivante est refusee",
               main2._DELEGATION_EN_COURS == "demo")
     dit = await dire("code-moi autre chose dans le projet demo")
-    verifier("... et JARVIS le dit au lieu d'empiler",
+    verifier("... et Bramio le dit au lieu d'empiler",
               "tourne déjà" in dit and main2.ATTENTE_CONFIRMATION_DELEGATION is None)
     _executer.attente.set()
     await attendre_fin()
     verifier("apres la fin, le verrou est libere", main2._DELEGATION_EN_COURS is None)
 
-    # ── Agent integre disponible : JARVIS s'en occupe LUI-MEME ───────────
+    # ── Agent integre disponible : Bramio s'en occupe LUI-MEME ───────────
     natif["v"] = True
     executions.clear(); modeles.clear()
     dit = await dire("code-moi une page d'accueil dans le projet demo")
-    verifier("agent integre : la question dit que JARVIS s'en occupe et que le contenu part vers Gemini",
+    verifier("agent integre : la question dit que Bramio s'en occupe et que le contenu part vers Gemini",
               "moi-même" in dit and "Gemini" in dit and "Dites « oui »" in dit and "Claude Code" not in dit
               and "sans rien enregistrer dans git" in dit, dit)
     await dire("oui")

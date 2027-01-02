@@ -56,7 +56,7 @@ def verifier():
     finally:
         main2.omniroute_client, main2._quota_mgr = vrai_client, vrai_mgr
 
-    # 3. Suite de conversation : la fenêtre sans « Jarvis » est courte et tient dans la session.
+    # 3. Suite de conversation : la fenêtre sans « Bramio » est courte et tient dans la session.
     assert 0 < main2.SUITE_CONVERSATION < main2.SESSION_TIMEOUT
     print("  Fluidité : conforme.")
 

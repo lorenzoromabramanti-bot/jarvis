@@ -1,4 +1,4 @@
-// Les réglages de JARVIS (get_settings / update_settings), partagés par l'orbe et les cartes : chaque page a son style,
+// Les réglages de Bramio (get_settings / update_settings), partagés par l'orbe et les cartes : chaque page a son style,
 // les champs et l'enregistrement sont ici. `name` = clé de jarvis_config.json ; `data-cle` = clé du .env, jamais relue.
 import { appelerJarvis } from './appel-jarvis.js';
 
@@ -26,7 +26,7 @@ const CHAMPS = `
     <label>Démarrer avec Windows<input type="checkbox" name="launch_on_startup"></label>
   </details>
   <details name="rg"><summary>Interface</summary>
-    <label>Écran de JARVIS<select name="interface_page"><option value="cartes.html">Cartes</option><option value="orbe.html">Orbe Néa</option><option value="verre.html">Orbe de verre</option><option value="index.html">Tableau de bord</option></select></label>
+    <label>Écran de Bramio<select name="interface_page"><option value="cartes.html">Cartes</option><option value="orbe.html">Orbe Néa</option><option value="verre.html">Orbe de verre</option><option value="index.html">Tableau de bord</option></select></label>
   </details>
   <details name="rg"><summary>Alertes et extras</summary>
     <label>Prévenir des avions<input type="checkbox" name="sky_watch"></label>
@@ -64,7 +64,7 @@ export function brancherReglages(form, fermer) {
       }
       for (const c of cles) c.placeholder = d.api_keys?.[c.dataset.cle] ? 'déjà enregistrée' : 'colle ta clé ici';
       noter('');
-    } catch (e) { noter(`JARVIS ne répond pas (${e.message}).`); }
+    } catch (e) { noter(`Bramio ne répond pas (${e.message}).`); }
   }
   $('#rg-fermer').onclick = fermer;
   $('#rg-micro').onclick = async () => {

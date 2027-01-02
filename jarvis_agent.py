@@ -23,7 +23,7 @@ logging.basicConfig(level=logging.INFO, format="[JARVIS_AGENT] %(message)s")
 
 
 class JarvisAgent:
-    """Minimal reusable agent scaffold for the JARVIS workspace."""
+    """Minimal reusable agent scaffold for the Bramio workspace."""
 
     def __init__(self,
                  api_key: str = None,
@@ -73,7 +73,7 @@ class JarvisAgent:
 
     def system_prompt(self) -> str:
         base = (
-            f"Tu es JARVIS, assistant IA personnel cree par {USER_NAME}.\n"
+            f"Tu es Bramio, assistant IA personnel cree par {USER_NAME}.\n"
             "Reponses courtes, ton sarcastique mais respectueux.\n\n"
         )
         base += self.memory_context()
@@ -114,7 +114,7 @@ class JarvisAgent:
 def main() -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Run the JARVIS agent scaffold.")
+    parser = argparse.ArgumentParser(description="Run the Bramio agent scaffold.")
     parser.add_argument("message", nargs="+", help="User message for the agent.")
     parser.add_argument("--model", default="gemini-2.5-flash", help="Model to use.")
     parser.add_argument("--memory-file", default="jarvis_memoire.json", help="Memory file path.")

@@ -1,5 +1,5 @@
 """
-youtube_api.py — Module YouTube pour JARVIS
+youtube_api.py — Module YouTube pour Bramio
 ==============================================
 Toutes les fonctionnalités avancées via l'API YouTube Data v3.
 La recherche simple (chercher_youtube) reste dans main2.py et n'est PAS touchée.
@@ -27,7 +27,7 @@ load_dotenv(_ENV_PATH)
 
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
 
-# Réutilise le validateur global de Jarvis s'il est disponible, sinon fallback local
+# Réutilise le validateur global de Bramio s'il est disponible, sinon fallback local
 try:
     import builtins as _b
     _cle_valide = _b._cle_valide  # type: ignore
@@ -382,7 +382,7 @@ def yt_resumer_video(url_ou_id: str) -> str:
             if len(mots) > 3000:
                 texte_brut = " ".join(mots[:3000]) + "…"
 
-            # Résumé via le module IA de Jarvis (Gemini/Anthropic)
+            # Résumé via le module IA de Bramio (Gemini/Anthropic)
             try:
                 import google.genai as genai  # type: ignore
                 _gemini_key = os.getenv("GEMINI_API_KEY", "")

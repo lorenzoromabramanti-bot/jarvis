@@ -1,8 +1,8 @@
 """
-jarvis_rap.py — Module RAP / FLOW pour JARVIS
+jarvis_rap.py — Module RAP / FLOW pour Bramio
 ==============================================
 Génère un rap interprété de manière dynamique via Gemini.
-Utilise le client Google GenAI déjà configuré dans l'écosystème JARVIS.
+Utilise le client Google GenAI déjà configuré dans l'écosystème Bramio.
 
 Usage standalone :
     python jarvis_rap.py "la technologie et l'IA"
@@ -48,7 +48,7 @@ if not log.handlers:
 # PROMPT SYSTÈME — le coeur du flow
 # ─────────────────────────────────────────────────────────────────────────────
 SYSTEM_PROMPT_RAP = """
-Tu es JARVIS, une IA qui rappe avec un flow électrique, précis et vivant.
+Tu es Bramio, une IA qui rappe avec un flow électrique, précis et vivant.
 
 RÈGLES ABSOLUES :
 - Ne décris JAMAIS la musique. TU ES le flow. TU ES le rap.
@@ -270,7 +270,7 @@ def main() -> None:
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="JARVIS RAP — Génère un rap via Gemini",
+        description="Bramio RAP — Génère un rap via Gemini",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Exemples :

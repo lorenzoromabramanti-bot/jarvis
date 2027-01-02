@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Agent de fichiers intégré (mission D3)
+Bramio — Agent de fichiers intégré (mission D3)
 =====================================================
-JARVIS travaille dans un projet comme le fait Claude Code — explorer, lire,
+Bramio travaille dans un projet comme le fait Claude Code — explorer, lire,
 chercher, modifier, vérifier — SANS lancer d'outil externe. Ce module ne
 connaît aucun fournisseur d'IA : l'appel modèle est INJECTÉ (`modele`), comme
 dans orchestrateur.py. agent_gemini.py fournit celui de Gemini.

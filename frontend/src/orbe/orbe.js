@@ -1,5 +1,5 @@
-// Interface « orbe » de JARVIS. Même pont que verre.js : /api/events (SSE), /api/chat, appelerJarvis.
-// UNE SEULE VOIX : quand JARVIS répond, lui seul parle ; la voix du navigateur ne lit que le rapport local,
+// Interface « orbe » de Bramio. Même pont que verre.js : /api/events (SSE), /api/chat, appelerJarvis.
+// UNE SEULE VOIX : quand Bramio répond, lui seul parle ; la voix du navigateur ne lit que le rapport local,
 // qui ne passe pas par lui. Données externes : textContent uniquement, jamais innerHTML.
 import { appelerJarvis } from '../components/appel-jarvis.js';
 import { BOTS, VUES, anim } from './dessin.js';
@@ -267,19 +267,19 @@ function dessinAppareils(lecteurs) {
     allumes.length ? `${allumes.length} appareil${s} allumé${s}.` : 'Aucun appareil allumé.'];
 }
 
-/* ---------- ce qui s'ouvre ici (le reste part à JARVIS) ---------- */
+/* ---------- ce qui s'ouvre ici (le reste part à Bramio) ---------- */
 function comprendre(texte) {
   const t = texte.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  if (/^\s*(jarvis[ ,]+)?(ferme|stop)\s*[.!]?\s*$/.test(t)) return 'fermer';   // « ferme les volets » va à JARVIS
+  if (/^\s*(jarvis[ ,]+)?(ferme|stop)\s*[.!]?\s*$/.test(t)) return 'fermer';   // « ferme les volets » va à Bramio
   if (/rapport (du|de la) (jour|journee)|fais.*\brapport\b/.test(t)) return 'rapport';
   if (/\b(ouvre|montre|affiche).*(reglage|parametre)/.test(t)) return 'reglages';
   const question = deviner(texte);                                              // heure, date, météo, calcul
   if (question) return question;
   if (!/\b(ouvre|montre|affiche)/.test(t)) return null;
-  if (/volet|porte|garage|fenetre/.test(t)) return null;                        // une action : à JARVIS
+  if (/volet|porte|garage|fenetre/.test(t)) return null;                        // une action : à Bramio
   if (/meteo/.test(t)) return 'meteo';
   if (/devoir|controle|pronote/.test(t)) return 'devoirs';
-  if (/\b(montre|affiche)/.test(t)) {          // pas « ouvre » : là, JARVIS lance l'application
+  if (/\b(montre|affiche)/.test(t)) {          // pas « ouvre » : là, Bramio lance l'application
     if (/musique|ce qui joue/.test(t)) return 'musique';
     if (/appareil/.test(t)) return 'appareils';
     if (/\b(pc|ordinateur)\b/.test(t)) return 'pc';
@@ -293,10 +293,10 @@ function comprendre(texte) {
   if (/equipe|agents?\b|bots?\b/.test(t)) return 'equipe';
   return null;
 }
-console.assert(comprendre('Jarvis, fais-moi le rapport du jour') === 'rapport' && comprendre('ouvre mes devoirs') === 'devoirs');
-console.assert(comprendre('éteins la lumière du salon') === null && comprendre('ferme les volets') === null && comprendre('ouvre les volets de la maison') === null, 'les actions vont à JARVIS');
+console.assert(comprendre('Bramio, fais-moi le rapport du jour') === 'rapport' && comprendre('ouvre mes devoirs') === 'devoirs');
+console.assert(comprendre('éteins la lumière du salon') === null && comprendre('ferme les volets') === null && comprendre('ouvre les volets de la maison') === null, 'les actions vont à Bramio');
 console.assert(comprendre('montre la musique') === 'musique' && comprendre('affiche mon PC') === 'pc' && comprendre('montre-moi ma liste de courses') === 'courses' && comprendre('montre les appareils de la maison') === 'appareils', 'nouveaux panneaux');
-console.assert(['mets pause', 'joue de la musique', 'ouvre la musique', 'ajoute du lait aux courses', 'éteins le pc'].every((p) => comprendre(p) === null), 'musique, courses et PC : les actions vont à JARVIS');
+console.assert(['mets pause', 'joue de la musique', 'ouvre la musique', 'ajoute du lait aux courses', 'éteins le pc'].every((p) => comprendre(p) === null), 'musique, courses et PC : les actions vont à Bramio');
 
 /* ---------- état, sous-titres, voix ---------- */
 function etat(e) { anim.etat = e; anim.actif = performance.now(); }
@@ -332,7 +332,7 @@ function fermer() {
 
 Object.assign(SCENES, scenesEffets({ el, roule }));
 
-// avecVoix = false quand c'est JARVIS qui a entendu la demande : il répond lui-même.
+// avecVoix = false quand c'est Bramio qui a entendu la demande : il répond lui-même.
 async function jouer(quoi, avecVoix, texte) {
   if (quoi === 'fermer') { fermer(); return; }
   if (quoi === 'reglages') { ouvrirReglages(); return; }
@@ -357,7 +357,7 @@ async function jouer(quoi, avecVoix, texte) {
   if (['heure', 'date', 'calcul'].includes(quoi)) { await pause(12000); if (mien === tour) fermer(); }   // une réponse courte ne reste pas
 }
 
-/* ---------- réglages : ceux de JARVIS (components/formulaire-reglages.js) ---------- */
+/* ---------- réglages : ceux de Bramio (components/formulaire-reglages.js) ---------- */
 const reglages = brancherReglages($('reglages'), fermer);
 async function ouvrirReglages() {
   tour += 1; speechSynthesis.cancel(); $('scene').replaceChildren(); $('titre').classList.remove('on'); ouverte = null; maj = null;
@@ -366,7 +366,7 @@ async function ouvrirReglages() {
   await reglages.lire();
 }
 
-/* ---------- parler à JARVIS ---------- */
+/* ---------- parler à Bramio ---------- */
 let dernierEnvoi = '';
 async function envoyer(texte) {
   reagir(texte);
@@ -376,10 +376,10 @@ async function envoyer(texte) {
   try {
     const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: texte }) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  } catch (e) { sousTitre(`Je n'ai pas pu joindre JARVIS (${e.message}).`); etat('repos'); }
+  } catch (e) { sousTitre(`Je n'ai pas pu joindre Bramio (${e.message}).`); etat('repos'); }
 }
 
-async function ecouter() {                 // l'oreille de JARVIS prend la prochaine phrase, sans le mot d'éveil
+async function ecouter() {                 // l'oreille de Bramio prend la prochaine phrase, sans le mot d'éveil
   speechSynthesis.cancel(); tour += 1;
   if (anim.vue === VUES.repos) anim.vue = VUES.grand;
   try {
@@ -401,11 +401,11 @@ choisirTheme((() => { try { return localStorage.getItem('orbe-theme') || 'sombre
 setInterval(() => { try { if (localStorage.getItem('orbe-theme') === 'auto') choisirTheme('auto'); } catch { /* idem */ } }, 600000);
 
 const flux = new EventSource('/api/events');
-flux.onerror = () => { $('sub').textContent = 'JARVIS ne répond pas, je réessaie.'; };
+flux.onerror = () => { $('sub').textContent = 'Bramio ne répond pas, je réessaie.'; };
 flux.onmessage = (message) => {
   let d;
   try { d = JSON.parse(message.data); } catch { return; }
-  if (d.type === 'connected') { if ($('sub').textContent.startsWith('JARVIS ne')) $('sub').textContent = AIDE; return; }
+  if (d.type === 'connected') { if ($('sub').textContent.startsWith('Bramio ne')) $('sub').textContent = AIDE; return; }
   if (typeof d.type === 'string' && d.type.startsWith('agent-state:')) {
     const e = d.type.slice('agent-state:'.length);
     const connu = /respon|speak/.test(e) ? 'parle' : /think|search/.test(e) ? 'reflechit' : /listen|ecoute/.test(e) ? 'ecoute' : 'repos';
@@ -418,11 +418,11 @@ flux.onmessage = (message) => {
   if (d.type === 'jarvis-event') { maj?.(d); return; }
   if (d.type === 'set-theme') { choisirTheme(d.theme); return; }   // « mets le mode clair »
   if (d.type === 'open-panel') {
-    if (d.panel === 'demande') {          // JARVIS a reçu une demande (micro, mode direct) : l'écran y réagit
+    if (d.panel === 'demande') {          // Bramio a reçu une demande (micro, mode direct) : l'écran y réagit
       if (d.sub === dernierEnvoi) return;                      // tapée ici : déjà animée
       reagir(d.sub);
       const voulu = comprendre(d.sub || '');
-      if (voulu && voulu !== 'reglages' && voulu !== ouverte) jouer(voulu, false, d.sub);   // les réglages, JARVIS les ouvre lui-même
+      if (voulu && voulu !== 'reglages' && voulu !== ouverte) jouer(voulu, false, d.sub);   // les réglages, Bramio les ouvre lui-même
       return;
     }
     if (d.panel === 'mains') { if (d.sub === 'fermer') fermerMains(); else ouvrirMains({ parler: ecouter }); return; }

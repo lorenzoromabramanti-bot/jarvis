@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Verifie que JARVIS peut au moins DEMARRER hors de Windows.
+Verifie que Bramio peut au moins DEMARRER hors de Windows.
 
 Ce test ne prouve pas que tout fonctionne sur macOS ou Linux — il n'y a pas
 de machine pour le dire. Il verifie la seule chose verifiable d'ici : qu'aucun
-module ne s'arrete a l'import. Un import qui echoue tue JARVIS avant qu'il
+module ne s'arrete a l'import. Un import qui echoue tue Bramio avant qu'il
 puisse afficher la moindre explication ; une fonctionnalite absente, elle, se
 signale et le reste continue.
 
@@ -68,7 +68,7 @@ def verifier():
                     and id(n) not in differes):
                 windll.append("%s:%d" % (os.path.basename(f), n.lineno))
 
-    assert not durs, ("import Windows inconditionnel — JARVIS ne demarrerait "
+    assert not durs, ("import Windows inconditionnel — Bramio ne demarrerait "
                       "pas ailleurs : %s" % ", ".join(durs))
     assert not windll, ("ctypes.windll evalue a l'import : %s" % ", ".join(windll))
     print("  OK  aucun import Windows inconditionnel")

@@ -47,7 +47,7 @@ def test_resume():
 
 
 def test_motifs():
-    oui = ["J'ai quoi comme devoirs pour demain ?", "Jarvis, mes devoirs", "c'est quand mon prochain contrôle",
+    oui = ["J'ai quoi comme devoirs pour demain ?", "Bramio, mes devoirs", "c'est quand mon prochain contrôle",
            "Quels devoirs pour lundi ?", "j'ai une éval cette semaine ?"]
     non = ["tu vas devoir attendre", "ouvre youtube", "quelle heure il est", "évalue mon code"]
     assert all(dv.contient(t, dv.MOTIFS) for t in oui), [t for t in oui if not dv.contient(t, dv.MOTIFS)]

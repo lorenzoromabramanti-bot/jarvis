@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Intégration Notion (mission comparaison roadmap, 2026-09-18)
+Bramio — Intégration Notion (mission comparaison roadmap, 2026-09-18)
 =============================================================================
 Même contrat qu'obsidian_helper.py (créer/lire/supprimer/lister/chercher une
 note par titre), sur Notion au lieu d'un dossier local — l'idée demandée par

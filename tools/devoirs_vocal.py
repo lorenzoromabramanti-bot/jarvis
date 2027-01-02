@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Outils JARVIS : « Jarvis, j'ai quoi comme devoirs ? » et « c'est quoi ma moyenne ? », à la voix comme à l'écrit.
+"""Outils Bramio : « Bramio, j'ai quoi comme devoirs ? » et « c'est quoi ma moyenne ? », à la voix comme à l'écrit.
 
 Le HUD lisait déjà les devoirs Pronote (get_devoirs_notes) ; à la voix, la question partait au modèle,
 qui n'a pas ces données et risquait d'inventer. On lit les mêmes données (agenda_scolaire, via Home
@@ -77,7 +77,7 @@ def resume_devoirs(devoirs, aujourdhui, seulement_aujourdhui=False, jours=7, max
 
 
 MOTIFS_NOTES = ("ma moyenne", "mes moyennes", "ma derniere note", "mes dernieres notes", "quelle note j'ai",
-                "j'ai eu combien", "mes resultats scolaires")  # pas « mes notes » : c'est Obsidian dans JARVIS
+                "j'ai eu combien", "mes resultats scolaires")  # pas « mes notes » : c'est Obsidian dans Bramio
 _ALIAS = {"svt": "scie", "eps": "educ", "hg": "hist", "lv1": "angl", "lv2": "espa"}
 
 

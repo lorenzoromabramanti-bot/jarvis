@@ -1,6 +1,6 @@
 // ── Media : images et IPTV (lot 6) ───────────────────────────────────────
 //
-// images  JARVIS POUSSE {type:'show_images', query, images[]} apres une
+// images  Bramio POUSSE {type:'show_images', query, images[]} apres une
 //         recherche vocale. Il n'existe aucun message pour LES DEMANDER :
 //         ce panneau est donc un recepteur, pas un declencheur. Il garde
 //         les dernieres series recues au lieu de les perdre au changement
@@ -31,7 +31,7 @@ const appeler = appelerJarvis;
 
 function initImages(zone) {
   zone.innerHTML = `
-    <div class="rg-note">Images poussees par JARVIS apres une recherche
+    <div class="rg-note">Images poussees par Bramio apres une recherche
       vocale ("montre-moi des images de ..."). Ce panneau les recoit ; il
       n'existe pas de message pour les demander depuis l'interface.</div>
     <div class="sec-etat" id="im-etat">EN ATTENTE</div>
@@ -121,7 +121,7 @@ function initIptv(zone) {
       lecture.textContent = `${c.name} — lecture impossible : ${e.message}`;
       lecture.className = 'sec-etat erreur';
     });
-    // On informe JARVIS de ce qui est ouvert, comme le faisait l'ancien front.
+    // On informe Bramio de ce qui est ouvert, comme le faisait l'ancien front.
     appeler('iptv_open', { url: c.url, name: c.name || '' }).catch(() => {});
   }
 
@@ -193,7 +193,7 @@ export function initMedia() {
   });
 
   // Toutes les vues sont montees d'emblee : images et creations doivent
-  // recevoir ce que JARVIS pousse meme si l'utilisateur ne les a jamais ouvertes.
+  // recevoir ce que Bramio pousse meme si l'utilisateur ne les a jamais ouvertes.
   afficher('creations');
   afficher('iptv');
   afficher('images');

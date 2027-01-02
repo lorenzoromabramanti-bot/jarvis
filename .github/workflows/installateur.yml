@@ -1,0 +1,40 @@
+# Fabrique Installer-Bramio.exe et vérifie qu'il s'ouvre. Le fichier est dans l'onglet Actions, à joindre à la publication.
+name: Installateur Windows
+on:
+  push:
+    branches: [main, master]
+    paths: ['amorceur/**', 'jarvis.ico', '.github/workflows/installateur.yml']
+  pull_request:
+    paths: ['amorceur/**', 'jarvis.ico', '.github/workflows/installateur.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fabriquer
+        run: |
+          python -m pip install -q pyinstaller==6.16.0 pillow
+          pyinstaller --noconfirm --onefile --windowed --name Installer-Bramio --icon jarvis.ico --paths amorceur --hidden-import fenetre amorceur/amorceur.py
+      - name: Ouvrir et photographier
+        run: |
+          $p = Start-Process dist\Installer-Bramio.exe -PassThru
+          Start-Sleep 12
+          python -c "from PIL import ImageGrab; ImageGrab.grab().save('dist/fenetre.png')"
+          $ouverte = Get-Process Installer-Bramio -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle }
+          if (-not $ouverte) { throw "la fenetre ne s'ouvre pas" }
+          "Fenetre : " + $ouverte.MainWindowTitle
+          Get-Process Installer-Bramio | Stop-Process -Force
+          Get-FileHash dist\Installer-Bramio.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Installer-Bramio
+          path: dist/

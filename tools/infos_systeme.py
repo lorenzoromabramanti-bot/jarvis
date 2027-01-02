@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Outil JARVIS : heure, date, age, batterie, CPU, RAM, uptime.
+"""Outil Bramio : heure, date, age, batterie, CPU, RAM, uptime.
 
 Migre depuis main2.py (passe 2, lot A). Corps repris a l'identique a deux
 substitutions pres : les globals USER_NAME / USER_AGE deviennent les

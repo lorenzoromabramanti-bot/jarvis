@@ -1,7 +1,7 @@
 {
-  "name": "JARVIS Mail",
+  "name": "Bramio Mail",
   "short_name": "J-Mail",
-  "description": "Boîte unifiée Gmail, iCloud, Outlook — connectée à JARVIS",
+  "description": "Boîte unifiée Gmail, iCloud, Outlook — connectée à Bramio",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

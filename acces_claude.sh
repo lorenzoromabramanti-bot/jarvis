@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Connecter Claude Code sur un serveur sans écran, depuis un téléphone, puis lui ouvrir ce dossier (Remote Control).
-# Le lien de connexion est trop long pour un terminal de téléphone : il s'affiche en bouton dans la page de JARVIS,
+# Le lien de connexion est trop long pour un terminal de téléphone : il s'affiche en bouton dans la page de Bramio,
 # visible par tes appareils Tailscale seulement, et effacé à la fin. À lancer : bash acces_claude.sh
 set -uo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
@@ -19,7 +19,7 @@ fi
 
 connecte() { local r; r=$("$CLAUDE" auth status 2>/dev/null) && ! grep -q '"loggedIn": false' <<<"$r"; }
 if ! connecte; then
-  [ -d frontend/dist ] || { echo "JARVIS n'est pas encore installé ici : lance d'abord bash installer_serveur.sh"; exit 1; }
+  [ -d frontend/dist ] || { echo "Bramio n'est pas encore installé ici : lance d'abord bash installer_serveur.sh"; exit 1; }
   NOM=$(tailscale status --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))') || exit 1
   tmux kill-session -t connexion 2>/dev/null
   # Très large : le lien tient sur une ligne

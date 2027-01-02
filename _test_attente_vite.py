@@ -1,6 +1,6 @@
 """attendre_vite : la fenetre attend un vite lent au lieu de servir le vieux dist/. Lancer : venv/Scripts/python.exe _test_attente_vite.py
 
-Lit la fonction dans main2.py sans l'importer (l'import lance tout JARVIS).
+Lit la fonction dans main2.py sans l'importer (l'import lance tout Bramio).
 """
 import ast
 import time

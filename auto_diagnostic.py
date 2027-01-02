@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Auto-diagnostic
+Bramio — Auto-diagnostic
 =============================
-JARVIS rend compte de son PROPRE état, pas de celui de la machine.
+Bramio rend compte de son PROPRE état, pas de celui de la machine.
 
 Le HUD surveille déjà le processeur, la mémoire et l'uptime. Personne ne
-surveille JARVIS : un modèle écarté sans message, un outil qui lève à chaque
+surveille Bramio : un modèle écarté sans message, un outil qui lève à chaque
 appel, un module optionnel absent — tout ça ne se voit aujourd'hui que dans
 une console que personne ne lit.
 
@@ -17,7 +17,7 @@ supposition. Un constat porte :
     preuve     CE QUI A ÉTÉ OBSERVÉ, avec les valeurs réelles
     fichier    où ça se passe, quand c'est localisable
 
-Utilisable sans JARVIS lancé :
+Utilisable sans Bramio lancé :
     venv\\Scripts\\python.exe auto_diagnostic.py
 """
 
@@ -30,7 +30,7 @@ import sys
 RACINE = os.path.dirname(os.path.abspath(__file__))
 
 # Outils ayant levé pendant l'exécution. Rempli par main2.py via l'observateur
-# du socle tools/ ; vide quand on tourne hors JARVIS.
+# du socle tools/ ; vide quand on tourne hors Bramio.
 ECHECS_EXECUTION = {}
 
 
@@ -81,7 +81,7 @@ def _modeles_ecartes():
             constats.append(_constat(
                 "modele-ecarte-%s" % agent, "critique",
                 "Le modèle choisi pour '%s' est ignoré en silence" % agent,
-                "config demande %r, JARVIS utilise %r. Motif : %r ne figure pas "
+                "config demande %r, Bramio utilise %r. Motif : %r ne figure pas "
                 "dans AVAILABLE_MODELS[%r] (%d entrées codées en dur). Aucun "
                 "message n'est émis."
                 % (voulu, obtenu, voulu, agent, len(dispo.get(agent, []))),
@@ -98,7 +98,7 @@ def _outils():
         return [_constat("tools-socle", "critique",
                          "socle tools/ indisponible", repr(e), "tools/__init__.py")]
 
-    if not tools.lister_outils():          # pas encore chargé (hors JARVIS)
+    if not tools.lister_outils():          # pas encore chargé (hors Bramio)
         _, echecs = tools.charger_outils()
     else:
         echecs = []
@@ -122,7 +122,7 @@ def _outils():
 
 
 def _modules_optionnels():
-    """Modules que JARVIS sait utiliser mais qui ne s'importent pas."""
+    """Modules que Bramio sait utiliser mais qui ne s'importent pas."""
     attendus = [
         ("email_hub", "messagerie unifiée"),
         ("jarvis_web", "recherche web"),
@@ -144,7 +144,7 @@ def _modules_optionnels():
                 "module-%s" % module, "attention",
                 "Module '%s' indisponible (%s)" % (module, role),
                 "import échoué : %r. La fonctionnalité est désactivée en "
-                "silence, JARVIS démarre quand même." % (e,),
+                "silence, Bramio démarre quand même." % (e,),
                 "%s.py" % module))
     return constats
 
@@ -157,7 +157,7 @@ def _depot_git():
     try:
         if git("rev-parse", "--is-inside-work-tree").returncode != 0:
             return [_constat("git-absent", "critique",
-                             "Le dossier JARVIS n'est pas un dépôt git",
+                             "Le dossier Bramio n'est pas un dépôt git",
                              "Aucun moyen d'annuler une modification. "
                              "Indispensable avant de laisser un agent écrire.")]
         branche = git("branch", "--show-current").stdout.strip()
@@ -182,7 +182,7 @@ def _entites_domotiques():
     Entités déclarées dans ha_config.py mais absentes de Home Assistant.
 
     Home Assistant répond 200 à un appel de service sur une entité
-    inexistante : il n'a rien à faire, mais il ne proteste pas. JARVIS
+    inexistante : il n'a rien à faire, mais il ne proteste pas. Bramio
     concluait donc au succès et annonçait « c'est fait » pour une lampe
     qui n'existe pas. C'est le mensonge le plus grave du lot, puisqu'il
     porte sur une action physique que l'utilisateur croit avoir déclenchée.
@@ -245,7 +245,7 @@ if __name__ == "__main__":
     constats = diagnostiquer()
     print()
     print("=" * 74)
-    print("AUTO-DIAGNOSTIC JARVIS — %d constat(s)" % len(constats))
+    print("AUTO-DIAGNOSTIC Bramio — %d constat(s)" % len(constats))
     print("=" * 74)
     for c in constats:
         print("  [%s] %s" % (c["gravite"].upper()[:4], c["titre"]))

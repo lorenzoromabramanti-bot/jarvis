@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Tri du courrier et brouillons de réponse
+Bramio — Tri du courrier et brouillons de réponse
 ======================================================
 Range les messages relevés par email_hub en catégories, et rédige un
 brouillon de réponse pour ceux qui en appellent une.

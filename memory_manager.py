@@ -62,7 +62,7 @@ def _sauvegarder_echange_conv_sync(user_text: str, model_text: str):
     if not model_text.strip() or appels_outils.json_message_seul(model_text):
         return          # que du faux appel d'outil, ou un JSON {"message"} sans action : rien à garder
     user_text = user_text.split("\n\n[Note système :")[0]    # la note collée au message pour le modèle n'est pas ce que l'utilisateur a dit
-    # Attendre quelques secondes pour s'assurer que Jarvis a commencé à parler
+    # Attendre quelques secondes pour s'assurer que Bramio a commencé à parler
     # Cela permet à la notification [OBSIDIAN] d'apparaître à la fin, comme souhaité par l'utilisateur
     time.sleep(3)
     
@@ -90,10 +90,10 @@ def _sauvegarder_echange_conv_sync(user_text: str, model_text: str):
         import obsidian_helper
         success, content = obsidian_helper.lire_note("Journal_Discussions")
         if not success:
-            content = "# Journal des Discussions JARVIS\n\nCe journal enregistre l'historique complet de vos échanges avec JARVIS.\n\n"
+            content = "# Journal des Discussions Bramio\n\nCe journal enregistre l'historique complet de vos échanges avec Bramio.\n\n"
             
         timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
-        nouvel_echange = f"### Échange du {timestamp}\n- **Utilisateur** : {user_text}\n- **JARVIS** : {model_text}\n\n"
+        nouvel_echange = f"### Échange du {timestamp}\n- **Utilisateur** : {user_text}\n- **Bramio** : {model_text}\n\n"
         
         # Concaténer le nouvel échange au tout début (sous le titre)
         lines = content.split("\n")
@@ -115,7 +115,7 @@ def _sauvegarder_echange_conv_sync(user_text: str, model_text: str):
         print(f"[OBSIDIAN] Erreur lors de la sauvegarde de l'historique dans Obsidian : {e}")
 
 def _sauvegarder_echange_conv(user_text: str, model_text: str):
-    """Lance la sauvegarde de l'échange en arrière-plan pour ne pas ralentir Jarvis."""
+    """Lance la sauvegarde de l'échange en arrière-plan pour ne pas ralentir Bramio."""
     threading.Thread(target=_sauvegarder_echange_conv_sync, args=(user_text, model_text), daemon=True).start()
 
 def _charger_historique_recent():

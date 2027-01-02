@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="author" content="Jincoco" />
   <link rel="author" href="/humans.txt" />
-  <title>JARVIS</title>
+  <title>Bramio</title>
 
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/icons/jarvis-icone.svg" />
+  <link rel="icon" type="image/svg+xml" href="/icons/bramio-icone.svg" />
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
 
   <!-- PWA -->
@@ -16,7 +16,7 @@
   <meta name="theme-color" content="#42ffdc" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="JARVIS" />
+  <meta name="apple-mobile-web-app-title" content="Bramio" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 
   <link rel="stylesheet" href="./style.css" />
@@ -48,13 +48,13 @@
   <div class="interface-container">
     <div class="header">
       <!-- Le numero de version a ete retire : « v0.4.2 » etait un reste du
-           gabarit openclaw, ecrit en dur, et ne decrivait pas JARVIS. La
+           gabarit openclaw, ecrit en dur, et ne decrivait pas Bramio. La
            version fait desormais autorite dans config.py cote Python, la ou
            la verification de mise a jour la compare. Deux affichages
            divergents auraient contredit l'annonce « une version X est
-           disponible ; vous utilisez la Y ». Elle reviendra ici quand JARVIS
+           disponible ; vous utilisez la Y ». Elle reviendra ici quand Bramio
            la publiera lui-meme, avec le panneau de sante. -->
-      <div class="header-item header-title">J·A·R·V·I·S — NEURAL OPERATING SYSTEM</div>
+      <div class="header-item header-title">B·R·A·M·I·O — NEURAL OPERATING SYSTEM</div>
       <div class="header-item header-status">
         <!-- 1.5 : retour vers l'Orbe de verre (verre.html), l'interface de tous les jours -->
         <a href="/verre.html" style="color: inherit; text-decoration: none; border: 1px solid currentColor; padding: 0 8px; margin-right: 12px; letter-spacing: 1px">ORBE DE VERRE</a>
@@ -80,10 +80,10 @@
       <div class="radar-arc"></div>
     </div>
 
-    <!-- Pastilles de statut : NEURAL LINK reflete la vraie connexion JARVIS,
+    <!-- Pastilles de statut : NEURAL LINK reflete la vraie connexion Bramio,
          CORE STABLE / ALL SYSTEMS NORMAL basculent sur un evenement de
          securite reel. ENCRYPTION AES-256 et PROTOCOL // SENTINEL n'ont pas
-         d'equivalent cote JARVIS : affichage statique, disclose au rapport. -->
+         d'equivalent cote Bramio : affichage statique, disclose au rapport. -->
     <div class="status-pills" id="status-pills">
       <div class="status-pill" id="pill-core"><span class="status-dot"></span>CORE STABLE</div>
       <div class="status-pill static" id="pill-encryption"><span class="status-dot"></span>ENCRYPTION AES-256</div>
@@ -92,7 +92,7 @@
       <div class="status-pill" id="pill-systems"><span class="status-dot"></span>ALL SYSTEMS NORMAL</div>
     </div>
 
-    <!-- N'apparait que sur un vrai evenement securite JARVIS
+    <!-- N'apparait que sur un vrai evenement securite Bramio
          (av_live_threat_intercepted) — jamais affiche par defaut -->
     <div class="defense-console" id="defense-console" hidden>
       <div class="defense-banner" id="defense-banner"><span class="defense-check">✓</span> THREAT NEUTRALIZED</div>
@@ -248,7 +248,7 @@
       <button class="tab-btn-r" data-rtab="security">SECURITY</button>
       <button class="tab-btn-r" data-rtab="settings">SETTINGS</button>
       <button class="tab-btn-r" data-rtab="controls">CONTROLS</button>
-      <button class="tab-btn-r" data-rtab="jarvis">JARVIS</button>
+      <button class="tab-btn-r" data-rtab="jarvis">Bramio</button>
       <button class="tab-btn-r" data-rtab="agents">AGENTS</button>
       <button class="tab-btn-r" data-rtab="systeme">SYSTEME</button>
     </div>
@@ -316,7 +316,7 @@
          premier clic par agents.js. -->
     <div class="rtab-content" id="rtab-agents"></div>
 
-    <!-- Lot 8 : JARVIS OS, applications, navigateur ancre.
+    <!-- Lot 8 : Bramio OS, applications, navigateur ancre.
          Rendu au premier clic par systeme.js. -->
     <div class="rtab-content" id="rtab-systeme"></div>
 
@@ -379,7 +379,7 @@
       </div>
       <div class="control-group">
         <div class="control-row">
-          <span class="control-label">JARVIS SYSTEM</span>
+          <span class="control-label">Bramio SYSTEM</span>
         </div>
         <div class="toggles-grid">
           <button class="btn" id="toggle-mic-btn">MIC ACTIF</button>
@@ -439,7 +439,7 @@
 
   <div class="terminal-panel chat-panel">
     <div class="terminal-header">
-      <span>JARVIS CHAT</span>
+      <span>Bramio CHAT</span>
       <span id="terminal-status">ONLINE</span>
     </div>
     <div class="terminal-content" id="terminal-content">

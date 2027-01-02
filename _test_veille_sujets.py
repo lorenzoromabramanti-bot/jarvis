@@ -146,7 +146,7 @@ try:
 
     # ── Compréhension de la demande parlée ──────────────────────────────
     verifier("« surveille les annonces AMD » -> ajouter AMD",
-             v.analyser_demande("Jarvis, surveille les annonces AMD") == ("ajouter", "amd"))
+             v.analyser_demande("Bramio, surveille les annonces AMD") == ("ajouter", "amd"))
     verifier("« fais une veille sur le Zen 6 » -> ajouter zen 6",
              v.analyser_demande("fais une veille sur le Zen 6") == ("ajouter", "zen 6"))
     verifier("« tiens-moi au courant de la Ligue 1 » -> ajouter ligue 1",

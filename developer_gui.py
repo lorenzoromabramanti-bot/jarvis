@@ -25,7 +25,7 @@ class JarvisDeveloperGUI(ctk.CTk):
             if hwnd_console:
                 ctypes.windll.user32.ShowWindow(hwnd_console, 0)
 
-        self.title("Jarvis Developer UI")
+        self.title("Bramio Developer UI")
         self.geometry("1400x900")
         self.minsize(800, 600)
         
@@ -58,7 +58,7 @@ class JarvisDeveloperGUI(ctk.CTk):
         self.chat_header = ctk.CTkFrame(self.chat_frame, height=50, fg_color="transparent")
         self.chat_header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
         
-        self.header_label = ctk.CTkLabel(self.chat_header, text="Jarvis Assistant", font=ctk.CTkFont(size=20, weight="bold"))
+        self.header_label = ctk.CTkLabel(self.chat_header, text="Bramio Assistant", font=ctk.CTkFont(size=20, weight="bold"))
         self.header_label.pack(side="left")
 
         # Crédit Tech en Clair
@@ -104,7 +104,7 @@ class JarvisDeveloperGUI(ctk.CTk):
         # Historique du Chat
         self.chat_history = ctk.CTkTextbox(self.chat_frame, wrap="word", font=ctk.CTkFont(size=14))
         self.chat_history.grid(row=1, column=0, sticky="nsew", pady=(0, 20))
-        self.chat_history.insert("0.0", "Jarvis: Bonjour ! Je suis prêt. Que souhaitez-vous développer aujourd'hui ?\n\n")
+        self.chat_history.insert("0.0", "Bramio: Bonjour ! Je suis prêt. Que souhaitez-vous développer aujourd'hui ?\n\n")
         self.chat_history.configure(state="disabled")
         
         # Zone de saisie
@@ -384,7 +384,7 @@ class JarvisDeveloperGUI(ctk.CTk):
         else:
             info_text += f"❌ Le modèle requis ({agent.model}) n'est pas encore téléchargé.\n\n"
             info_text += "Vous avez bien Ollama ! Il suffit de télécharger le modèle (~5.6 Go).\n"
-            info_text += f"Voulez-vous que JARVIS télécharge le modèle pour vous ?"
+            info_text += f"Voulez-vous que Bramio télécharge le modèle pour vous ?"
             
         lbl_info = ctk.CTkLabel(onboarding_win, text=info_text, justify="left", font=ctk.CTkFont(size=14))
         lbl_info.pack(padx=20, pady=20)
@@ -462,7 +462,7 @@ class JarvisDeveloperGUI(ctk.CTk):
             self.chat_history.configure(state="disabled")
         self.after(0, _do_log)
 
-    def log_chat(self, text, sender="Jarvis"):
+    def log_chat(self, text, sender="Bramio"):
         def _do_chat():
             self.chat_history.configure(state="normal")
             self.chat_history.insert("end", f"{sender}: {text}\n\n")
@@ -609,7 +609,7 @@ class JarvisDeveloperGUI(ctk.CTk):
         
         def run_thread():
             try:
-                # Utiliser sys.executable pour prendre le Python courant (avec toutes les dépendances de Jarvis)
+                # Utiliser sys.executable pour prendre le Python courant (avec toutes les dépendances de Bramio)
                 process = subprocess.Popen([sys.executable, filepath], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=os.path.dirname(filepath))
                 for line in iter(process.stdout.readline, ''):
                     if line:

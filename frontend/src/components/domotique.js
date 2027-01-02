@@ -198,7 +198,7 @@ export function initDomotique() {
   });
 
   // Un changement declenche ailleurs (voix, autre client, automatisation HA)
-  // est diffuse par JARVIS : on garde l'affichage synchronise.
+  // est diffuse par Bramio : on garde l'affichage synchronise.
   window.addEventListener('jarvis-event', (e) => {
     const ev = e.detail || {};
     if (ev.type !== 'ha_state_changed' || !ev.state) return;

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Outil JARVIS : Definitions FR de secours, sans appel IA.
+"""Outil Bramio : Definitions FR de secours, sans appel IA.
 
 Migre depuis main2.py (passe 1). Corps repris a l'identique,
 seul le decorateur @outil a ete ajoute.
@@ -19,7 +19,7 @@ def resoudre_francais_localement(texte):
         "intelligence artificielle": "Ensemble de théories et de techniques mises en œuvre en vue de réaliser des machines capables de simuler l'intelligence humaine.",
         "maison": "Bâtiment servant de logement, d'habitation.",
         "mathématiques": "Science qui étudie par le moyen du raisonnement déductif les propriétés d'êtres abstraits.",
-        "jarvis": "Just A Rather Very Intelligent System. Votre fidèle assistant.",
+        "bramio": "C'est moi. Votre fidèle assistant.",
     }
     
     # Définitions

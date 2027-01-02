@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Résolution d'un nom parlé vers une entité Home Assistant
+Bramio — Résolution d'un nom parlé vers une entité Home Assistant
 ======================================================================
 « Allume le climatiseur de la chambre » -> `climate.chambre`.
 
@@ -47,7 +47,7 @@ _VIDES = {"le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "au",
           "aux", "a", "the", "dans", "sur", "et", "en", "mon", "ma", "mes",
           "allume", "allumer", "eteins", "eteindre", "ferme", "fermer",
           "ouvre", "ouvrir", "mets", "mettre", "lance", "lancer", "coupe",
-          "arrete", "arreter", "demarre", "monte", "baisse", "stp", "jarvis"}
+          "arrete", "arreter", "demarre", "monte", "baisse", "stp", "jarvis", "bramio"}
 
 DOMAINES_PILOTABLES = ("light", "switch", "climate", "media_player", "cover",
                        "vacuum", "fan", "lock", "scene")

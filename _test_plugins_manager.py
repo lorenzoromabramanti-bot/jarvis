@@ -94,7 +94,7 @@ try:
 
     # ── Compréhension de la demande parlée ──────────────────────────────
     verifier("« liste des compétences » -> lister",
-             pm.analyser_demande("Jarvis, liste des compétences") == ("lister", ""))
+             pm.analyser_demande("Bramio, liste des compétences") == ("lister", ""))
     verifier("« désactive la compétence météo » -> desactiver météo",
              pm.analyser_demande("désactive la compétence météo") == ("desactiver", "meteo"))
     verifier("« réactive la compétence météo » -> activer météo",

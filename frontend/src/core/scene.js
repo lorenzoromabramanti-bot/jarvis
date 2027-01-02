@@ -19,7 +19,7 @@ let zoomedCameraPosition = new THREE.Vector3(0, 0, 7);
 let updateGlow = null;
 
 // 主題顏色（動態從 CSS 變數取得）
-// Repli teal JARVIS (hue 169). En pratique updateThemeColors() ecrase ces
+// Repli teal Bramio (hue 169). En pratique updateThemeColors() ecrase ces
 // valeurs avec les variables CSS ; elles ne servent que si la lecture echoue.
 let themeColors = {
   primary: 0x42ffdc,

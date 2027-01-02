@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Tâches en plusieurs étapes (boucle d'agent, 2026-10-22)
+Bramio — Tâches en plusieurs étapes (boucle d'agent, 2026-10-22)
 =====================================================================
 « Regarde mes devoirs Pronote et bloque-moi une heure demain pour le plus urgent » :
-chaque étape dépend du résultat de la précédente. Les actions JSON de JARVIS partent
+chaque étape dépend du résultat de la précédente. Les actions JSON de Bramio partent
 toutes d'un coup, en aveugle ; ici Gemini appelle un outil, LIT le résultat, choisit
 la suite, jusqu'à `terminer`. La boucle est celle de l'agent de fichiers
 (agent_fichiers.boucle) ; seuls les outils changent.
@@ -37,7 +37,7 @@ JOURS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 def systeme(nom, maintenant):
     jour = "%s %s" % (JOURS[maintenant.weekday()], maintenant.strftime("%d/%m/%Y %H:%M"))
     return (
-        "Tu es JARVIS, l'assistant de %s. Tu accomplis une tâche en plusieurs étapes avec "
+        "Tu es Bramio, l'assistant de %s. Tu accomplis une tâche en plusieurs étapes avec "
         "les outils fournis : appelle un outil, lis son résultat, puis décide de la suite.\n"
         "Nous sommes le %s (heure de Paris).\n"
         "Règles :\n"
@@ -58,7 +58,7 @@ def systeme(nom, maintenant):
 # « Mission : … » lance l'agent sans passer par le cerveau (qui peut ignorer l'action
 # tache_agent). Deux-points ou virgule obligatoires, sauf « nouvelle mission » :
 # « mission impossible est un bon film » reste une conversation.
-_MISSION = re.compile(r"\s*(?:jarvis\W+)?(?:nouvelle\s+mission\s*[:,.]?|mission\s*[:,])\s*(.{8,})", re.I | re.S)
+_MISSION = re.compile(r"\s*(?:(?:bramio|jarvis)\W+)?(?:nouvelle\s+mission\s*[:,.]?|mission\s*[:,])\s*(.{8,})", re.I | re.S)
 
 
 def extraire_mission(texte):
@@ -106,7 +106,7 @@ DECLARATIONS = [
     {"nom": "creer_note", "description": "Crée une NOUVELLE note Obsidian (refuse si le titre existe déjà).",
      "parametres": _objet({"titre": _p("string", "Titre."), "contenu": _p("string", "Contenu en Markdown.")},
                           ["titre", "contenu"])},
-    {"nom": "memoire", "description": "Cherche dans la mémoire partagée de JARVIS et des agents (décisions, pannes, état des projets).",
+    {"nom": "memoire", "description": "Cherche dans la mémoire partagée de Bramio et des agents (décisions, pannes, état des projets).",
      "parametres": _objet({"motif": _p("string", "Mot ou expression.")}, ["motif"])},
     {"nom": "terminer", "description": "Rend la main avec le résumé à dire à l'utilisateur.",
      "parametres": _objet({"resume": _p("string", "1 à 3 phrases, en français parlé.")}, ["resume"])},
@@ -286,7 +286,7 @@ MODELES_SECOURS = ("gemini-2.5-flash", "gemini-2.5-flash-lite")
 
 
 def phrase_echec(erreur, nom):
-    """Ce que JARVIS dit quand la tâche n'aboutit pas : jamais le message brut d'une API, qui serait lu à voix haute."""
+    """Ce que Bramio dit quand la tâche n'aboutit pas : jamais le message brut d'une API, qui serait lu à voix haute."""
     texte = str(erreur or "")
     if "429" in texte or "RESOURCE_EXHAUSTED" in texte or "quota" in texte.lower():
         return "Je n'ai pas pu finir, %s : mon quota Gemini est épuisé pour le moment. Réessayez plus tard." % nom
