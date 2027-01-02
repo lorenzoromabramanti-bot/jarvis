@@ -545,6 +545,7 @@ function mesurer() {
 window.visualViewport?.addEventListener('resize', mesurer);
 window.visualViewport?.addEventListener('scroll', mesurer);
 addEventListener('resize', mesurer);
+new ResizeObserver(mesurer).observe(deck);   // la place a changé sans « resize » (fenêtre Windows) : la carte suit
 input.addEventListener('blur', () => setTimeout(mesurer, 60));
 mesurer(); bougerOrbe(0, 900); setTimeout(feter, 1200);
 // Préparés d'avance, un par un, pour ne pas figer l'onde à la première demande

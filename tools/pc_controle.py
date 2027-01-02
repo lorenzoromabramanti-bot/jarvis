@@ -455,6 +455,7 @@ NAVIGATEURS = {"chrome.exe": "Chrome", "msedge.exe": "Edge", "firefox.exe": "Fir
 # Morceaux de Windows : leurs noms (svchost...) n'apprennent rien à personne.
 _WINDOWS = ("svchost", "dwm", "csrss", "lsass", "services", "registry", "memory compression", "memcompression", "msmpeng",
             "searchindexer", "searchhost", "runtimebroker", "explorer", "system", "system idle process", "idle", "wmiprvse")
+_annoncee = (0.0, None)  # (heure, mémoire en %) de la dernière réponse à « pourquoi mon PC rame »
 proposition = None  # navigateurs que la dernière réponse propose de fermer ; main2 la lit et attend le « oui »
 
 
@@ -485,7 +486,9 @@ def question_fermer(exes):
 def fermer_navigateurs(exes):
     """Comme un clic sur la croix, jamais de force. La mémoire annoncée est mesurée avant et après."""
     import psutil
-    avant = psutil.virtual_memory().percent
+    # Le chiffre qu'il vient d'annoncer, pas une 2e mesure : dire « 80 % » puis « passe de 76 » 15 s après, ça se contredit.
+    quand, dite = _annoncee
+    avant = dite if dite and time.time() - quand < 120 else psutil.virtual_memory().percent
     for exe in exes:
         subprocess.run(["taskkill", "/IM", exe], capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     for _ in range(20):
@@ -537,7 +540,7 @@ def _memoire_propre(p):
 
 
 def _gros_consommateurs():
-    global proposition
+    global proposition, _annoncee
     import psutil
     procs = list(psutil.process_iter(["name", "memory_info"]))
     for p in procs:
@@ -567,6 +570,7 @@ def _gros_consommateurs():
     rss = {n: sum(p.info["memory_info"].rss for p in ps if p.info["memory_info"]) for n, ps in apps.items()}
     gros = {n: sum(map(_memoire_propre, apps[n])) for n in sorted(rss, key=rss.get, reverse=True)[:3]}
     pleine = psutil.virtual_memory().percent
+    _annoncee = (time.time(), pleine)
     txt = f"Ta mémoire est pleine à {pleine:.0f} %." if pleine >= 70 else f"Ta mémoire va bien : {pleine:.0f} % utilisés."
     if gros:
         nom = max(gros, key=gros.get)

@@ -29,6 +29,7 @@ h1,#home p,#sug{transition:opacity .45s ease-out}
 .talk #deck{visibility:visible}
 .card{position:absolute;left:0;right:0;bottom:0;height:var(--H);border-radius:28px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px 10px;transform:translateY(calc(100% + 12px));transition:transform .8s var(--ease),opacity .6s ease-out}
 .card.on{transform:none}
+#app:not(.kb) .card{max-height:calc(100% - 52px)}   /* jamais coupée en haut, et la bulle garde sa place */
 .card.old{transform:translateY(calc(-100% - 60px));opacity:.5}
 .card.gone{transform:translateY(calc(-200% - 60px));opacity:0}
 .card>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

@@ -158,6 +158,7 @@ pc.subprocess.run = taskkill
 assert pc.executer("gros_consommateurs", None) == ("Ta mémoire est pleine à 84 %. C'est surtout Chrome : 6,0 Go. "
                                                    "Je le ferme, avec tous ses onglets ?")
 assert pc.proposition == ["chrome.exe"] and not fermes
+pleine[0] = 79.0  # la mémoire a bougé pendant qu'on répondait « oui » : il garde le chiffre annoncé
 assert pc.fermer_navigateurs(pc.proposition) == "C'est fermé. La mémoire passe de 84 à 41 %." and fermes == ["chrome.exe"]
 pc.proposition = None
 assert pc.executer("gros_consommateurs", None) == ("Ta mémoire va bien : 41 % utilisés. C'est surtout Chrome : 6,0 Go. "
