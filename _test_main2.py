@@ -110,6 +110,12 @@ async def scenario():
     verifier("alarme : « non » ne desarme rien",
               not services and main2.ATTENTE_CONFIRMATION_ACTION is None, dits)
 
+    for dit in ("bram pourquoi mon pc rame", "bramo pourquoi mon pc rame", "bramio pourquoi mon pc rame"):
+        verifier(f"micro : « {dit} » l'appelle", main2.motif_eveil().search(main2.nom_entendu(dit))
+                 and main2.nettoyer_commande(main2.nom_entendu(dit)) == "pourquoi mon pc rame", main2.nom_entendu(dit))
+    for dit in ("le cerf brame en automne", "bravo pour ton match", "bramer"):
+        verifier(f"micro : « {dit} » ne l'appelle pas", not main2.motif_eveil().search(main2.nom_entendu(dit)), dit)
+
     # Fermer un navigateur emporte tous les onglets : jamais sans un « oui »
     fermes, vrai = [], (pc_controle.navigateurs_ouverts, pc_controle.fermer_navigateurs, main2.os.name)
     pc_controle.navigateurs_ouverts = lambda: ["chrome.exe"]

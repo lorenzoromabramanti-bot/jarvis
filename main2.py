@@ -11838,6 +11838,13 @@ def motif_eveil():
     return re.compile(r"\b(?:" + "|".join(map(re.escape, mots)) + r")\b")
 
 
+def nom_entendu(texte):
+    """La reconnaissance vocale ne connaît pas « Bramio » : Google a écrit « bram pourquoi mon pc rame ». En tête de phrase, on corrige."""
+    if WAKE_WORD not in ("bramio", "jarvis"):
+        return texte
+    return re.sub(r"^bram(?:m?[oe]|i|ie|ia|iot|iau|eau|eaux)?\b", "bramio", texte)
+
+
 def nettoyer_commande(texte):
     global WAKE_WORD
     t = texte.lower().strip()
@@ -12700,7 +12707,7 @@ def ecouter():
                         if texte is None:
                             raise
                     texte = texte.lower().strip()
-            texte = texte.lower().strip()
+            texte = nom_entendu(texte.lower().strip())
 
             if not texte:
                 send_web_broadcast_sync({"action": "set_state", "state": "idle"})
