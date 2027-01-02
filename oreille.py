@@ -84,8 +84,9 @@ def jeu_en_cours():
         return False
 
 
-# Google ne connaît pas « Bramio » : mesuré avec 8 voix, il écrit braggio, bram, brami, brani, bras miau... jamais Bramio.
-NOM_DEFORME = re.compile(r"^(?:bra(?:mio|m(?:m?[oe]|i|ie|ia|iot|iau|eaux?)?|gg?io|nio?|vio|sio|dio)|bras? mi(?:o|au|aou))\b", re.I)
+# Google ne connaît pas « Bramio » : mesuré avec 8 voix de synthèse, il écrit tout ceci, jamais Bramio.
+NOM_DEFORME = re.compile(r"^(?:(?:ok|dis|h[eé]|eh|salut)\W+)?(?:bra(?:mio|m(?:m?[oe]|i|ie|ia|iot|iau|eaux?)?|gg?io|ni[oe]?|ny|vio|sio|dio)"
+                         r"|brah?s? mi-?(?:o|au|aou)|bremi|dram[ié]|drani|granions?|gragon)\b", re.I)
 
 
 def nom_entendu(texte):

@@ -3169,7 +3169,7 @@ async def _briefing_demarrage(websocket):
 
         h = int(time.strftime("%H"))
         moment = "Bonsoir" if h >= 18 else ("Bon après-midi" if h >= 12 else "Bonjour")
-        parts = [f"{moment} {USER_NAME}. Voici votre briefing du jour."]
+        parts = [f"{moment} {nom_utilisateur()}. Voici votre briefing du jour."]
 
         # La journée au lycée, AVANT la météo : c'est la seule chose du
         # briefing qui change ce qu'on fait en sortant de chez soi. Un cours
@@ -10720,7 +10720,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
             msg = json.dumps({"type": "open_webcam", "fullscreen": False})
             if CONNECTED_CLIENTS:
                 await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-            reponse = f"J'ai remis le retour caméra en petit format, {USER_NAME}."
+            reponse = f"J'ai remis le retour caméra en petit format, {nom_utilisateur()}."
         elif any(kw in t for kw in ["active la caméra", "active la camera", "active la webcam", "ouvre la caméra", "ouvre la camera", "ouvre la webcam", "lance la caméra", "lance la camera", "lance la webcam"]):
             msg = json.dumps({"type": "open_webcam", "fullscreen": False})
             if CONNECTED_CLIENTS:
@@ -10730,7 +10730,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
             msg = json.dumps({"type": "close_webcam"})
             if CONNECTED_CLIENTS:
                 await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-            reponse = f"J'ai désactivé le retour de la caméra, {USER_NAME}."
+            reponse = f"J'ai désactivé le retour de la caméra, {nom_utilisateur()}."
         elif any(keyword in t for keyword in camera_keywords):
             reponse = await jarvis_vision_camera(texte_utilisateur)
 
@@ -12989,17 +12989,17 @@ def start_ia():
     if voix_choisie == "gemini_fenrir":
         import random
         greetings = [
-            f"Bonjour {USER_NAME}, comment vas-tu aujourd'hui ?",
-            f"Bonjour {USER_NAME}, j'espère que tu as passé une bonne nuit. Que faisons-nous aujourd'hui ?",
-            f"Bonjour {USER_NAME}. Ravi de te retrouver. J'espère que tout se passe bien pour toi.",
-            f"Bonjour {USER_NAME}. Protocoles opérationnels. Je suis prêt à t'assister pour cette journée.",
-            f"Salut {USER_NAME} ! Prêt pour une nouvelle session de travail ?",
-            f"Bonjour {USER_NAME}. Content de te revoir. J'espère que tout va pour le mieux aujourd'hui !",
-            f"Bonjour {USER_NAME}. Je suis en ligne. Comment puis-je t'aider en ce moment ?"
+            f"Bonjour {nom_utilisateur()}, comment vas-tu aujourd'hui ?",
+            f"Bonjour {nom_utilisateur()}, j'espère que tu as passé une bonne nuit. Que faisons-nous aujourd'hui ?",
+            f"Bonjour {nom_utilisateur()}. Ravi de te retrouver. J'espère que tout se passe bien pour toi.",
+            f"Bonjour {nom_utilisateur()}. Protocoles opérationnels. Je suis prêt à t'assister pour cette journée.",
+            f"Salut {nom_utilisateur()} ! Prêt pour une nouvelle session de travail ?",
+            f"Bonjour {nom_utilisateur()}. Content de te revoir. J'espère que tout va pour le mieux aujourd'hui !",
+            f"Bonjour {nom_utilisateur()}. Je suis en ligne. Comment puis-je t'aider en ce moment ?"
         ]
         startup_msg = random.choice(greetings)
     else:
-        startup_msg = f"Bonjour, {USER_NAME}"
+        startup_msg = f"Bonjour, {nom_utilisateur()}"
 
     loop.run_until_complete(parler(startup_msg))
     loop.close()

@@ -110,7 +110,7 @@ async def scenario():
     verifier("alarme : « non » ne desarme rien",
               not services and main2.ATTENTE_CONFIRMATION_ACTION is None, dits)
 
-    for dit in [n + " pourquoi mon pc rame" for n in ("bramio", "bram", "brami", "brani", "braggio", "bras miau")]:
+    for dit in [n + " pourquoi mon pc rame" for n in ("bramio", "bram", "brami", "brani", "braggio", "bras miau", "ok braggio", "dramé", "granions")]:
         verifier(f"micro : « {dit} » l'appelle", main2.motif_eveil().search(main2.nom_entendu(dit))
                  and main2.nettoyer_commande(main2.nom_entendu(dit)) == "pourquoi mon pc rame", main2.nom_entendu(dit))
     for dit in ("le cerf brame en automne", "bravo pour ton match", "bramer", "branche la prise", "bras cassé", "brave chien"):

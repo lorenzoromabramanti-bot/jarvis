@@ -500,8 +500,36 @@ def fermer_navigateurs(exes):
     return f"C'est fermé. La mémoire passe de {avant:.0f} à {apres:.0f} %." if avant - apres >= 3 else "C'est fermé."
 
 
+def _memoire_windows(pid):
+    """La colonne « Mémoire » du Gestionnaire des tâches, lue d'un coup : psutil met des secondes sur cent onglets."""
+    import ctypes
+    from ctypes import wintypes as w
+
+    class Compteurs(ctypes.Structure):  # PROCESS_MEMORY_COUNTERS_EX2
+        _fields_ = [("cb", w.DWORD), ("fautes", w.DWORD), ("autres", ctypes.c_size_t * 9), ("privee", ctypes.c_size_t), ("partagee", ctypes.c_uint64)]
+
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.restype, k.OpenProcess.argtypes = w.HANDLE, [w.DWORD, w.BOOL, w.DWORD]
+    k.CloseHandle.argtypes = [w.HANDLE]
+    k.K32GetProcessMemoryInfo.argtypes = [w.HANDLE, ctypes.POINTER(Compteurs), w.DWORD]
+    h = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        raise OSError(pid)
+    try:
+        c = Compteurs(cb=ctypes.sizeof(Compteurs))
+        if not k.K32GetProcessMemoryInfo(h, ctypes.byref(c), c.cb) or not c.privee:
+            raise OSError(pid)
+        return c.privee
+    finally:
+        k.CloseHandle(h)
+
+
 def _memoire_propre(p):
     """La mémoire que le programme rendra en se fermant : rss compte plusieurs fois ce que ses fenêtres partagent."""
+    try:
+        return _memoire_windows(p.pid)
+    except Exception:
+        pass  # Windows 10 d'avant 2022, autre système ou programme protégé : psutil, juste mais lent
     try:
         return p.memory_full_info().uss
     except Exception:
