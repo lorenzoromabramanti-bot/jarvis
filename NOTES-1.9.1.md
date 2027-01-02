@@ -15,8 +15,8 @@ presque pleine à cause d'un navigateur, Bramio propose de le fermer, puis donne
 a écrit « braggio », « bram » ou « brami », jamais « Bramio ». Ces écritures comptent maintenant, et Bramio lit aussi
 les autres propositions de Google.
 
-**Il entend le début des phrases, et un « oui » court.** Le micro se rouvrait toutes les 2 secondes et coupait des mots :
-« Bramio, pourquoi mon PC rame » devenait « pc rame ». Et un « oui » de 0,2 seconde était jeté comme un bruit.
+**Il entend le début des phrases, et un « oui » court.** Il attendait à chaque tour un module vocal
+facultatif, et n'écoutait plus pendant ce temps : « Bramio, pourquoi mon PC rame » devenait « pc rame ». Et un « oui » de 0,2 seconde était jeté comme un bruit.
 
 **Corrigé :** la mémoire d'une appli est celle qu'elle rend vraiment en se fermant (la mémoire partagée était comptée
 plusieurs fois) ; `install.bat` enregistre vraiment ton prénom.
@@ -39,7 +39,8 @@ because of a browser, Bramio offers to close it, then gives the memory measured 
 **Saying "Bramio" works better.** Google's speech recognition does not know the name: with 8 test voices it wrote
 "braggio", "bram" or "brami", never "Bramio". Those spellings now count, and Bramio also reads Google's other guesses.
 
-**It hears the start of sentences, and a short "oui".** The microphone reopened every 2 seconds and cut words off. And a
+**It hears the start of sentences, and a short "oui".** It kept waiting for an optional voice module and
+stopped listening meanwhile. And a
 0.2-second "oui" was thrown away as noise.
 
 **Fixed:** the memory of an app is now what closing it really frees (shared memory was counted several times);

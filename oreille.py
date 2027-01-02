@@ -26,9 +26,12 @@ d'elle-même ; Bramio la relance après.
 Côté Bramio, seul le client ci-dessous est importé (urllib seulement, aucune DLL).
 """
 import collections
+import functools
+import importlib.util
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
@@ -220,9 +223,15 @@ class Decoupeur:
 
 # ── Client (dans Bramio) ─────────────────────────────────────────────────
 
+@functools.lru_cache(maxsize=1)
+def installee():
+    """Les paquets de requirements-voix.txt, facultatifs, sont là."""
+    return all(importlib.util.find_spec(p) for p in ("torch", "silero_vad"))
+
+
 def demarrer(lancer=subprocess.Popen):
     """Lance le serveur en arrière-plan, au plus une fois toutes les RELANCE secondes."""
-    if time.time() - _etat["lancement"] < RELANCE:
+    if not installee() or time.time() - _etat["lancement"] < RELANCE:
         return
     _etat["lancement"] = time.time()
     python = os.path.join(ICI, "venv", "Scripts", "pythonw.exe")
@@ -234,6 +243,14 @@ def demarrer(lancer=subprocess.Popen):
 
 
 def _requete(chemin, corps=None, delai=1.0):
+    # Windows met 2 s à refuser une connexion à un serveur absent : à chaque tour d'écoute, Bramio était sourd 2 s sur 4.
+    if not installee() or time.time() < _etat.get("absente", 0):
+        raise ConnectionRefusedError("oreille absente")
+    try:
+        socket.create_connection(("127.0.0.1", PORT), timeout=0.2).close()
+    except OSError:
+        _etat["absente"] = time.time() + 5
+        raise
     donnees = None if corps is None else (corps if isinstance(corps, bytes) else json.dumps(corps).encode())
     req = urllib.request.Request(URL + chemin, donnees, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=delai) as r:

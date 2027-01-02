@@ -7,6 +7,7 @@ Sans micro ni modèle.
 import json
 import os
 import tempfile
+import time
 import urllib.error
 
 import oreille
@@ -56,6 +57,17 @@ with tempfile.TemporaryDirectory() as t:
     try:
         lances = []
         lancer = lambda argv, **k: lances.append(argv)  # noqa: E731
+        # Paquets facultatifs absents : réponse immédiate et rien n'est lancé. Windows met 2 s à refuser une connexion, et Bramio était sourd pendant ce temps.
+        vrai, vrai_socket = oreille.installee, oreille.socket.create_connection
+        appels = []
+        def refuse(*_a, **_k): appels.append(1); raise ConnectionRefusedError()
+        oreille.socket.create_connection = refuse
+        oreille.installee = lambda: False
+        assert oreille.prochaine_phrase() is None and not oreille.interruption() and appels == []
+        oreille.demarrer(lancer); assert lances == []
+        oreille.installee = lambda: True; oreille._etat["lancement"] = time.time()
+        assert oreille.prochaine_phrase() is None and oreille.prochaine_phrase() is None and appels == [1], "absente : on ne redemande pas avant 5 s"
+        oreille.socket.create_connection = vrai_socket; oreille._etat.pop("absente"); oreille._etat["lancement"] = 0.0
         PCM = b"\x00\x01" * 1600
         assert oreille.transcrire(PCM, envoyer=lambda p: "quelle heure est-il") == "quelle heure est-il"
         assert oreille.transcrire(b"", envoyer=lambda p: "x") is None
