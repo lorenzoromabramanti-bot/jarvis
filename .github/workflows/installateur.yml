@@ -97,12 +97,16 @@ jobs:
           $b = "$env:LOCALAPPDATA\Bramio"   # l'installateur a pris la dernière version publiée
           Copy-Item *.py, requirements.txt $b -Force; Copy-Item tools\* $b\tools -Recurse -Force; Copy-Item frontend\* $b\frontend -Recurse -Force
           Copy-Item .env.example $b\.env; Add-Content $b\.env "`nJARVIS_ACCESS_TOKEN=essai-sans-valeur"
-          # le bouton « Lancer Bramio » de l'assistant
+          function Attendre($quoi) {
+            $vu = $false; for ($k = 0; $k -lt 90 -and -not $vu; $k++) { Start-Sleep 2; try { $vu = (Invoke-WebRequest http://localhost:5173/cartes.html -TimeoutSec 3).StatusCode -eq 200 } catch { } }
+            if (-not $vu) { throw "$quoi ne lance rien" }
+            "$quoi : l'interface répond en $($k * 2) s"
+            Get-Process python, node, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 4
+          }
           Push-Location $b; venv\Scripts\python.exe -c "import installeur; installeur.demarrer_bramio()"; Pop-Location
-          $vu = $false; for ($k = 0; $k -lt 90 -and -not $vu; $k++) { Start-Sleep 2; try { $vu = (Invoke-WebRequest http://localhost:5173/cartes.html -TimeoutSec 3).StatusCode -eq 200 } catch { } }
-          if (-not $vu) { throw "« Lancer Bramio » ne lance rien" }
-          "« Lancer Bramio » : l'interface répond en $($k * 2) s"
-          Get-Process python, node, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
+          Attendre "Bouton Lancer Bramio"
+          Start-Process "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Bramio.lnk"
+          Attendre "Raccourci du menu Démarrer"
           & $b\venv\Scripts\python.exe $b\essai_demarrage.py "$PWD\nu"
           if ($LASTEXITCODE) { throw "Bramio ne démarre pas" }
       - uses: actions/upload-artifact@v4
