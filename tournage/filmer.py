@@ -41,6 +41,7 @@ def placer(titre, x, y, l, h, exact=False):
 
 
 # Une voix de synthèse pose les questions : c'est un essai.
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "py-spy"])
 for n, t in (("1", "Bramio, pourquoi mon PC rame ?"), ("2", "Oui.")):
     asyncio.run(edge_tts.Communicate(t, "fr-FR-RemyMultilingualNeural").save(f"{n}.mp3"))
     subprocess.run([FF, "-y", "-loglevel", "error", "-i", f"{n}.mp3", "-af", "adelay=250:all=1", "-ar", "48000", "-ac", "2", f"{n}.wav"], check=True)
@@ -48,15 +49,6 @@ for n, t in (("1", "Bramio, pourquoi mon PC rame ?"), ("2", "Oui.")):
 import speech_recognition as sr
 sys.path.insert(0, ICI)
 import oreille
-for voix in "fr-FR-RemyMultilingualNeural fr-FR-HenriNeural fr-FR-DeniseNeural fr-FR-EloiseNeural fr-FR-VivienneMultilingualNeural fr-CH-FabriceNeural fr-BE-GerardNeural fr-CA-AntoineNeural".split():
-    for t in ("Bramio, pourquoi mon PC rame ?", "Bramio, quelle heure est-il ?", "Bramio, mets un minuteur de sept minutes.", "OK Bramio, quelle heure est-il ?", "Jarvis, quelle heure est-il ?"):
-        try:
-            asyncio.run(edge_tts.Communicate(t, voix).save("v.mp3"))
-            subprocess.run([FF, "-y", "-loglevel", "error", "-i", "v.mp3", "-ar", "16000", "-ac", "1", "v.wav"], check=True)
-            with sr.AudioFile("v.wav") as a: res = sr.Recognizer().recognize_google(sr.Recognizer().record(a), language="fr-FR", show_all=True)
-            dit = oreille.nom_entendu(oreille.choisir_phrase(res)).lower()
-            print("VOIX", "OK" if re.search(r"\b(bramio|jarvis)\b", dit) else "NON", voix, "|", t, "|", [a["transcript"] for a in res["alternative"]] if res else res, flush=True)
-        except Exception as e: print("VOIX", voix, "|", repr(e), flush=True)
 
 
 def fin_de_parole(delai=25):
@@ -111,6 +103,20 @@ film = subprocess.Popen([FF, "-y", "-loglevel", "warning", "-thread_queue_size",
     "-offset_x", "0", "-offset_y", "0", "-video_size", "720x984", "-i", "desktop", "-thread_queue_size", "1024", "-f", "dshow", "-i", f"audio={cable}",
     "-c:v", "libx264", "-preset", "ultrafast", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "brut.mkv"], stdin=subprocess.PIPE)
 time.sleep(3); t0 = time.time(); d = len(lu())
+import threading
+def horodater():  # quand chaque ligne du journal arrive, et ce que fait Bramio pendant qu'on attend
+    vu = len(lu()); dernier = 0; photos = 0
+    while True:
+        s = lu()
+        for l in s[vu:].splitlines():
+            if l.strip(): print(f"T {time.time() - t0:6.2f} {l[:150]}", flush=True)
+            if "[ENTENDU]" in l and not photos: dernier = time.time(); photos = 5
+        vu = len(s)
+        if photos and time.time() - dernier > 6 - photos:
+            photos -= 1; print("PILE", round(time.time() - t0, 2), subprocess.run(["venv/Scripts/py-spy.exe", "dump", "--pid", str(pid_py)], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout[:6000], flush=True)
+        time.sleep(.05)
+pid_py = next((e.pid for e in psutil.Process(j.pid).children() if "python" in e.name().lower()), j.pid)
+threading.Thread(target=horodater, daemon=True).start()
 for essai in "123":
     d = len(lu()); note("parle1"); parler("1"); note("fin1"); attendre(r"\[ENTENDU\]", 12, d); note("entendu1"); photo("p1")
     if attendre(r"onglets \?", 12, d): break
