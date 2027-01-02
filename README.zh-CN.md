@@ -7,7 +7,7 @@
 
 # Bramio
 
-[English](README.en.md) · [Français](README.md) · [Español](README.es.md) · **中文** · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
+[English](README.en.md) · [Français](README.md) · [Español](README.es.md) · **中文** · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md)
 
 桌面语音助手。它会倾听、回答，并直接操作你的电脑：Home Assistant 智能家居、邮件、软件更新、VPN、
 启动应用、读取屏幕内容。
@@ -111,7 +111,7 @@ Ollama 服务器读取。
 | **Ctrl+Alt+J** | 在任何应用中，屏幕中央都会出现一个输入栏 |
 | **HUD** | 完整界面——家居、邮件、日历、安全、设置 |
 
-关闭窗口不会让它停止：它会继续在后台运行，时钟旁有一个图标。要停止它：说"退出 jarvis"，或使用
+关闭窗口不会让它停止：它会继续在后台运行，时钟旁有一个图标。要停止它：说"quitter bramio"（法语），或使用
 该图标的菜单。
 
 ---

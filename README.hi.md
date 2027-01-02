@@ -7,7 +7,7 @@
 
 # Bramio
 
-[English](README.en.md) · [Français](README.md) · [Español](README.es.md) · [中文](README.zh-CN.md) · **हिन्दी** · [Português](README.pt-BR.md)
+[English](README.en.md) · [Français](README.md) · [Español](README.es.md) · [中文](README.zh-CN.md) · **हिन्दी** · [Português](README.pt-BR.md) · [Русский](README.ru.md)
 
 डेस्कटॉप के लिए एक वॉइस असिस्टेंट। यह सुनता है, जवाब देता है और आपके कंप्यूटर पर काम करता है:
 Home Assistant, ईमेल, सॉफ़्टवेयर अपडेट, VPN, ऐप खोलना, स्क्रीन पढ़ना।
