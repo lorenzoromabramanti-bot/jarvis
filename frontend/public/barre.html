@@ -294,6 +294,7 @@ async function envoyer() {
   const texte = champ.value.trim();
   if (!texte) return;
   memoriser(texte);
+  champ.select();   // la question reste lisible, et la suivante la remplace au lieu de se coller derrière
   attendre('JARVIS réfléchit…');
   try {
     const d = await appeler('/api/chat', { message: texte });

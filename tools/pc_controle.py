@@ -180,7 +180,7 @@ def interpreter(texte):
     # ── Etat du PC ────────────────────────────────────────────────────────
     if re.search(r"\b(applis?|applications?|logiciels?|programmes?)\b.*\bouvert|\bqu'est ce qui (est|tourne) ouvert\b|\bqu'est ce qui est ouvert\b", t):
         return ("apps_ouvertes", None)
-    if not re.search(r"\b(electricite|energie|watts?|kwh|eau|gaz|chauffage|maison|essence|batterie)\b", t) and re.search(r"\b(consomme|bouffe|utilise|prend|mange)\b.*\b(le plus|toute|trop)\b|\bpourquoi (mon pc|l'ordi|le pc|mon ordi)\b.*\b(rame|lag|lent|ralenti)\b|\b(rame|lag|lent)\b.*\b(mon pc|l'ordi|le pc)\b", t):
+    if not re.search(r"\b(electricite|energie|watts?|kwh|eau|gaz|chauffage|maison|essence|batterie)\b", t) and re.search(r"\b(consomme|bouffe|utilise|prend|mange)\b.*\b(le plus|toute|trop)\b|\bpourquoi (mon pc|l'ordi|le pc|mon ordi)\b.*\b(rame|lag|lent|ralenti)\b|\b(rame|lag|lent|ramer|laguer|ralenti|ralentit|ralentir)\b.*\b(mon pc|l'ordi|le pc|mon ordi)\b", t):
         return ("gros_consommateurs", None)
     if re.search(r"\b(carte graphique|gpu|nvidia|rtx)\b", t) and \
             re.search(r"\b(chauffe|temperature|temp|degres|chaud|utilisation|charge|combien|occupe|memoire|etat|va|quelle|quoi|modele)\b", t):

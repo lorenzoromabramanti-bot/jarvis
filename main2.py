@@ -8829,6 +8829,9 @@ async def resoudre_commandes_locales(texte):
                 except Exception as e:
                     print(f"[BROWSER] Erreur de fermeture douce de {proc} : {e}")
 
+            if _nav_nommes:
+                _noms_nav = {"chrome.exe": "Chrome", "msedge.exe": "Edge", "firefox.exe": "Firefox", "opera.exe": "Opera", "brave.exe": "Brave"}
+                return f"Je ferme {' et '.join(_noms_nav[p] for p in _nav_nommes)}, {nom_utilisateur()}."
             return f"Je ferme le navigateur et j'arrête la musique, {nom_utilisateur()}."
 
             query = None

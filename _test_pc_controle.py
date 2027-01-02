@@ -52,7 +52,8 @@ ATTENDU = {
     "annule l'extinction": "annuler_extinction", "annule l'arrêt": "annuler_extinction",
     "quelles applis sont ouvertes": "apps_ouvertes", "quels programmes sont ouverts": "apps_ouvertes",
     "qu'est ce qui consomme le plus sur mon pc": "gros_consommateurs",
-    "pourquoi mon pc rame": "gros_consommateurs", "qu'est-ce qui bouffe toute la ram": "gros_consommateurs",
+    "pourquoi mon pc rame": "gros_consommateurs", "qu'est-ce qui fait ramer mon pc ?": "gros_consommateurs",
+    "qu'est-ce qui ralentit mon ordi": "gros_consommateurs", "qu'est-ce qui bouffe toute la ram": "gros_consommateurs",
     "ma carte graphique chauffe ?": "gpu", "température du gpu": "gpu", "c'est quoi ma carte graphique": "gpu",
     "qu'est ce que j'ai copié": "presse_papier_lire", "lis le presse-papier": "presse_papier_lire",
     # discord
