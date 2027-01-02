@@ -121,8 +121,10 @@ for essai in "123":
     d = len(lu()); note("parle1"); parler("1"); note("fin1"); attendre(r"\[ENTENDU\]", 12, d); note("entendu1"); photo("p1")
     if attendre(r"onglets \?", 12, d): break
 note("reponse1"); time.sleep(3); photo("p2"); fin_de_parole(); note("tu1"); time.sleep(.3)
-d = len(lu()); note("parle2"); parler("2"); note("fin2"); attendre(r"\[ENTENDU\]", 12, d); note("entendu2")
-attendre("C'est fermé|encore ouvert", 25, d); note("reponse2"); time.sleep(2); photo("p3"); fin_de_parole(12); note("tu2"); photo("p4"); time.sleep(1)
+for essai in "12":
+    d = len(lu()); note("parle2"); parler("2"); note("fin2")
+    if attendre(r"\[ENTENDU\]", 6, d): break
+note("entendu2"); attendre("C'est fermé|encore ouvert", 25, d); note("reponse2"); time.sleep(2); photo("p3"); fin_de_parole(12); note("tu2"); photo("p4"); time.sleep(1)
 film.stdin.write(b"q"); film.stdin.flush(); film.wait(60)
 subprocess.run([FF, "-y", "-loglevel", "error", "-i", "brut.mkv", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "film.mp4"], check=True)
 json.dump(reperes, open("reperes.json", "w")); print("taille", os.path.getsize("film.mp4"), psutil.virtual_memory().percent)
