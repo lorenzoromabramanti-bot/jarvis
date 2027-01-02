@@ -7,7 +7,7 @@
 
 # Bramio
 
-[English](README.en.md) · [Français](README.md) · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · **Português**
+[English](README.en.md) · [Français](README.md) · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · **Português** · [Русский](README.ru.md)
 
 Um assistente de voz para o computador. Ele escuta, responde e age na sua máquina: Home
 Assistant, e-mail, atualizações de software, VPN, abrir aplicativos, ler a tela.

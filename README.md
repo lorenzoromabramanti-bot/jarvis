@@ -7,7 +7,7 @@
 
 # Bramio
 
-[English](README.en.md) · **Français** · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
+[English](README.en.md) · **Français** · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md)
 
 Un assistant vocal gratuit pour PC Windows, en français. On lui parle, il répond, et il agit
 sur l'ordinateur.

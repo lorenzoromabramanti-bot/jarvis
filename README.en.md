@@ -7,7 +7,7 @@
 
 # Bramio
 
-**English** · [Français](README.md) · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
+**English** · [Français](README.md) · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md)
 
 > Bramio only speaks and understands **French** for now.
 
@@ -124,7 +124,7 @@ voice and with the quick bar.
 | **The HUD** | the full interface — home, email, calendar, security, settings |
 
 Closing the window does not stop it: it keeps running in the background, with an icon near
-the clock. To stop it: "quit jarvis", or the menu of that icon.
+the clock. To stop it: "quitter bramio" (in French), or the menu of that icon.
 
 ---
 

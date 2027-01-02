@@ -7,7 +7,7 @@
 
 # Bramio
 
-[English](README.en.md) · [Français](README.md) · **Español** · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
+[English](README.en.md) · [Français](README.md) · **Español** · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md)
 
 Un asistente de voz para el escritorio. Escucha, responde y actúa sobre tu ordenador: Home
 Assistant, correo, actualizaciones de software, VPN, abrir aplicaciones, leer la pantalla.
@@ -124,7 +124,7 @@ sigue funcionando por voz y con la barra rápida.
 | **El HUD** | la interfaz completa — casa, correo, agenda, seguridad, ajustes |
 
 Cerrar la ventana no lo detiene: sigue en segundo plano, con un icono junto al reloj. Para
-detenerlo: "salir de jarvis", o el menú de ese icono.
+detenerlo: "quitter bramio" (en francés), o el menú de ese icono.
 
 ---
 
