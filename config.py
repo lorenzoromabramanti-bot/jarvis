@@ -38,6 +38,7 @@ sans décision explicite.
 
 import os
 import platform
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -51,7 +52,7 @@ from pathlib import Path
 #
 # Un numéro de version n'est pas décoratif : sans lui, la vérification de
 # mise à jour n'a rien à comparer. Il doit monter à chaque publication.
-VERSION = "1.9.0"
+VERSION = "1.9.1"
 
 # La page ouverte au lancement, sauf « interface_page » dans jarvis_config.json (ou les réglages).
 PAGE_PAR_DEFAUT = "cartes.html"
@@ -216,7 +217,9 @@ def api_windows(nom_dll):
 # les réglages doit prendre effet sans redémarrer. Le cache sur mtime évite
 # de relire à chaque phrase prononcée.
 
-_NOM_DEFAUT = "Monsieur"
+# Sans prénom réglé, Bramio n'appelle personne « Monsieur » : ce caractère invisible marque la place
+# du nom, et sans_nom_vide() retire la virgule qui l'entoure au moment de parler.
+_NOM_DEFAUT = "\u2063"
 _nom_cache = (None, 0.0)
 
 
@@ -240,6 +243,14 @@ def nom_utilisateur():
         nom = _NOM_DEFAUT
     _nom_cache = (nom, mtime)
     return nom
+
+
+def sans_nom_vide(texte):
+    """« Je ferme Chrome, <pas de nom>. » -> « Je ferme Chrome. »"""
+    if _NOM_DEFAUT not in texte:
+        return texte
+    texte = re.sub(r"^\s*%s\s*[,.]?\s*(\w)" % _NOM_DEFAUT, lambda m: m[1].upper(), texte)
+    return re.sub(r",?\s*%s" % _NOM_DEFAUT, "", texte)
 
 
 def racine_inscriptible():

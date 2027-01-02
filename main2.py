@@ -105,7 +105,7 @@ if pygame is None:
     print("  -> Pour l'installer : pip install pygame --only-binary :all:")
 from dotenv import load_dotenv
 import agent_model_manager
-from config import PAGE_PAR_DEFAUT, VERSION, nom_utilisateur
+from config import _NOM_DEFAUT, PAGE_PAR_DEFAUT, VERSION, nom_utilisateur, sans_nom_vide
 
 _JARVIS_CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jarvis_config.json")
 
@@ -293,7 +293,8 @@ def _charger_user_name():
     # cache. Cette fonction relisait le JSON de son cote, avec un prenom
     # fige en valeur par defaut — c'est ce doublon qui laissait diverger le nom reel
     # et celui que Bramio prononcait.
-    return nom_utilisateur()
+    nom = nom_utilisateur()
+    return "l'utilisateur" if nom == _NOM_DEFAUT else nom  # ce nom-là va dans les consignes du modèle
 
 def _charger_user_age():
     import json as _j
@@ -898,6 +899,7 @@ async def parler(texte, memoire=True, apres=None, urgent=False):
     """
     global is_speaking, speak_volume, STOP_PARLER, _skip_pc_audio, historique
 
+    texte = sans_nom_vide(texte)
     # Dernier filet : un faux appel d'outil du modèle (pseudo-XML) ne part jamais à la voix ni au HUD (appels_outils.py).
     _propre = appels_outils.sans_appels(texte)
     if _propre != texte:
@@ -2509,7 +2511,8 @@ MODE_IRON_MAN = False
 _age_line = f"- Age : {USER_AGE} ans\n" if USER_AGE else ""
 CREATOR_INFO = (
     "INFORMATIONS SUR TON CREATEUR :\n"
-    f"- Prenom : {USER_NAME}\n"
+    + (f"- Prenom : {USER_NAME}\n" if USER_NAME != "l'utilisateur" else
+       "- Prenom : inconnu. Ne l'invente pas, et ne dis jamais « Monsieur » ni « Madame ».\n")
     + _age_line +
     "- Role : Ton createur\n"
     f"- Tu peux l appeler {USER_NAME} de temps en temps (pas a chaque phrase, comme un vrai pote), "
@@ -3166,7 +3169,7 @@ async def _briefing_demarrage(websocket):
 
         h = int(time.strftime("%H"))
         moment = "Bonsoir" if h >= 18 else ("Bon après-midi" if h >= 12 else "Bonjour")
-        parts = [f"{moment} {USER_NAME}. Voici votre briefing du jour."]
+        parts = [f"{moment} {nom_utilisateur()}. Voici votre briefing du jour."]
 
         # La journée au lycée, AVANT la météo : c'est la seule chose du
         # briefing qui change ce qu'on fait en sortant de chez soi. Un cours
@@ -4296,10 +4299,10 @@ async def ws_handler(websocket):
                         loop = asyncio.get_running_loop()
                         result = await loop.run_in_executor(None, run_connect)
                         if result.get("success"):
-                            asyncio.create_task(parler(f"{USER_NAME}, la connexion VPN vers le pays {country_code} a été établie avec succès."))
+                            asyncio.create_task(parler(f"{nom_utilisateur()}, la connexion VPN vers le pays {country_code} a été établie avec succès."))
                         else:
                             if result.get("error") != "Annulé par l'utilisateur.":
-                                asyncio.create_task(parler(f"Désolé {USER_NAME}, la connexion VPN a échoué. {result.get('error', '')}"))
+                                asyncio.create_task(parler(f"Désolé {nom_utilisateur()}, la connexion VPN a échoué. {result.get('error', '')}"))
                         try:
                             await websocket.send(json.dumps({"type": "vpn_connect_result", "result": result}))
                         except Exception:
@@ -4312,7 +4315,7 @@ async def ws_handler(websocket):
                         return vpn.disconnect()
                     loop = asyncio.get_running_loop()
                     result = await loop.run_in_executor(None, run_disconnect)
-                    asyncio.create_task(parler(f"{USER_NAME}, la connexion VPN a été coupée. Retour à la connexion standard."))
+                    asyncio.create_task(parler(f"{nom_utilisateur()}, la connexion VPN a été coupée. Retour à la connexion standard."))
                     await websocket.send(json.dumps({"type": "vpn_disconnect_result", "result": result}))
                 elif data.get("type") == "vpn_cancel":
                     import vpn
@@ -4320,7 +4323,7 @@ async def ws_handler(websocket):
                         vpn.cancel_connection()
                     loop = asyncio.get_running_loop()
                     await loop.run_in_executor(None, run_cancel)
-                    asyncio.create_task(parler(f"{USER_NAME}, la connexion VPN a été annulée."))
+                    asyncio.create_task(parler(f"{nom_utilisateur()}, la connexion VPN a été annulée."))
                     await websocket.send(json.dumps({"type": "vpn_cancel_result", "success": True}))
                 elif data.get("type") == "get_meteo":
                     # Meteo A LA DEMANDE. Jusqu'ici elle n'etait que POUSSEE
@@ -5195,7 +5198,7 @@ async def ws_handler(websocket):
 
                     # Update globals d'abord
                     global WAKE_WORD
-                    USER_NAME = config_data.get("user_name") or nom_utilisateur()
+                    USER_NAME = config_data.get("user_name") or _charger_user_name()
                     USER_AGE = config_data.get("user_age", "")
                     WAKE_WORD = config_data.get("wake_word", "bramio").lower().strip()
                     VILLE_PAR_DEFAUT = config_data.get("user_city", VILLE_PAR_DEFAUT)
@@ -5214,9 +5217,9 @@ async def ws_handler(websocket):
                         print(f"[AV LIVE] Protection antivirus en temps réel mise à jour : {AV_LIVE_PROTECTION_ENABLED}")
                         if av_changed:
                             if AV_LIVE_PROTECTION_ENABLED:
-                                asyncio.create_task(parler(f"{USER_NAME}, la protection antivirus en temps réel de ton PC est activée."))
+                                asyncio.create_task(parler(f"{nom_utilisateur()}, la protection antivirus en temps réel de ton PC est activée."))
                             else:
-                                asyncio.create_task(parler(f"{USER_NAME}, la protection antivirus en temps réel de ton PC est coupée."))
+                                asyncio.create_task(parler(f"{nom_utilisateur()}, la protection antivirus en temps réel de ton PC est coupée."))
 
                     # Diffuser la configuration mise à jour à tous les clients pour synchronisation
                     # asyncio.to_thread : voir la note sur get_settings ci-dessus.
@@ -6113,7 +6116,7 @@ def executer_action_pc(commande):
         ok = spotify_lancer_playlist(SPOTIFY_MUSIQUE_URI)
         if ok:
             return f"C'est parti, je lance ta playlist sur Spotify."
-        return f"Je n'ai pas réussi à ouvrir Spotify, {USER_NAME}."
+        return f"Je n'ai pas réussi à ouvrir Spotify, {nom_utilisateur()}."
 
     if "youtube" in cmd:
         recherche = cmd
@@ -6442,9 +6445,9 @@ _CITATIONS = [
 
 _PHONETIQUE = {
     'a': 'Alpha', 'b': 'Bravo', 'c': 'Charlie', 'd': 'Delta', 'e': 'Echo',
-    'f': 'Foxtrot', 'g': 'Golf', 'h': 'Hotel', 'i': 'India', 'j': f'{nom_utilisateur()}t',
+    'f': 'Foxtrot', 'g': 'Golf', 'h': 'Hotel', 'i': 'India', 'j': 'Juliett',
     'k': 'Kilo', 'l': 'Lima', 'm': 'Mike', 'n': 'November', 'o': 'Oscar',
-    'p': f'{nom_utilisateur()}', 'q': 'Quebec', 'r': 'Romeo', 's': 'Sierra', 't': 'Tango',
+    'p': 'Papa', 'q': 'Quebec', 'r': 'Romeo', 's': 'Sierra', 't': 'Tango',
     'u': 'Uniform', 'v': 'Victor', 'w': 'Whiskey', 'x': 'X-ray', 'y': 'Yankee',
     'z': 'Zulu',
 }
@@ -8165,7 +8168,7 @@ async def handle_image_result_global(result_img, prompt_fr):
         if CONNECTED_CLIENTS:
             await asyncio.gather(*[ws.send(json.dumps({"type": "hide_generation_loading"}))
                                    for ws in CONNECTED_CLIENTS], return_exceptions=True)
-        await parler(f"Désolé {USER_NAME}, je n'ai pas pu générer l'image. {err}")
+        await parler(f"Désolé {nom_utilisateur()}, je n'ai pas pu générer l'image. {err}")
 
 async def generer_image_xai(prompt: str, force_model: str = None) -> dict:
     """
@@ -8683,7 +8686,7 @@ async def resoudre_commandes_locales(texte):
             return _analyse
         except Exception as _e:
             print(f"[VISION] Erreur capture+analyse : {_e}")
-            return f"J'ai pris la capture d'ecran {USER_NAME}, mais je n'ai pas pu l'analyser : {_e}"
+            return f"J'ai pris la capture d'ecran {nom_utilisateur()}, mais je n'ai pas pu l'analyser : {_e}"
 
 
 
@@ -8790,7 +8793,7 @@ async def resoudre_commandes_locales(texte):
             return f"OK, {USER_AGE} ans, je retiens."
         else:
             _age_temp = ""
-            return f"Pas de problème {USER_NAME}, je n'enregistre rien."
+            return f"Pas de problème {nom_utilisateur()}, je n'enregistre rien."
 
     if attente_age:
         attente_age = False
@@ -8825,17 +8828,18 @@ async def resoudre_commandes_locales(texte):
                 except Exception:
                     pass
 
-            # 2. Fermer Chrome / Edge / etc. pour couper YouTube ou la musique externe
-            for proc in (_nav_nommes or ["chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "brave.exe"]):
-                try:
-                    await executer_commande(["taskkill", "/IM", proc])
-                except Exception as e:
-                    print(f"[BROWSER] Erreur de fermeture douce de {proc} : {e}")
-
-            if _nav_nommes:
-                _noms_nav = {"chrome.exe": "Chrome", "msedge.exe": "Edge", "firefox.exe": "Firefox", "opera.exe": "Opera", "brave.exe": "Brave"}
-                return f"Je ferme {' et '.join(_noms_nav[p] for p in _nav_nommes)}, {nom_utilisateur()}."
-            return f"Je ferme le navigateur et j'arrête la musique, {nom_utilisateur()}."
+            # 2. Chrome, Edge... : tous les onglets partiraient avec, donc on demande avant.
+            if os.name != "nt":
+                return "Je ne sais fermer un navigateur que sous Windows."
+            from tools import pc_controle
+            global ATTENTE_CONFIRMATION_ACTION
+            _a_fermer = [e for e in await asyncio.to_thread(pc_controle.navigateurs_ouverts) if not _nav_nommes or e in _nav_nommes]
+            if not _a_fermer:
+                return f"{' et '.join(pc_controle.NAVIGATEURS[e] for e in _nav_nommes)} n'est pas ouvert." if _nav_nommes else "C'est arrêté."
+            _question = pc_controle.question_fermer(_a_fermer)
+            ATTENTE_CONFIRMATION_ACTION = {"libelle": _question, "ts": _maintenant(),
+                                           "executer": lambda: pc_controle.fermer_navigateurs(_a_fermer)}
+            return _question
 
             query = None
             for kw in ["ouvre le navigateur sur", "ouvre le navigateur pour", "lance le navigateur sur", "cherche sur le navigateur", "ouvre le navigateur", "lance le navigateur", "ouvre navigateur", "lance navigateur"]:
@@ -9227,7 +9231,7 @@ async def resoudre_commandes_locales(texte):
                     lancer_tache_arriere_plan(fetch_and_broadcast_lyrics(title))
                 return f"C'est parti, je lance {recherche} sur YouTube."
             else:
-                return f"Désolé {USER_NAME}, je n'ai pas trouvé de vidéo pour cette recherche sur YouTube."
+                return f"Désolé {nom_utilisateur()}, je n'ai pas trouvé de vidéo pour cette recherche sur YouTube."
         else:
             url = YOUTUBE_MUSIQUE_URL or "https://www.youtube.com/watch?v=Cr8K88UcO0s"
             _ouvrir_url(url, new=2)
@@ -9250,7 +9254,7 @@ async def resoudre_commandes_locales(texte):
                     ok = spotify_lancer_playlist(lien)
                     if ok:
                         return f"C'est parti, je lance ta playlist Spotify."
-                    return f"Je n'ai pas réussi à ouvrir Spotify, {USER_NAME}."
+                    return f"Je n'ai pas réussi à ouvrir Spotify, {nom_utilisateur()}."
                 else:
                     _ouvrir_url(lien, new=2)
                     return f"C'est parti, j'ouvre ta playlist Spotify."
@@ -9272,7 +9276,7 @@ async def resoudre_commandes_locales(texte):
         ok = spotify_lancer_playlist(SPOTIFY_MUSIQUE_URI)
         if ok:
             return f"C'est parti, je lance ta playlist sur Spotify."
-        return f"Je n'ai pas réussi à ouvrir Spotify, {USER_NAME}."
+        return f"Je n'ai pas réussi à ouvrir Spotify, {nom_utilisateur()}."
 
     if any(k in t for k in ["ouvre spotify", "lance spotify", "démarre spotify"]):
         return await spotify_ouvrir()
@@ -9283,7 +9287,7 @@ async def resoudre_commandes_locales(texte):
                 msg = json.dumps({"action": "uninstaller_open"})
                 await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
             lancer_tache_arriere_plan(_dispatch_uninstaller())
-        return f"Très bien {USER_NAME}, j'ouvre la console du désinstallateur de programmes."
+        return f"Très bien {nom_utilisateur()}, j'ouvre la console du désinstallateur de programmes."
 
     if any(k in t for k in ["mets en pause", "stop la musique", "arrête la musique"]):
         return await spotify_stop()
@@ -10112,7 +10116,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                 await parler(_texte_musique)
             except Exception as e:
                 print(f"[JARVIS_MUSIC] Erreur : {e}")
-                await parler(f"Désolé {USER_NAME}, je n'ai pas réussi à composer ce {_label}.")
+                await parler(f"Désolé {nom_utilisateur()}, je n'ai pas réussi à composer ce {_label}.")
         else:
             await parler("OK, je compose et je te chante ça...")
             success = await generer_et_chanter_musique("chanson sur " + texte_utilisateur)
@@ -10467,9 +10471,9 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
             return
         except Exception as _e_music:
             print(f"[JARVIS_MUSIC] Erreur : {_e_music}")
-            await parler(f"Désolé {USER_NAME}, je n'ai pas réussi à composer ce {_label}. Je repasse en mode standard.")
+            await parler(f"Désolé {nom_utilisateur()}, je n'ai pas réussi à composer ce {_label}. Je repasse en mode standard.")
     elif _genre_detecte and not _JARVIS_MUSIC_OK:
-        await parler(f"Désolé {USER_NAME}, le module musical multi-genres n'est pas disponible. Vérifiez que jarvis_music.py est bien présent.")
+        await parler(f"Désolé {nom_utilisateur()}, le module musical multi-genres n'est pas disponible. Vérifiez que jarvis_music.py est bien présent.")
         return
     # ── FIN COMMANDES MUSIQUE MULTI-GENRES ───────────────────────────────────
 
@@ -10605,6 +10609,10 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
             return
     if not reponse and _TOOLS_OK and not _demande_longue_tapee:
         reponse = await tools.resoudre_async(texte_utilisateur, jusqua=9)
+        from tools import pc_controle as _pc
+        if _pc.proposition:  # « Je ferme Chrome, avec tous ses onglets ? » : le « oui » qui suit le ferme
+            _exes, _pc.proposition = _pc.proposition, None
+            ATTENTE_CONFIRMATION_ACTION = {"libelle": reponse, "ts": _maintenant(), "executer": lambda: _pc.fermer_navigateurs(_exes)}
     if not reponse and not _demande_longue_tapee:
         reponse = await resoudre_commandes_locales(texte_utilisateur)
     # registre tools/ : infos_systeme(20)
@@ -10712,7 +10720,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
             msg = json.dumps({"type": "open_webcam", "fullscreen": False})
             if CONNECTED_CLIENTS:
                 await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-            reponse = f"J'ai remis le retour caméra en petit format, {USER_NAME}."
+            reponse = f"J'ai remis le retour caméra en petit format, {nom_utilisateur()}."
         elif any(kw in t for kw in ["active la caméra", "active la camera", "active la webcam", "ouvre la caméra", "ouvre la camera", "ouvre la webcam", "lance la caméra", "lance la camera", "lance la webcam"]):
             msg = json.dumps({"type": "open_webcam", "fullscreen": False})
             if CONNECTED_CLIENTS:
@@ -10722,7 +10730,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
             msg = json.dumps({"type": "close_webcam"})
             if CONNECTED_CLIENTS:
                 await asyncio.gather(*[ws.send(msg) for ws in CONNECTED_CLIENTS], return_exceptions=True)
-            reponse = f"J'ai désactivé le retour de la caméra, {USER_NAME}."
+            reponse = f"J'ai désactivé le retour de la caméra, {nom_utilisateur()}."
         elif any(keyword in t for keyword in camera_keywords):
             reponse = await jarvis_vision_camera(texte_utilisateur)
 
@@ -11587,7 +11595,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                 if not prompt_fr:
                     await parler("J'ai pas compris quelle vidéo tu veux.")
                 elif not grok_client:
-                    await parler(f"Désolé {USER_NAME}, le client xAI n'est pas configuré. La génération vidéo nécessite une clé xAI.")
+                    await parler(f"Désolé {nom_utilisateur()}, le client xAI n'est pas configuré. La génération vidéo nécessite une clé xAI.")
                 else:
                     await parler("Je génère ta vidéo avec xAI, ça peut prendre une ou deux minutes.")
 
@@ -11605,7 +11613,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                             try:
                                 await asyncio.gather(*[ws.send(json.dumps({"type": "hide_generation_loading"})) for ws in CONNECTED_CLIENTS], return_exceptions=True)
                             except: pass
-                        await parler(f"Désolé {USER_NAME}, la génération vidéo a échoué : {result_vid['error'][:80]}")
+                        await parler(f"Désolé {nom_utilisateur()}, la génération vidéo a échoué : {result_vid['error'][:80]}")
                     else:
                         source = result_vid.get('source', 'xAI')
                         msg_json = json.dumps({
@@ -11621,7 +11629,7 @@ async def traiter_reponse_ia(texte_utilisateur, mobile_ws=None, target_pc=False,
                                 await asyncio.gather(*[ws.send(msg_json) for ws in CONNECTED_CLIENTS], return_exceptions=True)
                             except Exception as _e:
                                 print(f"[ERREUR WS] Broadcast vidéo: {_e}")
-                        await parler(f"Voilà {USER_NAME} ! La vidéo a été générée par {source}, elle s'affiche à l'écran et est automatiquement sauvegardée dans mon dossier d'installation.")
+                        await parler(f"Voilà {nom_utilisateur()} ! La vidéo a été générée par {source}, elle s'affiche à l'écran et est automatiquement sauvegardée dans mon dossier d'installation.")
 
             elif action == "recherche_images":
                 query = data.get("query", "")
@@ -11828,6 +11836,11 @@ def motif_eveil():
     """Le mot d'éveil. « Bramio » et « Jarvis » (l'ancien nom) se valent ; un mot choisi à la main reste seul."""
     mots = ("bramio", "jarvis") if WAKE_WORD in ("bramio", "jarvis") else (WAKE_WORD,)
     return re.compile(r"\b(?:" + "|".join(map(re.escape, mots)) + r")\b")
+
+
+def nom_entendu(texte):
+    """Son nom, même déformé par la reconnaissance vocale (oreille.py) ; un mot d'éveil choisi à la main reste seul."""
+    return oreille.nom_entendu(texte) if WAKE_WORD in ("bramio", "jarvis") else texte
 
 
 def nettoyer_commande(texte):
@@ -12309,7 +12322,7 @@ async def boucle_antivirus_live():
                                                 asyncio.ensure_future(asyncio.gather(*[ws.send(json.dumps(msg)) for ws in CONNECTED_CLIENTS], return_exceptions=True))
 
                                             # Notification vocale
-                                            asyncio.create_task(parler(f"Alerte sécurité, {USER_NAME}. J'ai détecté et neutralisé une menace en temps réel : {file}. Le fichier suspect a été placé en quarantaine."))
+                                            asyncio.create_task(parler(f"Alerte sécurité, {nom_utilisateur()}. J'ai détecté et neutralisé une menace en temps réel : {file}. Le fichier suspect a été placé en quarantaine."))
                                 except OSError:
                                     pass
                     except Exception as e:
@@ -12372,7 +12385,7 @@ async def boucle_antivirus_live():
                             if CONNECTED_CLIENTS:
                                 asyncio.ensure_future(asyncio.gather(*[ws.send(json.dumps(msg)) for ws in CONNECTED_CLIENTS], return_exceptions=True))
 
-                            asyncio.create_task(parler(f"Sécurité système, {USER_NAME}. J'ai intercepté et arrêté un processus suspect actif : {name}."))
+                            asyncio.create_task(parler(f"Sécurité système, {nom_utilisateur()}. J'ai intercepté et arrêté un processus suspect actif : {name}."))
                     except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
                         pass
 
@@ -12487,6 +12500,16 @@ def detecter_microphone() -> int | None:
     _sauvegarder_config({"mic_device_index": None})
     return None
 
+def _fermer_micro(mic):
+    """Ferme le flux gardé ouvert entre deux écoutes ; ne fait rien s'il l'est déjà."""
+    if getattr(mic, "stream", None) is not None:
+        try:
+            mic.__exit__(None, None, None)
+        except Exception as e:
+            print(f"[MIC] Fermeture : {e!r}")
+            mic.stream = None
+
+
 def ecouter():
     global is_listening, jarvis_actif, dernier_message, STOP_PARLER, is_speaking, MIC_NEED_RELOAD
 
@@ -12536,16 +12559,19 @@ def ecouter():
         try:
             # Bramio EN TRAIN DE PARLER — pause silencieuse pour éviter le larsen/feedback
             if is_speaking:
+                _fermer_micro(mic)
                 time.sleep(0.2)
                 continue
 
             # MICRO COUPÉ — pause silencieuse
             if MIC_MUTED:
+                _fermer_micro(mic)
                 time.sleep(0.3)
                 continue
 
             # CHANGEMENT DE MICRO demandé depuis les paramètres
             if MIC_NEED_RELOAD:
+                _fermer_micro(mic)
                 MIC_NEED_RELOAD = False
                 _forced = MIC_FORCED_INDEX
                 MIC_FORCED_INDEX = None
@@ -12616,22 +12642,29 @@ def ecouter():
                     send_web_broadcast_sync({"action": "set_state", "state": "thinking"})
             if texte is None:
                 try:
-                    with mic as source:
-                        is_listening = True
-                        state = "active" if jarvis_actif else "listening"
-                        send_web_broadcast_sync({"action": "set_state", "state": state})
-                        if jarvis_actif:
-                            send_web_broadcast_sync({"action": "user_listening"})
+                    # Le micro reste ouvert d'une écoute à l'autre : le rouvrir toutes les 2 s rendait sourd un instant, et
+                    # « Bramio, pourquoi mon PC rame » arrivait en « pc rame ».
+                    if mic.stream is None:
+                        mic.__enter__()
+                    is_listening = True
+                    state = "active" if jarvis_actif else "listening"
+                    send_web_broadcast_sync({"action": "set_state", "state": state})
+                    if jarvis_actif:
+                        send_web_broadcast_sync({"action": "user_listening"})
 
-                        audio = r.listen(source, timeout=2, phrase_time_limit=15)
+                    # Un « oui » dure 0,2 s, et speech_recognition jette tout ce qui dure moins de 0,3 s : on l'accepte quand
+                    # Bramio vient de parler. Le reste du temps, 0,3 s évite d'envoyer chaque clic de souris à Google.
+                    r.phrase_threshold = 0.1 if jarvis_actif else 0.3
+                    audio = r.listen(mic, timeout=2, phrase_time_limit=15)
 
-                        is_listening = False
-                        send_web_broadcast_sync({"action": "set_state", "state": "thinking"})
+                    is_listening = False
+                    send_web_broadcast_sync({"action": "set_state", "state": "thinking"})
                 except sr.WaitTimeoutError:
                     is_listening = False
                     raise  # Re-lever pour le gestionnaire WaitTimeoutError existant
                 except (OSError, AttributeError, ValueError) as _mic_hw_err:
                     is_listening = False
+                    _fermer_micro(mic)
                     _err_str = str(_mic_hw_err)
                     if any(k in _err_str for k in ["Invalid input device", "No Default Input", "unanticipated", "[Errno"]):
                         print(f"[MIC] ⚠ Périphérique audio invalide/perdu ({_mic_hw_err}) — rechargement demandé")
@@ -12686,13 +12719,15 @@ def ecouter():
                     # en chargement, désactivée (« oreille »: « google ») ou pendant une partie.
                     # Google d'abord (meilleur sur ce micro, mesuré le 23/10) ; sans Internet, Parakeet (oreille.py).
                     try:
-                        texte = r.recognize_google(audio, language="fr-FR")
+                        texte = oreille.choisir_phrase(r.recognize_google(audio, language="fr-FR", show_all=True))
+                        if not texte:
+                            raise sr.UnknownValueError()
                     except sr.RequestError:
                         texte = oreille.transcrire(raw_data)
                         if texte is None:
                             raise
                     texte = texte.lower().strip()
-            texte = texte.lower().strip()
+            texte = nom_entendu(texte.lower().strip())
 
             if not texte:
                 send_web_broadcast_sync({"action": "set_state", "state": "idle"})
@@ -12726,6 +12761,7 @@ def ecouter():
                 wake_word_detected = True
 
             if wake_word_detected or jarvis_actif:
+                _fermer_micro(mic)  # il va parler : rien de sa propre voix ne doit rester dans le tampon
                 # Envoi de la transcription de l'utilisateur au frontend
                 send_web_broadcast_sync({"action": "user_speech", "text": texte})
 
@@ -12767,6 +12803,7 @@ def ecouter():
             pass
         except OSError as e:
             # Micro débranché ou périphérique perdu — on tente de le relancer
+            _fermer_micro(mic)
             print(f"[MIC] ⚠ Périphérique audio perdu ({e}). Tentative de récupération…")
             time.sleep(2)
             try:
@@ -12974,17 +13011,17 @@ def start_ia():
     if voix_choisie == "gemini_fenrir":
         import random
         greetings = [
-            f"Bonjour {USER_NAME}, comment vas-tu aujourd'hui ?",
-            f"Bonjour {USER_NAME}, j'espère que tu as passé une bonne nuit. Que faisons-nous aujourd'hui ?",
-            f"Bonjour {USER_NAME}. Ravi de te retrouver. J'espère que tout se passe bien pour toi.",
-            f"Bonjour {USER_NAME}. Protocoles opérationnels. Je suis prêt à t'assister pour cette journée.",
-            f"Salut {USER_NAME} ! Prêt pour une nouvelle session de travail ?",
-            f"Bonjour {USER_NAME}. Content de te revoir. J'espère que tout va pour le mieux aujourd'hui !",
-            f"Bonjour {USER_NAME}. Je suis en ligne. Comment puis-je t'aider en ce moment ?"
+            f"Bonjour {nom_utilisateur()}, comment vas-tu aujourd'hui ?",
+            f"Bonjour {nom_utilisateur()}, j'espère que tu as passé une bonne nuit. Que faisons-nous aujourd'hui ?",
+            f"Bonjour {nom_utilisateur()}. Ravi de te retrouver. J'espère que tout se passe bien pour toi.",
+            f"Bonjour {nom_utilisateur()}. Protocoles opérationnels. Je suis prêt à t'assister pour cette journée.",
+            f"Salut {nom_utilisateur()} ! Prêt pour une nouvelle session de travail ?",
+            f"Bonjour {nom_utilisateur()}. Content de te revoir. J'espère que tout va pour le mieux aujourd'hui !",
+            f"Bonjour {nom_utilisateur()}. Je suis en ligne. Comment puis-je t'aider en ce moment ?"
         ]
         startup_msg = random.choice(greetings)
     else:
-        startup_msg = f"Bonjour, {USER_NAME}"
+        startup_msg = f"Bonjour, {nom_utilisateur()}"
 
     loop.run_until_complete(parler(startup_msg))
     loop.close()

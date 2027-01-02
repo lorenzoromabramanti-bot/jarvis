@@ -306,6 +306,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
     <p class="cmd entre" data-delay="100"><span class="p">$</span> git log --author="JARVIS &lt;jarvis@local&gt;" --oneline<span class="caret">▌</span></p>
     <h1 class="titre entre" data-delay="250">git log<span class="suite">— l'histoire de Bramio</span></h1>
     <p class="intro entre" data-delay="500">Ce qui suit est le vrai journal git de ce dépôt — cinq commits, texte non retouché, auteur <b>JARVIS &lt;jarvis@local&gt;</b>. Ceci n'est pas une page à son sujet ; c'est une lecture de ce qu'il a déjà écrit. Plus bas, les versions publiées depuis, résumées après coup.</p>
+    <p class="intro entre" data-delay="600">Le projet s'appelait JARVIS jusqu'à la 1.8. Il est toujours actif : <a href="#version-1-9-0">aller à la dernière version racontée</a>.</p>
     <dl class="stats entre" data-delay="650">
       <div><dt>période</dt><dd>12–13 août 2026</dd></div>
       <div><dt>commits</dt><dd>5</dd></div>
@@ -346,7 +347,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
     <div class="commit-body">
       <p>ha_config.py déclarait 64 entités home assistant codées en dur, toutes absentes de l'installation réelle. Home Assistant connaît déjà le nom de chaque appareil (« Climatiseur Chambre », « TV Salon », « Lumière Cuisine ») — ce sont déjà les mots qu'on emploie à voix haute. ha_resolution.py les lit en direct au lieu d'une table.</p>
       <p>Principe : « NE JAMAIS DEVINER » — se tromper d'appareil est pire que ne rien faire ; deux candidats proches renvoient une ambiguïté, l'appelant doit préciser.</p>
-      <p>Résultat mesuré : 9 phrases sur 10 résolues correctement, la dixième ambiguë à juste titre (trois amplificateurs distincts dans la maison).</p>
+      <p>Résultat mesuré : 9 phrases sur 10 résolues correctement, la dixième ambiguë à juste titre (plusieurs appareils du même nom).</p>
     </div>
 
     <div class="tool" id="haTool">

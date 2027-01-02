@@ -26,9 +26,12 @@ d'elle-même ; Bramio la relance après.
 Côté Bramio, seul le client ci-dessous est importé (urllib seulement, aucune DLL).
 """
 import collections
+import functools
+import importlib.util
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
@@ -82,6 +85,22 @@ def jeu_en_cours():
             return bool(json.load(f).get("jeu"))
     except (OSError, ValueError, AttributeError):
         return False
+
+
+# Google ne connaît pas « Bramio » : mesuré avec 8 voix de synthèse, il écrit tout ceci, jamais Bramio.
+NOM_DEFORME = re.compile(r"^(?:(?:ok|dis|h[eé]|eh|salut)\W+)?(?:bra(?:mio|m(?:m?[oe]|i|ie|ia|iot|iau|eaux?)?|gg?io|ni[oe]?|ny|vio|sio|dio)"
+                         r"|brah?s? mi-?(?:o|au|aou)|bremi|dram[ié]|drani|granions?|gragon)\b", re.I)
+
+
+def nom_entendu(texte):
+    """« braggio pourquoi mon pc rame » -> « bramio pourquoi mon pc rame ». En tête de phrase seulement."""
+    return NOM_DEFORME.sub("bramio", texte)
+
+
+def choisir_phrase(resultat):
+    """La phrase à garder parmi celles de Google (show_all=True) : la première qui commence par le nom, sinon la première ; "" sans rien."""
+    phrases = [a.get("transcript", "") for a in (resultat.get("alternative", []) if isinstance(resultat, dict) else [])]
+    return next((p for p in phrases if NOM_DEFORME.match(p)), phrases[0] if phrases else "")
 
 
 def est_coupure_seule(texte):
@@ -204,9 +223,15 @@ class Decoupeur:
 
 # ── Client (dans Bramio) ─────────────────────────────────────────────────
 
+@functools.lru_cache(maxsize=1)
+def installee():
+    """Les paquets de requirements-voix.txt, facultatifs, sont là."""
+    return all(importlib.util.find_spec(p) for p in ("torch", "silero_vad"))
+
+
 def demarrer(lancer=subprocess.Popen):
     """Lance le serveur en arrière-plan, au plus une fois toutes les RELANCE secondes."""
-    if time.time() - _etat["lancement"] < RELANCE:
+    if not installee() or time.time() - _etat["lancement"] < RELANCE:
         return
     _etat["lancement"] = time.time()
     python = os.path.join(ICI, "venv", "Scripts", "pythonw.exe")
@@ -218,6 +243,14 @@ def demarrer(lancer=subprocess.Popen):
 
 
 def _requete(chemin, corps=None, delai=1.0):
+    # Windows met 2 s à refuser une connexion à un serveur absent : à chaque tour d'écoute, Bramio était sourd 2 s sur 4.
+    if not installee() or time.time() < _etat.get("absente", 0):
+        raise ConnectionRefusedError("oreille absente")
+    try:
+        socket.create_connection(("127.0.0.1", PORT), timeout=0.2).close()
+    except OSError:
+        _etat["absente"] = time.time() + 5
+        raise
     donnees = None if corps is None else (corps if isinstance(corps, bytes) else json.dumps(corps).encode())
     req = urllib.request.Request(URL + chemin, donnees, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=delai) as r:
@@ -425,7 +458,7 @@ def servir():
         x = np.frombuffer(pcm, dtype=np.int16).astype(np.float32)
         x = (x / max(1.0, float(np.abs(x).max())) * 0.9 * 32767).astype(np.int16).tobytes()
         try:
-            return sr.Recognizer().recognize_google(sr.AudioData(x, 16000, 2), language="fr-FR")
+            return choisir_phrase(sr.Recognizer().recognize_google(sr.AudioData(x, 16000, 2), language="fr-FR", show_all=True))
         except sr.UnknownValueError:
             return ""
         except Exception:

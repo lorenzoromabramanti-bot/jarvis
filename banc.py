@@ -1,4 +1,4 @@
-"""Banc d'essai de Bramio : lance tous les _test_*.py et dit ce qui a change depuis le passage precedent.
+"""Banc d'essai de Bramio : lance tous les tests/_test_*.py et dit ce qui a change depuis le passage precedent.
 
     venv/Scripts/python.exe banc.py            -> tous les tests, resume, comparaison avec banc-dernier.json
     venv/Scripts/python.exe banc.py calcul     -> seulement les tests dont le nom contient « calcul »
@@ -26,7 +26,7 @@ def env_test():
     tests tombent alors avec « empty ident name (for <>) not allowed ». On
     comble chaque variable manquante, sans écraser une identité déjà fournie.
     """
-    env = {**os.environ, "PYTHONUTF8": "1"}
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": str(ICI)}  # les tests importent les modules de la racine
     for var, valeur in (("GIT_AUTHOR_NAME", "jarvis-baseline"),
                         ("GIT_AUTHOR_EMAIL", "jarvis@local"),
                         ("GIT_COMMITTER_NAME", "jarvis-baseline"),
@@ -39,7 +39,7 @@ def env_test():
 def lancer(test):
     t0 = time.time()
     try:
-        r = subprocess.run([str(PYTHON), test.name], cwd=ICI, capture_output=True, text=True, timeout=180,
+        r = subprocess.run([str(PYTHON), str(test)], cwd=ICI, capture_output=True, text=True, timeout=180,
                            encoding="utf-8", errors="replace", env=env_test(),
                            stdin=subprocess.DEVNULL)
         ok, sortie = r.returncode == 0, (r.stdout + r.stderr).strip()
@@ -59,7 +59,7 @@ def comparer(avant, apres):
 
 def main():
     filtre = sys.argv[1] if len(sys.argv) > 1 else ""
-    tests = sorted(p for p in ICI.glob("_test_*.py") if filtre in p.name)
+    tests = sorted(p for p in (ICI / "tests").glob("_test_*.py") if filtre in p.name)
     t0 = time.time()
     # Un test a la fois : en parallele, les tests de delegation (voix, WebSocket) se genent (08/10/2026).
     apres = dict(map(lancer, tests))

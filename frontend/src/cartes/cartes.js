@@ -18,8 +18,9 @@ const orbe = { obj: shape('orb'), gone: 1, de: 1, vers: 0, t0: 0, ms: 900, vue: 
 let active = null; let vieille = null; let enRoute = null; let reflexion = 0; let image = 0; let avant = 0;
 const reveiller = () => { if (!image && !document.hidden) image = requestAnimationFrame(dessiner); };
 const bougerOrbe = (vers, ms) => { Object.assign(orbe, { de: orbe.gone, vers, ms, t0: performance.now(), vue: true }); reveiller(); };
-function dessiner(t) {
-  image = 0;
+function dessiner() {
+  // Pas l'heure donnée par requestAnimationFrame : dans une iframe elle retarde du temps mis à la charger, et les cartes restaient vides.
+  const t = performance.now(); image = 0;
   const dt = min(50, max(0, t - avant)); const fixe = calm.matches; avant = t;
   if (orbe.vue) {
     const k = fixe ? 1 : min(1, max(0, (t - orbe.t0) / orbe.ms));
@@ -412,6 +413,7 @@ async function montrer(c, remplace = false) {
   $('#live').textContent = c.el.querySelector('.txt').innerText; reveiller();
 }
 function recommencer() {
+  peinture = 0;
   if (quiz) { quiz = null; poster('stop révision').catch(() => {}); }      // sinon Bramio prendrait la suite pour des réponses
   run += 1; reflexion = 0; clearTimeout(tropLong); enRoute?.el.remove(); enRoute = null;
   partir(vieille); partir(active); vieille = active = null;
@@ -532,7 +534,8 @@ function mesurer() {
   const v = window.visualViewport; const h = v ? v.height : innerHeight;
   if (innerWidth !== large) { large = innerWidth; haut = 0; }
   haut = max(haut, h);
-  const clavier = document.activeElement === input && h < haut - 120;
+  // Clavier à l'écran : au doigt seulement. Sur un PC, rétrécir la fenêtre coupait le haut de la carte.
+  const clavier = matchMedia('(pointer:coarse)').matches && document.activeElement === input && h < haut - 120;
   app.classList.toggle('kb', clavier);
   app.style.setProperty('--vh', `${h}px`); app.style.top = `${v ? v.offsetTop : 0}px`;
   const place = deck.clientHeight;

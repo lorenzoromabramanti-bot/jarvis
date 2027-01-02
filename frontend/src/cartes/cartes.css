@@ -37,7 +37,7 @@ h1,#home p,#sug{transition:opacity .45s ease-out}
 .long .big{font-weight:400;letter-spacing:0;line-height:1.42;text-wrap:pretty}
 .old .txt:has(+.acts:not(:empty)){transform:translateY(38px)}
 .big{font-weight:700;font-size:min(var(--fs,64px),calc(var(--H)*.17));white-space:pre-line;overflow-wrap:anywhere;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;text-wrap:balance}
-.sub{margin-top:8px;font-size:13px;opacity:.78}
+.sub{margin-top:8px;font-size:14px;opacity:.88}
 .acts{position:relative;display:flex;justify-content:flex-end;gap:6px;height:48px;margin:4px -10px 0;transition:opacity .3s}
 .old .acts{opacity:0}
 .acts:empty{height:16px;margin:0}
@@ -99,8 +99,8 @@ form:has(input:focus){box-shadow:inset 0 0 0 1px #3a3a3a}
 
 #under{position:relative;flex:none;min-height:90px;margin-top:2px}
 #sug{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;column-gap:4px;padding:0 8px}
-#sug button{height:44px;padding:0 8px;font-size:13px;color:#949494;white-space:nowrap}
-#again{position:absolute;left:50%;top:0;height:44px;padding:0 16px;transform:translateX(-50%);font-size:13px;color:#949494;opacity:0;visibility:hidden;transition:opacity .4s .3s}
+#sug button{height:44px;padding:0 8px;font-size:14px;color:#b4b4b4;white-space:nowrap}
+#again{position:absolute;left:50%;top:0;height:44px;padding:0 16px;transform:translateX(-50%);font-size:14px;color:#b4b4b4;opacity:0;visibility:hidden;transition:opacity .4s .3s}
 .talk #again{opacity:1;visibility:visible}
 .talk h1,.talk #home p,.talk #sug{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 #etat{flex:none;min-height:18px;text-align:center;font-size:12px;color:#949494;font-variant-numeric:tabular-nums}

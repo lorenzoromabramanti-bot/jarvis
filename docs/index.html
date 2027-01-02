@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bramio, a free voice assistant for your PC</title>
+<title>Bramio, un assistant vocal gratuit pour PC</title>
 <link rel="icon" type="image/svg+xml" href="images/logo-bramio-icone.svg">
 <link rel="apple-touch-icon" href="images/icone-180.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Bramio">
-<meta name="description" content="Bramio is a free desktop voice assistant that answers, acts on your computer, and says so when it doesn't know.">
+<meta name="description" content="Bramio est un assistant vocal gratuit pour PC : il répond, agit sur l'ordinateur, et le dit quand il ne sait pas.">
 <meta property="og:title" content="Bramio">
-<meta property="og:description" content="A free desktop voice assistant that answers, acts, and says so when it doesn't know.">
+<meta property="og:description" content="Un assistant vocal gratuit pour PC : il répond, il agit, et le dit quand il ne sait pas.">
 <meta property="og:image" content="https://lorenzoromabramanti-bot.github.io/bramio/images/banniere.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
@@ -23,12 +23,12 @@
 <header>
   <a class="marque" href="#haut">BRAMIO</a>
   <nav>
-    <a href="#demo" data-i18n="nav_demo">Try it</a>
-    <a href="#installer" data-i18n="nav_installer">Install</a>
-    <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    <a href="#demo" data-i18n="nav_demo">Essayer</a>
+    <a href="#installer" data-i18n="nav_installer">Installer</a>
+    <a href="#faq" data-i18n="nav_faq">Questions</a>
     <a href="https://github.com/lorenzoromabramanti-bot/bramio">GitHub</a>
   </nav>
-  <select id="langue" aria-label="Language">
+  <select id="langue" aria-label="Langue / Language">
     <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
     <option value="zh">中文</option><option value="hi">हिन्दी</option><option value="pt">Português</option>
   </select>
@@ -39,117 +39,117 @@
     <section class="carte accueil" data-fond="noir">
       <h1>BRAMIO</h1>
       <div class="bas">
-        <p data-i18n="hero_p">Say “Bramio”. It answers, acts on your computer and your home, and when it doesn't know, it says so.</p>
+        <p data-i18n="hero_p">Dites « Bramio ». Il répond, agit sur votre ordinateur et votre maison, et quand il ne sait pas, il le dit.</p>
         <div>
           <div class="actions">
-            <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest" data-i18n="download">Download for Windows</a>
-            <a class="btn vide" href="#demo" data-i18n="essayer">Try the demo</a>
+            <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest/download/Installer-Bramio.exe" data-exe data-i18n="download">Télécharger pour Windows</a>
+            <a class="btn vide" href="#demo" data-i18n="essayer">Essayer la démo</a>
           </div>
-          <small data-i18n="hero_note">Free · code public on GitHub · Windows 10/11, Linux</small>
+          <small data-i18n="hero_note">Gratuit. Windows 10/11. Installez d'abord Python 3.12 et Node.js.</small>
         </div>
       </div>
     </section>
     <section class="carte" data-fond="bougie">
       <div class="texte">
-        <p class="dialogue" lang="fr"><button type="button" class="demande" data-lumiere="bougie" aria-pressed="false">Minuteur 7 minutes</button><span class="reponse" id="compte">6:58</span></p>
-        <h2 data-i18n="c1_t">Answers fast</h2>
-        <p data-i18n="c1_p">Time, maths, conversions, your machine: local tools answer in 2 to 6 milliseconds, with no model at all.</p>
+        <p class="dialogue" lang="fr"><button type="button" class="demande" data-lumiere="bougie">Minuteur 7 minutes</button><span class="reponse" id="compte" role="timer">7:00</span></p>
+        <h2 data-i18n="c1_t">Il répond vite</h2>
+        <p data-i18n="c1_p">Heure, calculs, conversions, état du PC : des outils locaux répondent seuls, en quelques millisecondes. Pour une vraie conversation, il lui faut un modèle.</p>
       </div>
     </section>
     <section class="carte" data-fond="ampoule">
       <div class="texte">
         <p class="dialogue" lang="fr"><button type="button" class="demande" data-lumiere="ampoule" aria-pressed="false">Éteins le salon</button><span class="reponse">J’éteins le salon.</span></p>
-        <h2 data-i18n="c2_t">Acts for real</h2>
-        <p data-i18n="c2_p">Home Assistant lights and plugs, email sorting, updates, VPN, Spotify and Deezer, windows and apps.</p>
+        <h2 data-i18n="c2_t">Il agit vraiment</h2>
+        <p data-i18n="c2_p">Lumières et prises Home Assistant, tri du courrier, mises à jour, VPN, Spotify et Deezer, fenêtres et applications.</p>
       </div>
     </section>
     <section class="carte" data-fond="question">
       <div class="texte">
         <p class="dialogue" lang="fr"><span class="demande">Ouvre le garage</span><span class="reponse">Je ne sais pas faire ça.</span></p>
-        <h2 data-i18n="c3_t">Honest</h2>
-        <p data-i18n="c3_p">It never says “done” without doing it. A refused action is announced as a failure.</p>
+        <h2 data-i18n="c3_t">Il est honnête</h2>
+        <p data-i18n="c3_p">Il ne dit jamais « c'est fait » sans l'avoir fait. Une action refusée est annoncée comme un échec.</p>
       </div>
     </section>
     <section class="carte" data-fond="code">
       <div class="texte">
         <p class="dialogue" lang="fr"><span class="demande">Corrige ce bug</span><span class="reponse">Je peux confier ça à OpenCode.</span></p>
-        <h2 data-i18n="c4_t">Codes with you</h2>
-        <p data-i18n="c4_p">It hands coding tasks to Claude Code, Codex, OpenCode, Cursor Agent or OpenClaw, or uses its own file agent.</p>
+        <h2 data-i18n="c4_t">Il code avec vous</h2>
+        <p data-i18n="c4_p">Il confie le code à Claude Code, Codex, OpenCode, Cursor Agent ou OpenClaw, ou utilise son propre agent de fichiers.</p>
       </div>
     </section>
     <section class="carte" data-fond="crayon">
       <div class="texte">
         <p class="dialogue" lang="fr"><span class="demande">Je ferai mes maths ce soir</span><span class="reponse">C’est noté.</span></p>
-        <h2 data-i18n="c5_t">Remembers</h2>
-        <p data-i18n="c5_p">“I'll do my maths tonight” becomes a reminder. Past conversations stay on your computer.</p>
+        <h2 data-i18n="c5_t">Il se souvient</h2>
+        <p data-i18n="c5_p">« Je ferai mes maths ce soir » devient un rappel. Les conversations restent sur votre ordinateur.</p>
       </div>
     </section>
     <section class="carte" data-fond="lune">
       <div class="texte">
         <p class="dialogue" lang="fr"><span class="demande">Fais ça cette nuit</span><span class="reponse">Tu auras le compte rendu demain matin.</span></p>
-        <h2 data-i18n="c6_t">Works at night</h2>
-        <p data-i18n="c6_p">“Do this tonight”: the report arrives in the morning. Discord and Slack notifications when a task ends.</p>
+        <h2 data-i18n="c6_t">Il travaille la nuit</h2>
+        <p data-i18n="c6_p">« Fais ça cette nuit » : le compte rendu arrive le matin. Notification Discord ou Slack quand une tâche finit.</p>
       </div>
     </section>
     <section class="carte" data-fond="voiture">
       <div class="texte">
-        <p class="choix"><button type="button" data-objet="voiture" aria-pressed="true" data-i18n="ob_voiture">Car</button><button type="button" data-objet="orage" aria-pressed="false" data-i18n="ob_orage">Storm</button><button type="button" data-objet="vinyle" aria-pressed="false" data-i18n="ob_vinyle">Record</button><button type="button" data-objet="gateau" aria-pressed="false" data-i18n="ob_gateau">Cake</button></p>
-        <h2 data-i18n="pl_t">Tap. It transforms.</h2>
-        <p data-i18n="pl_p">Every object in Bramio is made of thousands of dots, drawn live in your browser.</p>
+        <p class="choix"><button type="button" data-objet="voiture" aria-pressed="true" data-i18n="ob_voiture">Voiture</button><button type="button" data-objet="orage" aria-pressed="false" data-i18n="ob_orage">Orage</button><button type="button" data-objet="vinyle" aria-pressed="false" data-i18n="ob_vinyle">Vinyle</button><button type="button" data-objet="gateau" aria-pressed="false" data-i18n="ob_gateau">Gâteau</button></p>
+        <h2 data-i18n="pl_t">Touchez, ça se transforme.</h2>
+        <p data-i18n="pl_p">Chaque objet de Bramio est fait de milliers de points, dessinés en direct dans votre navigateur.</p>
       </div>
     </section>
   </div>
 
-  <section class="essai" id="demo">
+  <section class="essai">
     <div>
-      <h2 data-i18n="ca_t">One card per answer.</h2>
-      <p data-i18n="ca_p">Every object is drawn with thousands of dots. This is the real interface, with made-up answers, in French: tap “Une voiture” or “Météo”. It also runs on your phone.</p>
-      <div class="actions"><a class="btn vide" href="cartes/cartes.html" data-i18n="ca_plein">Open full screen</a></div>
+      <h2 data-i18n="ca_t">Une carte par réponse.</h2>
+      <p data-i18n="ca_p">Chaque objet est dessiné avec des milliers de points. C'est la vraie interface, avec des réponses inventées : touchez « Une voiture » ou « Météo ». Elle marche aussi sur votre téléphone.</p>
+      <div class="actions"><a class="btn vide" href="cartes/cartes.html" data-i18n="ca_plein">Ouvrir en plein écran</a></div>
     </div>
-    <iframe src="cartes/cartes.html" title="Bramio" loading="lazy" allow="microphone"></iframe>
+    <iframe id="demo" src="cartes/cartes.html" title="Démo de Bramio" loading="lazy" allow="microphone"></iframe>
   </section>
 
   <section class="orbe">
     <div>
-      <h2 data-i18n="ui_t">At home on your PC.</h2>
-      <p data-i18n="ui_p">The same cards, bigger. Type, or press Space and talk. Prefer a calmer screen? The Néa orb is still in the settings.</p>
+      <h2 data-i18n="ui_t">Sur votre PC aussi.</h2>
+      <p data-i18n="ui_p">Les mêmes cartes, en plus grand. Écrivez, ou appuyez sur Espace et parlez. Vous préférez un écran plus calme ? L'orbe Néa est toujours dans les réglages.</p>
     </div>
-    <img src="images/cartes-pc.jpg" alt="Bramio on a computer, showing the weather" loading="lazy" width="1920" height="1200">
+    <img src="images/cartes-pc.jpg" alt="Bramio sur un ordinateur : la météo" data-i18n-alt="alt_pc" loading="lazy" width="1920" height="1200">
   </section>
 
   <section class="etapes" id="installer">
-    <h2 data-i18n="in_t">Three steps.</h2>
+    <h2 data-i18n="in_t">Trois étapes.</h2>
     <ol>
-      <li><h3 data-i18n="e1_t">Download</h3><p data-i18n="e1_p">The 11 MB installer. It fetches Bramio instead of bundling it, so you can read the code first.</p></li>
-      <li><h3 data-i18n="e2_t">Set up</h3><p data-i18n="e2_p">The assistant asks which brain to use: a Gemini key or another provider. If it goes quiet, a local Ollama model can take over. Optional features start switched off.</p></li>
-      <li><h3 data-i18n="e3_t">Say “Bramio”</h3><p data-i18n="e3_p">Or press Ctrl+Alt+J to type from any app.</p></li>
+      <li><h3 data-i18n="e1_t">Téléchargez</h3><p data-i18n="e1_p">L'installeur de 11 Mo. Il récupère Bramio au lieu de l'embarquer : vous pouvez lire le code avant.</p></li>
+      <li><h3 data-i18n="e2_t">Réglez</h3><p data-i18n="e2_p">L'assistant demande quel cerveau utiliser : une clé Gemini ou un autre fournisseur. S'il ne répond pas, un modèle Ollama local peut prendre le relais. Les options commencent éteintes.</p></li>
+      <li><h3 data-i18n="e3_t">Dites « Bramio »</h3><p data-i18n="e3_p">Ou appuyez sur Ctrl+Alt+J pour écrire depuis n'importe quelle application.</p></li>
     </ol>
-    <p class="besoin" data-i18n="besoin">You need Python 3.10 to 3.13, and Node.js for the interface.</p>
+    <p class="besoin" data-i18n="besoin">Il faut Python 3.10 à 3.13, et Node.js pour l'interface.</p>
   </section>
 
   <section class="faq" id="faq">
-    <h2 data-i18n="faq_t">Before you install.</h2>
+    <h2 data-i18n="faq_t">Avant d'installer.</h2>
     <div>
-      <details><summary data-i18n="q1">Is it free?</summary><p data-i18n="a1">Bramio is free and its code is public. Some model providers charge for their own API keys.</p></details>
-      <details><summary data-i18n="q2">Does it work without a key?</summary><p data-i18n="a2">Partly: local tools answer on their own. For real conversations you need a model: an API key or Ollama.</p></details>
-      <details><summary data-i18n="q3">Where does my data go?</summary><p data-i18n="a3">Conversations, settings and email stay on your computer. Only what you configure is contacted: model, weather, Home Assistant and optional services.</p></details>
-      <details><summary data-i18n="q4">Which language does it speak?</summary><p data-i18n="a4">French. The voice commands are in French, even though this page is translated.</p></details>
-      <details><summary data-i18n="q5">Linux or Mac?</summary><p data-i18n="a5">It starts on Linux with fewer features. macOS has never been tried on a real Mac.</p></details>
+      <details><summary data-i18n="q1">Est-ce gratuit ?</summary><p data-i18n="a1">Bramio est gratuit et son code est public. Certains fournisseurs de modèles font payer leurs propres clés.</p></details>
+      <details><summary data-i18n="q2">Ça marche sans clé ?</summary><p data-i18n="a2">En partie : les outils locaux répondent seuls. Pour discuter, il faut un modèle : une clé ou Ollama.</p></details>
+      <details><summary data-i18n="q3">Où vont mes données ?</summary><p data-i18n="a3">Les conversations, réglages et mails restent sur votre ordinateur. Seuls les services que vous réglez sont contactés : modèle, météo, Home Assistant et options. Au démarrage, Bramio demande aussi à GitHub s'il existe une nouvelle version ; cela se désactive. Quand vous lui parlez, votre voix part chez Google pour être transcrite, et ses réponses parlées chez Microsoft pour être lues.</p></details>
+      <details><summary data-i18n="q4">Quelle langue parle-t-il ?</summary><p data-i18n="a4">Le français. Les commandes vocales sont en français, même si cette page est traduite.</p></details>
+      <details><summary data-i18n="q5">Et Linux ou Mac ?</summary><p data-i18n="a5">Il démarre sous Linux avec moins de fonctions. macOS n'a jamais été essayé sur un vrai Mac.</p></details>
     </div>
   </section>
 
   <section class="fin">
-    <h2 data-i18n="fin_t">Give your computer a voice.</h2>
+    <h2 data-i18n="fin_t">Donnez une voix à votre ordinateur.</h2>
     <div class="actions">
-      <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest" data-i18n="download">Download for Windows</a>
-      <a class="btn vide" href="https://github.com/lorenzoromabramanti-bot/bramio#readme" data-i18n="guide">Installation guide</a>
+      <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest/download/Installer-Bramio.exe" data-exe data-i18n="download">Télécharger pour Windows</a>
+      <a class="btn vide" href="https://github.com/lorenzoromabramanti-bot/bramio#readme" data-i18n="guide">Guide d'installation</a>
     </div>
   </section>
 </main>
 
 <footer>
-  <p id="credits">Based on <a href="https://techenclair.fr">J.A.R.V.I.S. v9, TechEnClair</a>.</p>
-  <p><a href="journal.html" data-i18n="journal">Project history</a> <a href="https://github.com/lorenzoromabramanti-bot/bramio">GitHub</a></p>
+  <p id="credits">Parti de <a href="https://techenclair.fr">J.A.R.V.I.S. v9, TechEnClair</a>.</p>
+  <p><a href="journal.html" data-i18n="journal">Histoire du projet</a> <a href="https://github.com/lorenzoromabramanti-bot/bramio">GitHub</a></p>
 </footer>
 
 <script src="textes.js"></script>

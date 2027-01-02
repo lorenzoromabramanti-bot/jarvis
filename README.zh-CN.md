@@ -7,7 +7,7 @@
 
 # Bramio
 
-[English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · **中文** · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
+[English](README.en.md) · [Français](README.md) · [Español](README.es.md) · **中文** · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
 
 桌面语音助手。它会倾听、回答，并直接操作你的电脑：Home Assistant 智能家居、邮件、软件更新、VPN、
 启动应用、读取屏幕内容。
@@ -212,7 +212,7 @@ config.py
 
 ## 更新
 
-当前版本：**1.9.0**。更新内容见 [NOTES-1.9.0.md](NOTES-1.9.0.md)。
+当前版本：**1.9.1**。更新内容见 [NOTES-1.9.1.md](NOTES-1.9.1.md)。
 
 启动时，Bramio 会询问 GitHub 是否有更新的版本并提示你。它从不自动安装任何东西。要关闭此检查，
 请在 `.env` 中设置 `JARVIS_DEPOT=non`。
@@ -226,10 +226,10 @@ config.py
 **不可用的功能会明确说明。** 它不会返回空列表，不会回答"已完成"，也不会编造默认值。本仓库的大多数
 修复，都源于某处违反了这条规则。
 
-**声称的内容都要验证。** `_test_*.py` 文件可直接运行，无需测试框架：
+**声称的内容都要验证。** `tests/` 文件可直接运行，无需测试框架：
 
 ```bash
-venv\Scripts\python.exe _test_machine.py
+venv\Scripts\python.exe banc.py machine
 ```
 
 它们不是检查代码在做它正在做的事，而是检查它不会重犯已经犯过的错误——一句让程序卡死的话、写死在

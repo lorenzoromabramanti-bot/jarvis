@@ -1,13 +1,13 @@
-const ot = matchMedia("(prefers-reduced-motion:reduce)"), { PI: R, random: a, sin: y, cos: k, sqrt: M, max: O, min: st, abs: L, hypot: N } = Math, bt = '"Archivo","Helvetica Neue",Arial,sans-serif';
+const ot = matchMedia("(prefers-reduced-motion:reduce)"), { PI: R, random: a, sin: y, cos: k, sqrt: M, max: O, min: st, abs: j, hypot: N } = Math, bt = '"Archivo","Helvetica Neue",Arial,sans-serif';
 function C(t) {
   const s = [];
   return t((i, o, n, f, c = a(), u = a()) => s.push(...i, ...o, ...n, u, c, a(), f)), { data: new Float32Array(s), count: s.length / 13 };
 }
-const F = (t, s, i) => t.map((o, n) => o + (s[n] - o) * i), P = (t, s, i) => (i = st(1, O(0, (i - t) / (s - t))), i * i * (3 - 2 * i)), G = () => {
+const F = (t, s, i) => t.map((o, n) => o + (s[n] - o) * i), P = (t, s, i) => (i = st(1, O(0, (i - t) / (s - t))), i * i * (3 - 2 * i)), X = () => {
   const t = a() * 2 - 1, s = a() * 2 * R, i = M(1 - t * t);
   return [i * k(s), t, i * y(s)];
 };
-function j(t, s, i, o, n, f, c) {
+function L(t, s, i, o, n, f, c) {
   for (let u = 0; u < n; u++) {
     const l = i + a() * (o - i), m = a() * 2 * R, r = s(l, m), p = (s(l + 0.01, m) - s(l - 0.01, m)) / 0.02, e = N(1, p);
     t([r * k(m), l, r * y(m)], [k(m) / e, -p / e, y(m) / e], f(l, m), c);
@@ -25,14 +25,14 @@ function dt(t, s, i, o, n) {
 const qt = {
   orb: (t = [1, 1, 1], s = 4200) => C((i) => {
     for (let o = 0; o < s; o++) {
-      const n = o < s * 0.62 ? 0.92 * a() ** 0.62 : 0.8 + 0.42 * a() ** 1.8, f = G();
+      const n = o < s * 0.62 ? 0.92 * a() ** 0.62 : 0.8 + 0.42 * a() ** 1.8, f = X();
       i(f.map((c) => c * n), f, t, 2, n < 0.9 ? 0.45 + 0.55 * a() : 0.35 * a() * (1.3 - n) + 0.05);
     }
   }),
   moon: () => C((t) => {
-    const s = Array.from({ length: 90 }, () => [G(), 0.035 + 0.2 * a() ** 3.2]), i = [[-0.45, 0.45, 0.75, 0.42], [0.1, 0.5, 0.85, 0.3], [0.42, 0.3, 0.85, 0.3], [-0.6, 0.02, 0.8, 0.4], [0.62, 0.02, 0.75, 0.24], [-0.15, -0.3, 0.9, 0.22]];
+    const s = Array.from({ length: 90 }, () => [X(), 0.035 + 0.2 * a() ** 3.2]), i = [[-0.45, 0.45, 0.75, 0.42], [0.1, 0.5, 0.85, 0.3], [0.42, 0.3, 0.85, 0.3], [-0.6, 0.02, 0.8, 0.4], [0.62, 0.02, 0.75, 0.24], [-0.15, -0.3, 0.9, 0.22]];
     for (let o = 0; o < 14e4; o++) {
-      const n = G();
+      const n = X();
       let f = [...n], c = 0.7 + 0.1 * a();
       for (const [l, m, r, p] of i) {
         const e = N(l, m, r), v = M((n[0] - l / e) ** 2 + (n[1] - m / e) ** 2 + (n[2] - r / e) ** 2) + 0.05 * y(n[0] * 17 + n[1] * 11);
@@ -52,12 +52,12 @@ const qt = {
     const i = [0.93, 0.68, 0.24], o = [1, 0.88, 0.55], n = Array.from({ length: 9 }, (c, u) => [u / 9 * 2 * R + a() * 0.4, 0.12 + a() * 0.5]), f = (c, u) => {
       let l = 0;
       for (const [m, r] of n) {
-        const p = L((u - m + 3 * R) % (2 * R) - R);
+        const p = j((u - m + 3 * R) % (2 * R) - R);
         c > 0.2 - r && (l = O(l, 0.04 * (1 - P(0.06, 0.17, p))));
       }
       return l;
     };
-    j(t, (c, u) => 0.36 + f(c, u) + 0.012 * y(u * 3 + c * 5), -1, 0.2, 46e3, (c) => F(F(i, [0.72, 0.46, 0.15], P(0.1, -1, c)), o, P(-0.35, 0.2, c)), 0);
+    L(t, (c, u) => 0.36 + f(c, u) + 0.012 * y(u * 3 + c * 5), -1, 0.2, 46e3, (c) => F(F(i, [0.72, 0.46, 0.15], P(0.1, -1, c)), o, P(-0.35, 0.2, c)), 0);
     for (let c = 0; c < 6e3; c++) {
       const u = a() * 2 * R, l = 0.37 * M(a());
       t([l * k(u), 0.2 - 0.05 * (1 - (l / 0.37) ** 2), l * y(u)], [0, 0.8, 0.6], F([1, 0.95, 0.72], o, l / 0.37), 3);
@@ -70,7 +70,7 @@ const qt = {
   }),
   bulb: () => C((t) => {
     const s = (o) => o > -0.08 ? M(O(0, 0.4 - (o - 0.3) ** 2)) : 0.26 + 0.245 * P(-0.5, -0.05, o), i = [1, 0.7, 0.1];
-    j(t, s, -0.46, 0.932, 34e3, (o) => F(i, [1, 0.84, 0.36], P(-0.1, 0.7, o)), 4), j(t, (o) => 0.25 + 0.022 * y(o * 52), -0.84, -0.47, 13e3, () => [0.55, 0.53, 0.52], 0), j(t, (o) => 0.25 * M(O(0, 1 - ((o + 0.84) / 0.14) ** 2)), -0.975, -0.84, 3e3, () => [0.3, 0.29, 0.29], 0);
+    L(t, s, -0.46, 0.932, 34e3, (o) => F(i, [1, 0.84, 0.36], P(-0.1, 0.7, o)), 4), L(t, (o) => 0.25 + 0.022 * y(o * 52), -0.84, -0.47, 13e3, () => [0.55, 0.53, 0.52], 0), L(t, (o) => 0.25 * M(O(0, 1 - ((o + 0.84) / 0.14) ** 2)), -0.975, -0.84, 3e3, () => [0.3, 0.29, 0.29], 0);
     for (let o = 0; o < 1300; o++) {
       const n = a();
       t([-0.2 + 0.4 * n, 0.3 + 0.07 * y(n * 26), 0.05 * k(n * 26)], [0, 0, 1], [0.95, 0.38, 0.02], 5);
@@ -83,10 +83,10 @@ const qt = {
   // Gâteau à deux étages, une bougie par an : 14 au plus en haut, la suite sur le rebord
   cake: (t) => C((s) => {
     const i = [1, 0.6, 0.72], o = [1, 0.95, 0.87], n = 2 * R, f = [[0.55, 0.8, 1], [1, 0.82, 0.4], [0.72, 0.95, 0.7], [0.86, 0.72, 1]];
-    j(s, () => 0.93, -0.95, -0.9, 3e3, () => [0.9, 0.88, 0.95], 0);
+    L(s, () => 0.93, -0.95, -0.9, 3e3, () => [0.9, 0.88, 0.95], 0);
     const c = (m, r, p, e, v, h) => {
       const b = (g) => p - 0.07 - 0.05 * (1 + y(g * 9)) * (0.7 + 0.3 * y(g * 4 + 1));
-      j(s, (g, x) => m + (g > b(x) ? 0.018 : 0), r, p, e, (g, x) => g > b(x) ? v : F(h, [0.8, 0.36, 0.5], P(p, r, g) * 0.5), 0);
+      L(s, (g, x) => m + (g > b(x) ? 0.018 : 0), r, p, e, (g, x) => g > b(x) ? v : F(h, [0.8, 0.36, 0.5], P(p, r, g) * 0.5), 0);
       for (let g = 0; g < e * 0.55; g++) {
         const x = a() * n, q = m * M(a());
         s([q * k(x), p, q * y(x)], [0, 0.85, 0.5], F(v, [0.93, 0.84, 0.78], 0.5 * a()), 3);
@@ -94,7 +94,7 @@ const qt = {
       for (let g = 0; g < 34; g++) {
         const x = a() * n, q = r + 0.05 + a() * (p - r - 0.25), E = f[g % 4];
         for (let S = 0; S < 34; S++) {
-          const z = G();
+          const z = X();
           s([m * k(x) + z[0] * 0.02, q + z[1] * 0.02, m * y(x) + z[2] * 0.02], [k(x), 0, y(x)], E, 0);
         }
       }
@@ -103,7 +103,7 @@ const qt = {
     const u = st(40, O(1, t)), l = st(14, u);
     for (let m = 0; m < u; m++) {
       const r = m < l, p = (r ? m / l : (m - l) / (u - l)) * n + 0.2, e = u === 1 ? 0 : r ? 0.41 : 0.67, v = e * k(p), h = e * y(p), b = r ? 0.06 : -0.4, g = f[m % 4], x = (q, ...E) => s([q[0] + v, q[1], q[2] + h], ...E);
-      j(x, () => 0.026, b, b + 0.3, 620, (q, E) => y(q * 60 + E * 2) > 0.3 ? [1, 1, 1] : g, 0);
+      L(x, () => 0.026, b, b + 0.3, 620, (q, E) => y(q * 60 + E * 2) > 0.3 ? [1, 1, 1] : g, 0);
       for (let q = 0; q < 260; q++) {
         const E = a(), S = 0.05 * y(R * E ** 0.62) ** 0.85, z = M(a()), w = a() * n;
         x([S * z * k(w), b + 0.32 + E * 0.2, S * z * y(w)], [0, 0, 1], z * 0.7 + E * 0.4 < 0.55 ? [1, 0.97, 0.7] : [1, 0.66, 0.2], 1, E * 0.5);
@@ -117,7 +117,7 @@ const qt = {
         h?.(g[0], g[1]) || s(g, ...x);
       };
       for (let g = 0; g < v; g++) {
-        const x = G();
+        const x = X();
         b([r + x[0] * e, p + x[1] * e, x[2] * e], x, F([1, 0.62, 0.1], [1, 0.86, 0.3], x[1] * 0.5 + 0.5), 3);
       }
       for (let g = 0; g < v * 0.5; g++) {
@@ -126,7 +126,7 @@ const qt = {
       }
     }, f = (r, p, e, v, h, b, g = 0.25, x) => {
       for (let q = 0, E = 0; q < v && E < v * 8; E++) {
-        const S = Math.floor(a() * i.length), z = i[S], w = G(), A = [z[0] + w[0] * z[3], z[1] + w[1] * z[3], z[2] + w[2] * z[3]];
+        const S = Math.floor(a() * i.length), z = i[S], w = X(), A = [z[0] + w[0] * z[3], z[1] + w[1] * z[3], z[2] + w[2] * z[3]];
         if (A[1] < -0.32 || i.some((B, U) => U !== S && N(A[0] - B[0], A[1] - B[1], A[2] - B[2]) < B[3] * 0.97)) continue;
         q++;
         const T = [r + A[0] * e, p + A[1] * e, A[2] * e + g];
@@ -136,7 +136,7 @@ const qt = {
       for (let r = 0; r < 260; r++) {
         const p = (a() - 0.5) * 1.6, e = (a() - 0.5) * 0.5, v = a();
         for (let h = 0; h < 14; h++) {
-          const b = G();
+          const b = X();
           s([p + b[0] * 0.016, b[1] * 0.016, e + b[2] * 0.016], [0, 0, 1], [1, 1, 1], 6, 0.03, v);
         }
       }
@@ -173,27 +173,27 @@ const qt = {
   // Crayon posé de travers, pour les devoirs
   pencil: () => C((t) => {
     const i = ([n, f, c]) => [n * k(1.02) + f * y(1.02), f * k(1.02) - n * y(1.02), c], o = (n, f, ...c) => t(i(n), i(f), ...c);
-    j(o, (n, f) => 0.155 / O(k(f % (R / 3) - R / 6), 0.5) * 0.92, -0.62, 0.62, 24e3, (n, f) => Math.floor(f / (R / 3)) % 2 ? [1, 0.74, 0.16] : [1, 0.82, 0.3], 0), j(o, (n) => 0.155 * (1 - (n - 0.62) / 0.36), 0.62, 0.87, 5e3, () => [0.95, 0.8, 0.6], 0), j(o, (n) => 0.155 * (1 - (n - 0.62) / 0.36), 0.87, 0.975, 1200, () => [0.2, 0.2, 0.24], 0), j(o, (n) => 0.158 + 6e-3 * y(n * 120), -0.78, -0.62, 4e3, () => [0.75, 0.78, 0.82], 0), j(o, (n) => 0.15 * M(O(0, 1 - ((-0.78 - n) / 0.17) ** 4)), -0.95, -0.78, 3600, () => [0.95, 0.5, 0.56], 0);
+    L(o, (n, f) => 0.155 / O(k(f % (R / 3) - R / 6), 0.5) * 0.92, -0.62, 0.62, 24e3, (n, f) => Math.floor(f / (R / 3)) % 2 ? [1, 0.74, 0.16] : [1, 0.82, 0.3], 0), L(o, (n) => 0.155 * (1 - (n - 0.62) / 0.36), 0.62, 0.87, 5e3, () => [0.95, 0.8, 0.6], 0), L(o, (n) => 0.155 * (1 - (n - 0.62) / 0.36), 0.87, 0.975, 1200, () => [0.2, 0.2, 0.24], 0), L(o, (n) => 0.158 + 6e-3 * y(n * 120), -0.78, -0.62, 4e3, () => [0.75, 0.78, 0.82], 0), L(o, (n) => 0.15 * M(O(0, 1 - ((-0.78 - n) / 0.17) ** 4)), -0.95, -0.78, 3600, () => [0.95, 0.5, 0.56], 0);
   }),
   // Voiture de sport, sans marque. x = longueur (l'avant à droite), z = largeur
   car: (t) => C((s) => {
     const i = [0.1, 0.13, 0.18], o = [0.07, 0.07, 0.09], n = [-0.6, 0.61], f = 0.195, c = -0.36, u = (e) => -0.02 + 0.1 * P(0.98, 0.3, e) + 0.05 * P(-0.25, -0.8, e) - 0.05 * P(-0.9, -1, e), l = (e) => 0.41 - 0.09 * P(0.55, 1, e) - 0.05 * P(-0.7, -1, e) + 0.02 * y(e * 5), m = (e) => u(e) + 0.25 * P(0.44, -0.02, e) * P(-0.78, -0.3, e), r = (e, v, h, b, g, x, q, E) => {
       const S = (z, w) => {
-        const A = h(z), T = (b(z) - A) / 2, B = k(w), U = y(w), Q = (L(B) ** x + L(U) ** x) ** (-1 / x);
+        const A = h(z), T = (b(z) - A) / 2, B = k(w), U = y(w), Q = (j(B) ** x + j(U) ** x) ** (-1 / x);
         return [z, A + T + T * U * Q, g(z) * B * Q];
       };
       for (let z = 0; z < q; z++) {
         const w = e + a() * (v - e), A = a() * 2 * R, T = S(w, A), B = S(w, A + 0.02), U = S(st(v, w + 0.012), A), Q = S(O(e, w - 0.012), A), I = B.map((et, at) => et - T[at]), K = U.map((et, at) => et - Q[at]);
-        let V = [I[1] * K[2] - I[2] * K[1], I[2] * K[0] - I[0] * K[2], I[0] * K[1] - I[1] * K[0]];
-        const Et = N(...V) || 1, At = V[1] * (T[1] - (h(w) + b(w)) / 2) + V[2] * T[2] < 0 ? -1 : 1;
-        V = V.map((et) => et / Et * At);
-        const gt = E(T, V);
-        gt && s(T, V, gt, 0);
+        let G = [I[1] * K[2] - I[2] * K[1], I[2] * K[0] - I[0] * K[2], I[0] * K[1] - I[1] * K[0]];
+        const Et = N(...G) || 1, At = G[1] * (T[1] - (h(w) + b(w)) / 2) + G[2] * T[2] < 0 ? -1 : 1;
+        G = G.map((et) => et / Et * At);
+        const gt = E(T, G);
+        gt && s(T, G, gt, 0);
       }
-    }, p = (e) => n.some((v) => N(e[0] - v, e[1] - c - f) < f * 1.16) && L(e[2]) > 0.2;
-    r(-1, 1, (e) => c + 0.09 + 0.05 * P(0.8, 1, e) + 0.05 * P(-0.85, -1, e), u, l, 5, 78e3, (e, v) => p(e) && L(v[2]) > 0.55 ? o : e[0] > -0.74 && e[0] < 0.4 && e[1] > u(e[0]) - 0.03 && L(e[2]) < l(e[0]) * 0.6 ? null : e[1] < c + 0.15 ? o : L(e[1] + 0.1) < 6e-3 && L(e[0]) < 0.5 ? F(t, o, 0.6) : t), r(-0.78, 0.44, (e) => u(e) - 0.03, (e) => O(m(e), u(e) - 0.01), (e) => l(e) * (0.86 - 0.22 * (m(e) - u(e)) / 0.25), 3.2, 34e3, (e, v) => {
+    }, p = (e) => n.some((v) => N(e[0] - v, e[1] - c - f) < f * 1.16) && j(e[2]) > 0.2;
+    r(-1, 1, (e) => c + 0.09 + 0.05 * P(0.8, 1, e) + 0.05 * P(-0.85, -1, e), u, l, 5, 78e3, (e, v) => p(e) && j(v[2]) > 0.55 ? o : e[0] > -0.74 && e[0] < 0.4 && e[1] > u(e[0]) - 0.03 && j(e[2]) < l(e[0]) * 0.6 ? null : e[1] < c + 0.15 ? o : j(e[1] + 0.1) < 6e-3 && j(e[0]) < 0.5 ? F(t, o, 0.6) : t), r(-0.78, 0.44, (e) => u(e) - 0.03, (e) => O(m(e), u(e) - 0.01), (e) => l(e) * (0.86 - 0.22 * (m(e) - u(e)) / 0.25), 3.2, 34e3, (e, v) => {
       const h = (e[1] - u(e[0])) / 0.25;
-      return h < 0.02 ? null : h > 0.86 || L(v[2]) > 0.5 && L(e[0] + 0.17) < 0.018 ? t : i;
+      return h < 0.02 ? null : h > 0.86 || j(v[2]) > 0.5 && j(e[0] + 0.17) < 0.018 ? t : i;
     });
     for (let e = 0; e < 16e3; e++) {
       const v = e % 2, h = v ? 1 : -1, b = (a() * 2 - 1) * l(h), g = c + 0.14 + a() * (u(h) - c - 0.15);
@@ -207,7 +207,7 @@ const qt = {
         y(b) < -0.45 && s([e + k(b) * f, q + y(b) * f, v * (0.27 + a() * 0.13)], [k(b), y(b), 0], o, 0);
         continue;
       }
-      const E = g < 0.7, S = L(y(b * 2.5)) < 0.34 || g < 0.16 || g > 0.62;
+      const E = g < 0.7, S = j(y(b * 2.5)) < 0.34 || g < 0.16 || g > 0.62;
       s([e + k(b) * x, q + y(b) * x, v * (E ? 0.395 : 0.405)], [0, 0.1, v], E ? S ? [0.82, 0.84, 0.88] : [0.16, 0.16, 0.19] : o, 0);
     }
     for (let e = 0; e < 7e3; e++) {
@@ -221,14 +221,14 @@ const qt = {
       const i = a() * 2 * R, o = M(a() * 0.96 ** 2), n = [o * k(i), 0, o * y(i)];
       if (o < 0.025) continue;
       if (o < 0.32) {
-        const m = o > 0.295 || o > 0.1 && o < 0.112 ? [0.16, 0.1, 0.1] : L(k(i)) < 0.3 && o > 0.14 ? [1, 0.93, 0.8] : k(i) > 0 ? [0.93, 0.25, 0.3] : [0.84, 0.17, 0.24];
+        const m = o > 0.295 || o > 0.1 && o < 0.112 ? [0.16, 0.1, 0.1] : j(k(i)) < 0.3 && o > 0.14 ? [1, 0.93, 0.8] : k(i) > 0 ? [0.93, 0.25, 0.3] : [0.84, 0.17, 0.24];
         t(n, [0, 1, 0], m, 3);
         continue;
       }
-      const f = [0.5, 0.68, 0.83].some((m) => L(o - m) < 6e-3), c = y(o * 210) * 0.4, u = N(1, c), l = O(0, k(2 * i - 0.9)) ** 9;
+      const f = [0.5, 0.68, 0.83].some((m) => j(o - m) < 6e-3), c = y(o * 210) * 0.4, u = N(1, c), l = O(0, k(2 * i - 0.9)) ** 9;
       t(n, [c * k(i) / u, 1 / u, c * y(i) / u], F(f ? [0.03, 0.03, 0.04] : [0.1, 0.1, 0.12], [0.62, 0.62, 0.68], l * (0.55 + 0.45 * y(o * 130))), 3);
     }
-    j(t, () => 0.96, -0.03, 0, 4e3, () => [0.09, 0.09, 0.1], 0);
+    L(t, () => 0.96, -0.03, 0, 4e3, () => [0.09, 0.09, 0.1], 0);
   }),
   tag: (t) => C((s) => {
     dt(440, 620, (n) => {
@@ -339,7 +339,7 @@ void main(){
   vec2 at=mid+q.xy*unit*(1.+q.z*.1), ec=at-souris.xy; float l=length(ec)+1.;
   at+=ec/l*souris.z*exp(-l*l/(unit*unit*.09));
   gl_Position=vec4(at/ecran*2.-1.,0.,1.); gl_PointSize=px*(.8+.75*rb.z)*(1.+q.z*.18); v=col;
-}`, Lt = `precision mediump float; varying vec4 v;
+}`, jt = `precision mediump float; varying vec4 v;
 void main(){float a=v.a*smoothstep(.55,.3,length(gl_PointCoord-.5)); gl_FragColor=vec4(v.rgb*a,a);}`, mt = {};
 function kt(t) {
   if (mt[t]) return mt[t];
@@ -361,7 +361,7 @@ function kt(t) {
 let D;
 if (d) {
   const t = d.createProgram();
-  for (const [s, i] of [[d.VERTEX_SHADER, Ft], [d.FRAGMENT_SHADER, Lt]]) {
+  for (const [s, i] of [[d.VERTEX_SHADER, Ft], [d.FRAGMENT_SHADER, jt]]) {
     const o = d.createShader(s);
     d.shaderSource(o, i), d.compileShader(o), d.attachShader(t, o);
   }
@@ -377,10 +377,10 @@ function yt(t, s) {
   return s === 0 ? { x: i / 2, y: o * (f ? 0.43 : 0.47), unit: J(i * (f ? 0.36 : 0.2), o * 0.3) } : f ? { x: i / 2, y: o * 0.32, unit: J(i * 0.36, o * 0.2) * n.zoom } : { x: i * 0.7, y: o * 0.48, unit: J(i * 0.19, o * 0.35) * n.zoom };
 }
 let vt = 0;
-function jt(t) {
+function Lt(t) {
   vt = 0;
   const s = innerHeight, i = zt.getBoundingClientRect().bottom, o = Pt.getBoundingClientRect(), n = i < 0 && o.top < s;
-  if (W.hidden = i < 0 && !n, document.body.classList.toggle("apres", i < 90), W.hidden || document.hidden) return;
+  if (W.hidden = i < 0 && !n, W.hidden || document.hidden) return;
   const f = ot.matches ? 2 : t / 1e3;
   let c = 0;
   for (; c < ft.length - 1 && ft[c + 1].getBoundingClientRect().top <= 1; ) c += 1;
@@ -397,21 +397,23 @@ function jt(t) {
   (W.width !== w || W.height !== A) && (W.width = w, W.height = A), W.classList.toggle("inverse", !n && c === 0 && l < 0.1), xt(r, 0), xt(p, 4), d.viewport(0, 0, w, A), d.clearColor(0, 0, 0, 0), d.clear(d.COLOR_BUFFER_BIT), [[D.oa, r, q[0]], [D.ob, p, q[1]]].forEach(([T, B, U]) => {
     const [Q, I] = U.pose(f);
     d.uniform4f(T, Q, I, pt[B]?.[0] ?? 1, U.amb ?? 0.2);
-  }), d.uniform2f(D.ecran, w, A), d.uniform2f(D.mid, E * $, A - S * $), d.uniform3f(D.souris, H.x * $, A - H.y * $, H.force * z * 0.28 * $), d.uniform1f(D.t, f % 1e3), d.uniform1f(D.u, l), d.uniform1f(D.unit, z * $), d.uniform1f(D.px, lt(1, z / _t(tt) * ct(q[0].taille, q[1].taille, x)) * $), d.drawArrays(d.POINTS, 0, tt), ot.matches || X();
+  }), d.uniform2f(D.ecran, w, A), d.uniform2f(D.mid, E * $, A - S * $), d.uniform3f(D.souris, H.x * $, A - H.y * $, H.force * z * 0.28 * $), d.uniform1f(D.t, f % 1e3), d.uniform1f(D.u, l), d.uniform1f(D.unit, z * $), d.uniform1f(D.px, lt(1, z / _t(tt) * ct(q[0].taille, q[1].taille, x)) * $), d.drawArrays(d.POINTS, 0, tt), ot.matches || V();
 }
-const X = () => {
-  vt || (vt = requestAnimationFrame(jt));
+const V = () => {
+  vt || (vt = requestAnimationFrame(Lt));
 };
-d ? (addEventListener("scroll", X, { passive: !0 }), addEventListener("resize", X), document.addEventListener("visibilitychange", X), addEventListener("pointermove", (t) => {
+d ? (addEventListener("scroll", V, { passive: !0 }), addEventListener("resize", V), document.addEventListener("visibilitychange", V), addEventListener("pointermove", (t) => {
   t.pointerType === "mouse" && (H.x = t.clientX, H.y = t.clientY, H.voulue = 1);
 }, { passive: !0 }), document.documentElement.addEventListener("pointerleave", () => {
   H.voulue = 0;
 }), document.querySelectorAll("[data-lumiere]").forEach((t) => t.addEventListener("click", () => {
   const s = pt[t.dataset.lumiere];
-  s[1] = 1 - s[1], t.setAttribute("aria-pressed", String(!s[1])), X();
+  t.dataset.lumiere === "bougie" ? (s[1] = 0, setTimeout(() => {
+    s[1] = 1, V();
+  }, 450)) : (s[1] = 1 - s[1], t.setAttribute("aria-pressed", String(!s[1]))), V();
 })), document.querySelectorAll("[data-objet]").forEach((t) => t.addEventListener("click", () => {
-  t.dataset.objet !== Y.vers && (Object.assign(Y, { de: Y.vers, vers: t.dataset.objet, t0: performance.now() }), t.closest("section").dataset.fond = t.dataset.objet, document.querySelectorAll("[data-objet]").forEach((s) => s.setAttribute("aria-pressed", String(s === t))), X());
-})), X(), (async () => {
+  t.dataset.objet !== Y.vers && (Object.assign(Y, { de: Y.vers, vers: t.dataset.objet, t0: performance.now() }), t.closest("section").dataset.fond = t.dataset.objet, document.querySelectorAll("[data-objet]").forEach((s) => s.setAttribute("aria-pressed", String(s === t))), V());
+})), V(), (async () => {
   for (const t of [...ut, "orage", "vinyle", "gateau"])
     await new Promise((s) => setTimeout(s, 140)), kt(t);
 })()) : document.documentElement.classList.add("sans-gl");

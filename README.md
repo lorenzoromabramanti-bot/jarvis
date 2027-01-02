@@ -7,147 +7,163 @@
 
 # Bramio
 
-**English** · [Français](README.fr.md) · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
+[English](README.en.md) · **Français** · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
 
-A desktop voice assistant. It listens, answers, and acts on your computer: Home Assistant,
-email, software updates, VPN, launching apps, reading the screen.
+Un assistant vocal gratuit pour PC Windows, en français. On lui parle, il répond, et il agit
+sur l'ordinateur.
 
-[**Website**](https://lorenzoromabramanti-bot.github.io/bramio/) · [**Download**](../../releases/latest)
+[**Site**](https://lorenzoromabramanti-bot.github.io/bramio/) · [**Télécharger**](../../releases/latest)
 
-<sub>Based on <b>J.A.R.V.I.S.</b> v9 by <a href="https://techenclair.fr">TechEnClair</a> — see the <a href="#credits">credits</a>.</sub>
+<sub>Parti du <b>J.A.R.V.I.S.</b> v9 de <a href="https://techenclair.fr">TechEnClair</a> — voir les <a href="#crédits">crédits</a>.</sub>
 
-<a href="https://lorenzoromabramanti-bot.github.io/bramio/"><img src="docs/images/demo.webp" alt="The Bramio website: thousands of dots turn from a sphere into a candle, a light bulb, a car and the Moon" width="100%"></a>
+<a href="https://lorenzoromabramanti-bot.github.io/bramio/"><img src="docs/images/demo.webp" alt="Le site de Bramio : des milliers de points passent d'une sphère à une bougie, une ampoule, une voiture et la Lune" width="100%"></a>
 
 </div>
 
-It runs in the background, without a window, and can be summoned from the keyboard in any
+Il tourne en fond, sans fenêtre, et s'invoque au clavier depuis n'importe quelle
 application.
 
 ---
 
-## What it does
-
-**Answer.** A chain of local tools first handles what it knows how to do — time,
-calculations, conversions, information about the machine — in **two to six milliseconds**,
-without calling a model. Everything else goes to the model.
-
-**Act.** Home Assistant lights and plugs, sorting email and drafting replies, `winget`
-updates, VPN, uninstalling software, Spotify and Deezer control. Tabs, videos, windows,
-locking and open applications are driven directly, without going through the model.
-
-**Stay quiet when it doesn't know.** This is a design choice, not politeness: an assistant
-that says "done" without doing anything is worse than one that refuses. In home automation,
-an action refused by Home Assistant is now reported as a failure.
-
-**Keep going without Gemini.** If Gemini does not answer, it falls back to a local Ollama
-model. The list of models is read from the actual Ollama server.
-
-**Work remotely and in the background.**
-
-| | | |
-|---|---|---|
-| **Discord** | chat with Bramio and give it orders; it asks for confirmation before a sensitive action. It can also join a voice channel | token and ID in `.env` |
-| **Notifications** | a Discord or Slack message when a background task finishes, except during quiet hours | webhook in `.env` |
-| **Tonight** | "do this tonight": the task waits, the report arrives with the morning briefing | |
-| **Subtasks** | a request that compares several things is split up and handled in parallel; beyond 5 subtasks, it asks | |
-| **Until the deadline** | it rereads and improves its work while time remains | |
-
-**Code.** It hands a coding task to Claude Code, Codex, OpenCode, Cursor Agent or
-OpenClaw, in a project you have declared. Without them, its own file agent reads, searches
-and edits the project, locked inside the project folder.
-
-**Be accountable.** The cost and tokens of every model call are visible. A trust log per
-type of action: autonomy is earned action by action, not granted in advance.
-
-**Keep track.** Optional capabilities, to tick during installation or in the settings — all
-disabled by default:
-
-| | | |
-|---|---|---|
-| **Added skills** | see the ones Bramio wrote for itself, turn one off without deleting it, know which one is broken | "list skills", "disable skill *name*" |
-| **Clipboard** | translate, summarise, explain or correct what was just copied — the corrected text goes back to the clipboard | "translate the clipboard", "fix the clipboard" |
-| **Topic watch** | one check a day on chosen topics; anything new is mentioned in the morning briefing, never by interrupting you | "watch AMD announcements", "what are you watching?" |
-| **System reminders** | handed to the Task Scheduler: they fire even with Bramio closed, even after a restart | action `rappel_os_creer` (HUD, iOS app) |
-| **Notion notes** | create, read, edit, delete and search notes | Notion token in `.env` |
-
-### Options disabled by default
-
-Some features depend on a specific setup: a home, a school, a third-party service. They ship
-**switched off**, with no default value. Until you configure them, they do nothing and say
-so.
-
-| | | |
-|---|---|---|
-| **Timetable** | Pronote lessons copied into a separate Google calendar, cancelled lessons marked and the slot freed | Home Assistant with the Pronote integration, Google account |
-| **Revision** | a quiz prepared the day before a test, and "help me revise" | the timetable above, Ollama |
-| **Webcam presence** | a photo sent to Discord when someone walks past the desk | webcam, Discord bot |
-| **3D OSINT map** | opens God's Eye View and ShadowBroker from Bramio | those two programs, installed separately |
-| **Code delegation** | see *Code* above | the coding agent of your choice |
-
-**To enable one:** run the installer again (`installeur.py`), *Capabilities* section, tick
-it, then fill in the settings it asks for. Options marked "advanced" only appear in advanced
-mode. Every setting is described in `.env.example`.
-
-## The interface
-
-<img src="docs/images/cartes-pc.jpg" alt="The cards on a computer: the weather" width="100%">
-
-<img src="docs/images/cartes-mobile.jpg" alt="The cards on a phone: a 7-minute timer" width="260" align="right">
-
-**The cards** (`frontend/cartes.html`) are Bramio's everyday interface: one big card per answer, on black, with objects drawn in thousands of dots. They fit a computer and a phone. Type, or press Space to talk (voice commands are in French). The sliders button opens the settings: brain and keys, voice, microphone, city, and which interface to open. There is also a webcam “hands mode” (“mode mains”). On an iPhone, through Tailscale: [ios/README.md](ios/README.md) (in French). On a small always-on Linux PC: [SERVEUR.md](SERVEUR.md) (in French).
-
-**The Néa orb** (`frontend/orbe.html`), a quiet screen with just the orb, in light or dark, and the older **Glass Orb** (`frontend/verre.html`) are still there: pick them in the settings, under *Interface*.
-
-The **full dashboard** is one click away (the grid button in the corner): a *Data center* with tabs — tasks, skills, memory, schedule, media, daily life, home, security, settings, controls, agents and system. The **Agents** tab lists the AI tools found on the machine (coding assistants, MCP servers, model engines) and which ones are running.
-
-![The Agents tab of the full dashboard lists the AI tools found on the machine](docs/images/hud-agents.jpg)
-
-The interface is built on [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui)
-by **JincocoDev** (ISC License, see [`frontend/LICENSE`](frontend/LICENSE)), itself based on the
-[Three.js Orb Visualizer](https://codepen.io/filipz/pen/yyyRgry) by **Filip Zrnzevic**. It has
-been rewired to talk directly to Bramio.
-
-It needs **Node.js** (22 LTS recommended, 20.19 minimum). On first launch, Bramio installs its
-packages by itself (`npm install`, one or two minutes). Without Node.js, Bramio still works by
-voice and with the quick bar.
-
-<br clear="right">
-
-## How to talk to it
+## Ce qu'on peut lui demander
 
 | | |
 |---|---|
-| **Voice** | say "Bramio", then the request |
-| **Ctrl+Alt+J** | a bar appears in the middle of the screen, from any application |
-| **The HUD** | the full interface — home, email, calendar, security, settings |
+| « Pourquoi mon PC rame ? » | il nomme l'appli qui prend le plus de mémoire, et propose de fermer le navigateur si c'est lui |
+| « Minuteur 7 minutes » | le minuteur s'affiche et sonne |
+| « Combien font 12 fois 8 ? » | 96 |
+| « Ouvre YouTube », « onglet suivant » | c'est fait, sans toucher la souris |
 
-Closing the window does not stop it: it keeps running in the background, with an icon near
-the clock. To stop it: "quit jarvis", or the menu of that icon.
+Tout ça marche **sans clé et sans compte**. Pour une vraie conversation, il lui faut un modèle : une clé Gemini, ou
+Ollama sur votre PC.
+
+**Il demande avant** de fermer un navigateur, d'envoyer un e-mail ou de désinstaller un logiciel.
+
+**Il dit quand il ne sait pas**, et n'annonce jamais « c'est fait » quand ça a échoué.
+
+**Tout le reste est éteint** tant que vous ne l'allumez pas : pas de webcam, pas de Discord, pas de courrier.
+[Ce qui sort de votre PC](#vie-privée).
+
+<details>
+<summary><b>Toutes les fonctions, pour aller plus loin</b></summary>
+
+**Maison et PC.** Lumières et prises Home Assistant, tri du courrier et brouillons de réponse, mises à jour `winget`,
+VPN, désinstallation de logiciels, Spotify et Deezer, onglets, vidéos et fenêtres.
+
+**Tenir sans Gemini.** Si Gemini ne répond pas, il bascule sur un modèle Ollama local.
+
+**Travailler à distance et en fond.**
+
+| | | |
+|---|---|---|
+| **Discord** | discuter avec Bramio, lui donner des ordres ; il demande confirmation avant une action sensible. Il peut aussi rejoindre un salon vocal | jeton et identifiant dans `.env` |
+| **Notifications** | un message Discord ou Slack quand une tâche de fond se termine, sauf pendant les heures calmes | webhook dans `.env` |
+| **Cette nuit** | « fais ça cette nuit » : la tâche attend, le compte rendu arrive au briefing du matin | |
+| **Sous-tâches** | une demande qui compare plusieurs choses est découpée et traitée en parallèle ; au-delà de 5 sous-tâches, il demande | |
+| **Jusqu'à l'échéance** | il relit et améliore son travail tant qu'il reste du temps | |
+
+**Coder.** Il confie une tâche de code à Claude Code, Codex, OpenCode, Cursor Agent ou
+OpenClaw, dans un projet que vous avez déclaré. Sans eux, son propre agent de fichiers lit,
+cherche et modifie le projet, enfermé dans le dossier du projet.
+
+**Rendre des comptes.** Le coût et les jetons de chaque appel aux modèles sont visibles. Un
+journal de confiance par type d'action : l'autonomie se gagne action par action, elle n'est
+pas donnée d'avance.
+
+**Suivre.** Capacités facultatives, à cocher à l'installation ou dans les réglages — toutes
+désactivées par défaut :
+
+| | | |
+|---|---|---|
+| **Compétences ajoutées** | voir celles que Bramio s'est écrites, en éteindre une sans la supprimer, savoir laquelle est cassée | « liste des compétences », « désactive la compétence *nom* » |
+| **Presse-papiers** | traduire, résumer, expliquer ou corriger ce qui vient d'être copié — le texte corrigé retourne dans le presse-papiers | « traduis le presse-papiers », « corrige les fautes du presse-papiers » |
+| **Veille de sujets** | un contrôle par jour sur les sujets choisis ; ce qui est nouveau est dit au briefing du matin, jamais en vous coupant | « surveille les annonces AMD », « qu'est-ce que tu surveilles ? » |
+| **Rappels système** | confiés au Planificateur de tâches : ils se déclenchent même Bramio fermé, même après un redémarrage | action `rappel_os_creer` (HUD, app iOS) |
+| **Notes Notion** | créer, lire, modifier, supprimer et chercher des notes | jeton Notion dans `.env` |
+
+### Options désactivées par défaut
+
+Certaines fonctions dépendent d'une installation précise : une maison, un établissement
+scolaire, un service tiers. Elles sont livrées **éteintes**, sans aucune valeur par défaut.
+Tant que vous ne les réglez pas, elles ne font rien et le disent.
+
+| | | |
+|---|---|---|
+| **Emploi du temps** | les cours Pronote recopiés dans un agenda Google à part, les cours annulés marqués et le créneau rendu libre | Home Assistant avec l'intégration Pronote, compte Google |
+| **Révisions** | un quiz préparé la veille d'une évaluation, et « fais-moi réviser » | l'emploi du temps ci-dessus, Ollama |
+| **Présence par webcam** | une photo envoyée sur Discord quand quelqu'un passe devant le bureau | webcam, bot Discord |
+| **Carte OSINT 3D** | ouvre God's Eye View et ShadowBroker depuis Bramio | ces deux programmes, installés à part |
+| **Délégation de code** | voir *Coder* plus haut | l'agent de code de votre choix |
+
+**Pour en activer une :** relancez l'installeur (`installeur.py`), rubrique *Capacités*,
+cochez-la, puis remplissez les réglages qu'il demande. Les options marquées « avancées »
+n'apparaissent qu'en mode avancé. Chaque réglage est décrit dans `.env.example`.
+
+</details>
+
+## L'interface
+
+<img src="docs/images/cartes-pc.jpg" alt="Les cartes sur un ordinateur : la météo" width="100%">
+
+<img src="docs/images/cartes-mobile.jpg" alt="Les cartes sur un téléphone : un minuteur de 7 minutes" width="260" align="right">
+
+**Les cartes** (`frontend/cartes.html`) sont l'interface de tous les jours : une grande carte par réponse, sur fond noir, avec des objets dessinés en milliers de points. Elles tiennent sur un ordinateur et sur un téléphone. Écrivez, ou appuyez sur Espace pour parler. Le bouton à curseurs ouvre les réglages : cerveau et clés, voix, micro, ville, et l'interface à ouvrir. Il y a aussi un « mode mains » à la webcam. Sur iPhone, par Tailscale : [ios/README.md](ios/README.md). Sur un petit PC Linux toujours allumé : [SERVEUR.md](SERVEUR.md).
+
+**L'orbe Néa** (`frontend/orbe.html`), un écran calme avec l'orbe et rien d'autre, clair ou sombre, et l'ancien **Orbe de verre** (`frontend/verre.html`) sont toujours là : choisissez-les dans les réglages, partie *Interface*.
+
+Le **tableau de bord complet** est à un clic (le bouton en grille, dans le coin) : un *Data center* à onglets : tâches, compétences, mémoire, planning, médias, quotidien, maison, sécurité, réglages, contrôles, agents et système. L'onglet **Agents** liste les outils d'IA trouvés sur la machine (assistants de code, serveurs MCP, moteurs de modèles) et lesquels tournent.
+
+![L'onglet Agents du tableau de bord complet liste les outils d'IA trouvés sur la machine](docs/images/hud-agents.jpg)
+
+L'interface est construite sur [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui)
+de **JincocoDev** (licence ISC, voir [`frontend/LICENSE`](frontend/LICENSE)), lui-même basé sur
+le [Three.js Orb Visualizer](https://codepen.io/filipz/pen/yyyRgry) de **Filip Zrnzevic**. Elle
+a été rebranchée pour parler directement à Bramio.
+
+Il faut **Node.js** (22 LTS conseillé, 20.19 minimum). Au premier lancement, Bramio installe
+lui-même ses paquets (`npm install`, une à deux minutes). Sans Node.js, Bramio marche quand
+même à la voix et avec la barre rapide.
+
+<br clear="right">
+
+## Comment on lui parle
+
+| | |
+|---|---|
+| **Voix** | dire « Bramio », puis la demande |
+| **Ctrl+Alt+J** | une barre apparaît au centre de l'écran, depuis n'importe quelle application |
+| **Le HUD** | l'interface complète — domotique, courrier, agenda, sécurité, réglages |
+
+Fermer la fenêtre ne l'arrête pas : il continue en fond, avec une icône près de l'horloge.
+Pour l'arrêter : « quitter bramio », ou le menu de cette icône.
 
 ---
 
 ## Installation
 
-**Download the installer from the [releases](../../releases) page and run it.** It finds a
-usable Python, fetches the latest version, prepares everything, then opens the setup
-assistant.
+1. Installez **[Python 3.12](https://www.python.org/downloads/windows/)** et **[Node.js 22 LTS](https://nodejs.org/fr/download)**.
+2. Téléchargez l'installeur depuis la page des [versions](../../releases/latest), et lancez-le. Il récupère la dernière
+   version, prépare tout, puis ouvre l'assistant de configuration.
 
-| System | File | Status |
+Windows peut afficher un avertissement (SmartScreen), parce que l'installeur n'est pas signé et encore peu téléchargé.
+Comparez d'abord son empreinte SHA-256 avec celle de la page des versions.
+
+| Système | Fichier | État |
 |---|---|---|
-| Windows 10 / 11 | `Installer-Bramio.exe` | tested |
-| Linux | `python3 amorceur/amorceur.py` | tested on Ubuntu 26.04 |
-| macOS | `python3 amorceur/amorceur.py` | **never tried on a real Mac** — see [docs/macos.md](docs/macos.md) |
+| Windows 10 / 11 | `Installer-Bramio.exe` | éprouvé |
+| Linux | `python3 amorceur/amorceur.py` | démarre, avec moins de fonctions |
 
-The installer weighs 11 MB: it downloads Bramio rather than bundling it. So you can read the
-code before it installs — which matters for a program that controls your computer.
+L'installeur pèse 11 Mo : il télécharge Bramio plutôt que de l'embarquer. Vous pouvez donc
+lire le code avant qu'il ne s'installe — ce qui compte pour un programme qui pilote votre
+machine.
 
-You need **Python 3.10 to 3.13**. 3.14 is too recent: several dependencies do not have a
-compiled version for it yet.
+Il faut **Python 3.10 à 3.13**. La 3.14 est trop récente : plusieurs dépendances n'ont pas
+encore de version compilée pour elle.
 
-### By hand, if you prefer
+### À la main, si vous préférez
 
 ```bash
-git clone <repository-url> bramio
+git clone <url-du-depot> bramio
 cd bramio
 python -m venv venv
 ```
@@ -166,109 +182,117 @@ cp .env.example .env
 venv/bin/python3 installeur.py
 ```
 
-To see what is missing at any time (`venv\Scripts\python.exe` on Windows, `venv/bin/python3`
-on Linux/macOS):
+Pour savoir ce qui manque à tout moment (`venv\Scripts\python.exe` sous Windows,
+`venv/bin/python3` sous Linux/macOS) :
 
 ```bash
 config.py
 ```
 
-This command lists what is available on your machine and **which features are degraded,
-with the reason**.
+Cette commande liste ce qui est disponible sur votre machine et **quelles fonctions sont
+dégradées, avec la raison**.
 
-`requirements.txt` also contains `discord.py`, `discord-ext-voice-recv` and `PyNaCl`, for the
-Discord bot and voice. They are only used if a Discord token is set.
+`requirements.txt` contient aussi `discord.py`, `discord-ext-voice-recv` et `PyNaCl`, pour le
+bot et le vocal Discord. Ils ne servent que si un jeton Discord est renseigné.
 
-### Speech recognition is separate
+### Parler ne demande rien de plus
 
-`requirements-voix.txt` weighs several gigabytes (torch, Nemotron). Without it, Bramio works
-from the keyboard, the quick bar and the HUD; only dictation is missing, and it says so.
+Le micro marche dès l'installation, avec la reconnaissance vocale de Google. `requirements-voix.txt` (plusieurs
+gigaoctets) est facultatif : il ajoute une reconnaissance sur votre PC, utilisée quand Internet manque.
 
-## Settings
+## Réglages
 
-Two are required, the rest is optional. `.env.example` explains what each one is for and
-where to get it.
+Rien n'est obligatoire pour essayer. `.env.example` dit à quoi chaque réglage sert et où l'obtenir. Les deux principaux :
 
 | | |
 |---|---|
-| `GEMINI_API_KEY` | the main model. Without it, only the local tools answer |
-| `JARVIS_ACCESS_TOKEN` | protects the WebSocket, **which runs system commands** |
+| `GEMINI_API_KEY` | le modèle principal. Sans lui, seuls les outils locaux répondent |
+| `JARVIS_ACCESS_TOKEN` | protège le WebSocket, **qui exécute les commandes système** |
 
-The second is not optional in practice: without it, authentication is disabled and any
-program on the machine can drive Bramio. The installer generates a long random one.
-
----
-
-## Systems
-
-**Windows 10 and 11** — developed and tested there.
-
-**Linux, macOS** — Bramio starts, but some features are unavailable: those that rely on
-PowerShell, `winget`, the registry or the Windows API. They **say so** instead of failing
-mid-flight, and `config.py` lists them.
-
-> macOS has never been tried on a real machine. What is written here is what the code
-> intends, not what has been observed.
-
-## Privacy
-
-Nothing leaves the machine except the calls you configure to models, the weather and Home
-Assistant — and, if you enable them, Discord, Slack, Notion and Google Calendar.
-
-Conversations, configuration and email stay local. Keys live in `.env`, which `git` ignores.
-The HUD masks keys on screen: it never receives their value, only whether they are present.
-
-Irreversible actions — sending an email, uninstalling software — require explicit consent and
-**show exactly what is going to be sent** before doing it.
-
-## Security
-
-- **Protected WebSocket.** A token is generated at installation. Without a token, Bramio only
-  listens on the local machine.
-- **Options stay off.** An unticked option stays disabled, even without going through the
-  installer.
-- **Confirmation before risky actions.** Alarm, lock and remote control of the PC require
-  explicit consent.
-- **Code delegation and reminders.** The text of a task or a reminder is never executed as a
-  command.
-
-## Updates
-
-Current version: **1.9.0**. What changed is described in [NOTES-1.9.0.md](NOTES-1.9.0.md).
-
-On launch, Bramio asks GitHub whether a newer version exists and reports it. It never
-installs anything by itself. To turn this check off, set `JARVIS_DEPOT=non` in `.env`.
+Le second n'est pas optionnel en pratique : sans lui, l'authentification est désactivée et
+n'importe quel programme de la machine peut piloter Bramio. L'installeur en génère un long et
+aléatoire.
 
 ---
 
-## Contributing
+## Systèmes
 
-The project keeps two rules, which explain the shape of the code:
+**Windows 10 et 11** — développé et éprouvé là.
 
-**An unavailable feature says so.** It does not return an empty list, does not answer "done",
-does not invent a default value. Most fixes in this repository come from breaking this rule
-somewhere.
+**Linux, macOS** — Bramio démarre, mais une partie des fonctions est indisponible : celles qui
+reposent sur PowerShell, `winget`, le registre ou l'API Windows. Elles le **disent** au lieu
+d'échouer en vol, et `config.py` les énumère.
 
-**What is claimed is verified.** The `_test_*.py` files run directly, without a test
-framework:
+> macOS n'a jamais été essayé sur une vraie machine. Ce qui est écrit ici est ce que le code
+> prévoit, pas ce qui a été constaté.
+
+## Vie privée
+
+Ce qui sort de votre PC :
+
+- **votre voix**, quand vous lui parlez : elle est envoyée à Google pour être transcrite ;
+- **le texte de ses réponses**, quand il parle : il est envoyé à Microsoft pour être lu à voix haute ;
+- vos demandes, au modèle que vous configurez, et votre ville, à la météo ;
+- Home Assistant, Discord, Slack, Notion et Google Agenda, seulement si vous les activez.
+
+Le micro écoute en continu pour repérer son nom : tout ce qu'il prend pour une phrase part donc chez Google. Pour
+éviter ça, coupez le micro et écrivez-lui.
+
+Les conversations, la configuration et le courrier restent en local. Les clés vivent dans
+`.env`, que `git` ignore. Le HUD masque les clés à l'affichage : il ne reçoit jamais leur
+valeur, seulement leur présence.
+
+Les actions irréversibles — envoyer un e-mail, désinstaller un logiciel — demandent un accord
+explicite et **montrent exactement ce qui va partir** avant de le faire.
+
+## Sécurité
+
+- **WebSocket protégé.** Un jeton est généré à l'installation. Sans jeton, Bramio n'écoute
+  que sur la machine locale.
+- **Options éteintes pour de bon.** Une option non cochée reste désactivée, même sans passer
+  par l'installeur.
+- **Confirmation avant les actions à risque.** Alarme, serrure et pilotage du PC à distance
+  demandent un accord explicite.
+- **Délégation de code et rappels.** Le texte d'une tâche ou d'un rappel n'est jamais exécuté
+  comme une commande.
+
+## Mises à jour
+
+Version actuelle : **1.9.1**. Ce qui change est décrit dans [NOTES-1.9.1.md](NOTES-1.9.1.md).
+
+Au lancement, Bramio demande à GitHub s'il existe une version plus récente et le signale. Il
+n'installe rien tout seul. Pour couper cette vérification, mettez `JARVIS_DEPOT=non` dans `.env`.
+
+---
+
+## Contribuer
+
+Le projet garde deux règles, qui expliquent la forme du code :
+
+**Une fonction indisponible le dit.** Elle ne renvoie pas une liste vide, ne répond pas
+« c'est fait », n'invente pas de valeur par défaut. La plupart des corrections de ce dépôt
+viennent d'avoir enfreint cette règle quelque part.
+
+**Ce qui est affirmé est vérifié.** Les fichiers `tests/` s'exécutent directement, sans
+cadre de test :
 
 ```bash
-venv\Scripts\python.exe _test_machine.py
+venv\Scripts\python.exe banc.py machine
 ```
 
-They do not check that the code does what it does, but that it does not repeat mistakes
-already made — a sentence that froze the program, a first name hard-coded, a version
-comparison done in alphabetical order.
+Ils ne vérifient pas que le code fait ce qu'il fait, mais qu'il ne refait pas les erreurs
+déjà commises — une phrase qui figeait le programme, un prénom codé en dur, une comparaison
+de versions par ordre alphabétique.
 
-## Credits
+## Crédits
 
-- **TechEnClair** ([techenclair.fr](https://techenclair.fr), [@techenclair](https://www.tiktok.com/@techenclair) on TikTok) created the original
-  **J.A.R.V.I.S.**, free and not for resale. This project started from its version 9 (July 2026) and has been
-  rewritten and extended since. The Teacher Mode of 1.4 (quizzes, flashcards, lessons) is inspired by the one in
-  his version 10.6.
-- **JincocoDev** made [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui), the base of the interface (ISC License, see
+- **TechEnClair** ([techenclair.fr](https://techenclair.fr), [@techenclair](https://www.tiktok.com/@techenclair) sur TikTok) a créé le
+  **J.A.R.V.I.S.** d'origine, gratuit et interdit à la revente. Ce projet est parti de sa version 9 (juillet 2026),
+  réécrite et étendue depuis. Le Mode Professeur de la 1.4 (quiz, cartes mémoire, cours) s'inspire de celui de sa
+  version 10.6.
+- **JincocoDev** a fait [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui), la base de l'interface (licence ISC, voir
   [`frontend/LICENSE`](frontend/LICENSE)).
 
-## License
+## Licence
 
-[MIT](LICENSE). The interface in `frontend/` is under the ISC License (JincocoDev), see [`NOTICE`](NOTICE) for other credits.
+[MIT](LICENSE). L'interface du dossier `frontend/` est sous licence ISC (JincocoDev), voir [`NOTICE`](NOTICE) pour les autres crédits.

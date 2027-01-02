@@ -59,15 +59,10 @@ webmail-desktop/installer/
 banc-dernier.json
 essai/
 
-# Outil de mainteneur, pas du produit. Quelqu'un qui clone le depot ne peut
-# rien publier dessus. Et surtout : sa liste de motifs interdits contient les
-# chaines interdites — un scanner dont les motifs vivent dans l'arbre scanne
-# se signale lui-meme, indefiniment.
+# Outil de mainteneur
 publier.py
 
-# Bruit visible sur le depot public : un fichier de debogage rempli de
-# « send_message a demarre! », un numero de cache interne, et une note de
-# travail qui tutoie l'utilisateur et decrit sa redirection OneDrive.
+# Fichiers de travail
 DEBUG_ALIVE.txt
 .jarvis_cache_version
 docs/proposition_memoire_partagee.md

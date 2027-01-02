@@ -12,6 +12,8 @@ function traduire(l) {
     .replace("{t}", lien("https://techenclair.fr", "J.A.R.V.I.S. v9, TechEnClair"))
     .replace("{o}", lien("https://github.com/jincocodev/openclaw-jarvis-ui", "openclaw-jarvis-ui"))
     .replace("{f}", lien("https://codepen.io/filipz/pen/yyyRgry", "Three.js Orb Visualizer"));
+  document.title = t("titre");
+  document.querySelectorAll("[data-i18n-alt]").forEach((e) => { e.alt = t(e.dataset.i18nAlt); });
   $("langue").value = langue;
   try { localStorage.setItem("jarvis-langue", langue); } catch { /* stockage refusé */ }
 }
@@ -25,5 +27,13 @@ function langueVoulue() {
 $("langue").addEventListener("change", (e) => traduire(e.target.value));
 traduire(langueVoulue());
 
-let reste = 418;
-setInterval(() => { reste = reste > 1 ? reste - 1 : 420; $("compte").textContent = `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, "0")}`; }, 1000);
+// Hors de Windows, le .exe ne sert à rien : la page des versions dit quoi prendre.
+if (!/Windows/.test(navigator.userAgent)) document.querySelectorAll("[data-exe]").forEach((a) => { a.href = "https://github.com/lorenzoromabramanti-bot/bramio/releases/latest"; });
+
+// Barre du haut : transparente sur le grand titre, pleine ensuite
+const barre = () => document.body.classList.toggle("apres", scrollY > innerHeight * 0.4);
+addEventListener("scroll", barre, { passive: true }); barre();
+
+let reste = 420; let minuteur = 0;
+const battre = () => { reste = reste > 1 ? reste - 1 : 420; $("compte").textContent = `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, "0")}`; };
+document.querySelector("[data-lumiere=bougie]").addEventListener("click", () => { clearInterval(minuteur); reste = 421; battre(); minuteur = setInterval(battre, 1000); });

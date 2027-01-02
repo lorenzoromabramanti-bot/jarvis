@@ -7,7 +7,7 @@
 
 # Bramio
 
-[English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · **Português**
+[English](README.en.md) · [Français](README.md) · [Español](README.es.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · **Português**
 
 Um assistente de voz para o computador. Ele escuta, responde e age na sua máquina: Home
 Assistant, e-mail, atualizações de software, VPN, abrir aplicativos, ler a tela.
@@ -235,7 +235,7 @@ Ações irreversíveis — enviar um e-mail, desinstalar um programa — pedem a
 
 ## Atualizações
 
-Versão atual: **1.9.0**. As mudanças estão descritas em [NOTES-1.9.0.md](NOTES-1.9.0.md).
+Versão atual: **1.9.1**. As mudanças estão descritas em [NOTES-1.9.1.md](NOTES-1.9.1.md).
 
 Ao iniciar, o Bramio pergunta ao GitHub se existe uma versão mais recente e avisa. Ele nunca
 instala nada sozinho. Para desativar essa verificação, coloque
@@ -251,11 +251,11 @@ O projeto segue duas regras, que explicam a forma do código:
 inventa um valor padrão. A maioria das correções deste repositório veio de ter quebrado essa
 regra em algum lugar.
 
-**O que é afirmado é verificado.** Os arquivos `_test_*.py` rodam diretamente, sem framework de
+**O que é afirmado é verificado.** Os arquivos `tests/` rodam diretamente, sem framework de
 testes:
 
 ```bash
-venv\Scripts\python.exe _test_machine.py
+venv\Scripts\python.exe banc.py machine
 ```
 
 Eles não verificam que o código faz o que faz, e sim que ele não repete erros já cometidos — uma

@@ -102,7 +102,7 @@ function dessiner(ms) {
   image = 0; const H = innerHeight; const fin = pile.getBoundingClientRect().bottom;
   // Après la pile, la toile se cache, puis la sphère revient pour la dernière section
   const bout = adieu.getBoundingClientRect(); const final = fin < 0 && bout.top < H;
-  toile.hidden = fin < 0 && !final; document.body.classList.toggle('apres', fin < 90);
+  toile.hidden = fin < 0 && !final;
   if (toile.hidden || document.hidden) return;
   const t = calm.matches ? 2 : ms / 1000;
   let i = 0; while (i < cartes.length - 1 && cartes[i + 1].getBoundingClientRect().top <= 1) i += 1;
@@ -138,7 +138,10 @@ if (gl) {
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { souris.x = e.clientX; souris.y = e.clientY; souris.voulue = 1; } }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { souris.voulue = 0; });
   document.querySelectorAll('[data-lumiere]').forEach((b) => b.addEventListener('click', () => {
-    const l = lumieres[b.dataset.lumiere]; l[1] = 1 - l[1]; b.setAttribute('aria-pressed', String(!l[1])); relancer();
+    const l = lumieres[b.dataset.lumiere];
+    if (b.dataset.lumiere === 'bougie') { l[1] = 0; setTimeout(() => { l[1] = 1; relancer(); }, 450); }   // le minuteur repart : la flamme aussi
+    else { l[1] = 1 - l[1]; b.setAttribute('aria-pressed', String(!l[1])); }
+    relancer();
   }));
   document.querySelectorAll('[data-objet]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.objet === jeu.vers) return;
