@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 r"""
-J.A.R.V.I.S — Une seule instance, et une trace quand elle s'arrête
+Bramio — Une seule instance, et une trace quand elle s'arrête
 ===================================================================
 Deux problèmes distincts, une seule cause commune : on ne sait jamais quel
-JARVIS tourne.
+Bramio tourne.
 
 1. LANCER SANS FERMER L'ANCIEN. On relance après une modification, l'ancien
    processus tient toujours le port 8765 ET le microphone. Le nouveau
-   démarre, ne peut pas prendre le micro, et l'utilisateur parle à un JARVIS
+   démarre, ne peut pas prendre le micro, et l'utilisateur parle à un Bramio
    qui n'écoute pas — en croyant utiliser la version qu'il vient de modifier.
    `terminer_anciennes()` ferme les autres AVANT que le nouveau s'installe.
 
@@ -69,7 +69,7 @@ def journaliser(message):
 
 def est_jarvis(cmdline, cwd, racine=None):
     """
-    Cette ligne de commande est-elle un vrai lancement de JARVIS ?
+    Cette ligne de commande est-elle un vrai lancement de Bramio ?
 
     Le contrôle porte sur le DERNIER argument (`... main2.py`) et sur le
     répertoire de travail. Chercher « main2.py » n'importe où dans la ligne
@@ -104,7 +104,7 @@ def _ancetres(pid):
 
 def autres_instances(racine=None):
     """
-    (instances, raison). Les autres JARVIS lancés depuis ce dossier.
+    (instances, raison). Les autres Bramio lancés depuis ce dossier.
 
     Sans psutil, renvoie une raison au lieu d'une liste vide : « aucune autre
     instance » et « je ne sais pas regarder » ne sont pas la même chose, et
@@ -132,7 +132,7 @@ def terminer_anciennes(racine=None, delai=DELAI_ARRET_DOUX):
 
     D'abord `terminate()` — l'ancien peut relâcher le micro et le port
     proprement — puis `kill()` pour ceux qui n'ont pas obéi dans le délai.
-    Chaque décision est journalisée : si un JARVIS disparaît, on doit
+    Chaque décision est journalisée : si un Bramio disparaît, on doit
     pouvoir lire QUI l'a fermé.
     """
     instances, raison = autres_instances(racine)
@@ -176,9 +176,9 @@ _HUD_MOTS = ("vite", "server\\index.js", "concurrently", "npm run", "npm-cli.js"
 
 def est_compagnon(cmdline, cwd, racine=None, dossier_hud=None):
     """
-    Est-ce l'oreille ou le HUD d'un JARVIS de ce dossier ?
+    Est-ce l'oreille ou le HUD d'un Bramio de ce dossier ?
 
-    Les deux survivent à leur JARVIS : relancé plusieurs fois le 06/11, il laissait une oreille et un
+    Les deux survivent à leur Bramio : relancé plusieurs fois le 06/11, il laissait une oreille et un
     HUD de plus à chaque fois (quatre oreilles sur le même port). L'oreille : `oreille.py` en dernier
     argument, lancée depuis ce dossier. Le HUD : son dossier (dans la ligne ou comme répertoire de
     travail) ET un de ses programmes ; un simple terminal ouvert dans ce dossier n'est pas visé.
@@ -198,7 +198,7 @@ def est_compagnon(cmdline, cwd, racine=None, dossier_hud=None):
 
 
 def terminer_compagnons(dossier_hud=None, racine=None, delai=3.0):
-    """Ferme l'oreille et le HUD laissés par un JARVIS précédent, avant que celui-ci lance les siens.
+    """Ferme l'oreille et le HUD laissés par un Bramio précédent, avant que celui-ci lance les siens.
     Renvoie les pid fermés. Jamais soi-même ni un ancêtre."""
     if psutil is None:
         return []
@@ -238,7 +238,7 @@ def armer_traces():
     Aucun ne couvre `os._exit()` ni un `kill -9` : c'est justement ce que
     l'absence de ligne « arret » dans le journal permettra de conclure.
     """
-    journaliser("demarrage : JARVIS demarre (python %s)" % sys.version.split()[0])
+    journaliser("demarrage : Bramio demarre (python %s)" % sys.version.split()[0])
 
     try:
         import faulthandler
@@ -274,7 +274,7 @@ if __name__ == "__main__":
     instances, raison = autres_instances()
     print()
     print("=" * 70)
-    print("INSTANCES JARVIS")
+    print("INSTANCES Bramio")
     print("=" * 70)
     if raison:
         print("  %s" % raison)

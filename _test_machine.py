@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Verifie que JARVIS repond sur la machine ou il tourne, et vite.
+Verifie que Bramio repond sur la machine ou il tourne, et vite.
 
 Ces sept questions partaient au modele, qui mettait de 3 a 15 SECONDES a
 repondre qu'il n'avait pas acces a l'information — alors que psutil etait
@@ -92,7 +92,7 @@ def verifier():
         assert r and "RAM" in r, "« %s » ne repond plus la RAM : %r" % (phrase, r)
     print("  OK  « ram » est un mot entier (plus dans « programme »), et repond toujours")
 
-    # La connexion doit etre TESTEE, pas deduite. JARVIS repondait
+    # La connexion doit etre TESTEE, pas deduite. Bramio repondait
     # « puisque nous conversons en temps reel, la reponse est oui » — un
     # sophisme : lui et le navigateur sont sur la meme machine.
     import tools.machine as m

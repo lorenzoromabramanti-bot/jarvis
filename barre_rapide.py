@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Barre rapide et raccourci global
+Bramio — Barre rapide et raccourci global
 ==============================================
 Ctrl+Alt+J depuis n'importe quelle application fait apparaitre une barre au
 centre de l'ecran. On tape, on lit la reponse, Echap referme.
@@ -26,7 +26,7 @@ le lancement, masquee ; l'afficher est instantane.
 
 CE MODULE NE FAIT RIEN SANS FENETRE
 Sur un systeme sans pywebview ou hors Windows, `demarrer()` renvoie une
-raison lisible au lieu d'echouer en vol. Le reste de JARVIS continue.
+raison lisible au lieu d'echouer en vol. Le reste de Bramio continue.
 """
 
 import ctypes
@@ -35,7 +35,7 @@ import sys
 import threading
 import time
 
-# Combinaison : Ctrl + Alt + J. J comme JARVIS, et libre sous Windows —
+# Combinaison : Ctrl + Alt + J. J comme Bramio, et libre sous Windows —
 # Alt+Espace ouvre le menu systeme, Ctrl+Espace est pris par les IME.
 MOD_ALT, MOD_CONTROL, MOD_NOREPEAT = 0x0001, 0x0002, 0x4000
 VK_J = 0x4A
@@ -52,7 +52,7 @@ LARGEUR = 720
 TAILLE_MINIMALE = (300, 50)
 
 # Un panneau VIDE s'est affiche (16/11/2026, capture de l'utilisateur) : la fenetre avait la bonne taille, la page ne
-# peignait rien. Cause exacte inconnue (serveur de l'interface demarre apres JARVIS, rendu WebView2 perdu apres un jeu
+# peignait rien. Cause exacte inconnue (serveur de l'interface demarre apres Bramio, rendu WebView2 perdu apres un jeu
 # plein ecran ou une longue veille…). Ouvrir repasse donc par le chemin du premier affichage, qui peint toujours : la
 # page est rechargee, CACHEE, si elle ne repond pas ou si la barre est restee fermee plus de RECHARGE_APRES secondes.
 RECHARGE_APRES = 120          # secondes fermee avant de recharger la page a l'ouverture
@@ -61,7 +61,7 @@ PAS_ATTENTE = 0.15
 JOURNAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "barre_rapide.log")
 # Plutot qu'un panneau vide : une phrase, dans les couleurs de la barre.
 PAGE_ABSENTE = ("<body style='margin:0;height:100vh;display:grid;place-items:center;background:#0B0D12;color:#CFD6E4;"
-                "font:15px Segoe UI,system-ui,sans-serif'>L'interface de JARVIS ne répond pas. "
+                "font:15px Segoe UI,system-ui,sans-serif'>L'interface de Bramio ne répond pas. "
                 "Réessaie dans un instant.</body>")
 
 _fenetre = None
@@ -127,7 +127,7 @@ def creer(url_base):
     _url_page = "%s/barre.html" % url_base.rstrip("/")
     _fermee_a = time.monotonic()
     _fenetre = webview.create_window(
-        title="JARVIS",
+        title="Bramio (barre rapide)",   # pas « Bramio » tout court : FindWindow cherche la grande fenêtre
         url=_url_page,
         width=LARGEUR, height=HAUTEUR_COMPACTE, x=x, y=y,
         frameless=True, easy_drag=False, on_top=True,
@@ -269,7 +269,7 @@ def demarrer():
 
 
 if __name__ == "__main__":
-    # Essai isole : la barre seule, sans le reste de JARVIS.
+    # Essai isole : la barre seule, sans le reste de Bramio.
     import webview
     creer("http://localhost:8001")
     ok, raison = None, None

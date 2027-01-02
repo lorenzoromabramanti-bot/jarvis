@@ -1,11 +1,11 @@
 @echo off
 SETLOCAL EnableDelayedExpansion
-TITLE J.A.R.V.I.S - Installation Automatique ()
+TITLE Bramio - Installation Automatique ()
 COLOR 0A
 cd /d "%~dp0"
 
 echo ======================================================
-echo           INSTALLATION DE J.A.R.V.I.S
+echo           INSTALLATION DE Bramio
 echo           Site :
 echo ======================================================
 echo.
@@ -79,7 +79,7 @@ if "!ROOT_STATUS!"=="NON" (
     echo [^!] LE FICHIER INSTALL.BAT N'EST PAS AU BON ENDROIT.
     echo.
     echo POUR CORRIGER :
-    echo 1. Allez dans votre dossier JARVIS (la ou se trouve main2.py^).
+    echo 1. Allez dans votre dossier Bramio (la ou se trouve main2.py^).
     echo 2. Copiez ce fichier 'install.bat' a l'interieur.
     echo 3. Relancez-le depuis ce dossier.
     echo.
@@ -89,7 +89,7 @@ if "!ROOT_STATUS!"=="NON" (
 )
 
 if "!CHROME_STATUS!"=="NON" (
-    echo [^!] ATTENTION : Chrome est introuvable. JARVIS en a besoin.
+    echo [^!] ATTENTION : Chrome est introuvable. Bramio en a besoin.
     echo [^!] Veuillez l'installer avant de continuer.
     echo.
 )
@@ -150,7 +150,7 @@ if !PY_MAJOR! LSS 3 (
 ) else if !PY_MINOR! GEQ 13 (
     echo [INFO] Python !PY_VER! detecte ^(version experimentale^).
     echo [INFO] PyAudio peut ne pas etre disponible sur cette version.
-    echo [INFO] JARVIS utilisera audioop-lts comme remplacement automatique.
+    echo [INFO] Bramio utilisera audioop-lts comme remplacement automatique.
     set "PY_IS_313_PLUS=1"
 ) else (
     echo [OK] Version Python !PY_VER! compatible.
@@ -202,7 +202,7 @@ echo [2/3] Installation des modules Audio, Vision et Interface Native...
 echo [SYSTEME] Installation de PyWebView (fenetre application native)...
 "%V_PY%" -m pip install pywebview
 if !errorlevel! neq 0 (
-    echo [INFO] PyWebView non installe. JARVIS s'ouvrira dans le navigateur Chrome.
+    echo [INFO] PyWebView non installe. Bramio s'ouvrira dans le navigateur Chrome.
 )
 
 :: --- Edge WebView2 Runtime (moteur requis par PyWebView sur Windows) ---
@@ -236,7 +236,7 @@ if "!WEBVIEW2_OK!"=="1" (
         echo [OK] Edge WebView2 Runtime installe.
     ) else (
         echo [INFO] Impossible de telecharger Edge WebView2.
-        echo [INFO] JARVIS s'ouvrira dans Chrome si WebView2 est absent.
+        echo [INFO] Bramio s'ouvrira dans Chrome si WebView2 est absent.
     )
 )
 
@@ -248,7 +248,7 @@ if !errorlevel! neq 0 (
     echo [SYSTEME] Tentative avec une version compatible...
     "%V_PY%" -m pip install pygame>=2.5.0 --only-binary :all:
     if !errorlevel! neq 0 (
-        echo [INFO] Pygame n'a pas pu etre installe. JARVIS fonctionnera sans son audio.
+        echo [INFO] Pygame n'a pas pu etre installe. Bramio fonctionnera sans son audio.
     )
 )
 
@@ -274,7 +274,7 @@ if !errorlevel! neq 0 (
     )
 )
 
-:: --- Controle volume + luminosite (fonctions locales JARVIS) ---
+:: --- Controle volume + luminosite (fonctions locales Bramio) ---
 echo [SYSTEME] Installation des modules volume et luminosite...
 "%V_PY%" -m pip install pycaw screen-brightness-control 2>nul
 
@@ -297,7 +297,7 @@ echo [SYSTEME] Generation du fichier de lancement 'DEMARRER_JARVIS.bat'...
 (
 echo @echo off
 echo chcp 65001 ^>nul 2^>^&1
-echo TITLE J.A.R.V.I.S -
+echo TITLE Bramio -
 echo COLOR 0B
 echo cd /d "%%~dp0"
 echo.
@@ -311,7 +311,7 @@ echo exit /b
 echo.
 echo :repair
 echo =====================================================================
-echo [ATTENTION] L'environnement de JARVIS est absent ou endommage.
+echo [ATTENTION] L'environnement de Bramio est absent ou endommage.
 echo             Cela arrive si Python a ete desinstalle ou mis a jour
 echo             ou si le dossier d'installation a ete deplace.
 echo =====================================================================
@@ -347,7 +347,7 @@ echo.
 echo ------------------------------------------------------
 echo  PERSONNALISATION DE VOTRE IA
 echo ------------------------------------------------------
-echo Par defaut, JARVIS est configure pour s'adresser a 'Monsieur'.
+echo Par defaut, Bramio est configure pour s'adresser a 'Monsieur'.
 echo Si vous voulez qu'il utilise VOTRE prenom, ecrivez-le ici :
 echo (Ou appuyez simplement sur [ENTREE] pour garder 'Monsieur'^)
 echo.
@@ -387,7 +387,7 @@ if "!PN_INVALIDE!"=="1" (
 
 :: 5. Appliquer la personnalisation
 echo.
-echo [SYSTEME] Transformation de JARVIS en cours...
+echo [SYSTEME] Transformation de Bramio en cours...
 echo Remplacement de 'Monsieur' par '!PN!' dans le code source...
 
 ".\venv\Scripts\python.exe" "_setup\rename_user.py" "!PN!"

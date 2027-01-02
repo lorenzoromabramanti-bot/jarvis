@@ -69,10 +69,10 @@ def verifier():
              sorted({"%d.%d" % v for v in versions})))
 
     # ── Chemin trop long ────────────────────────────────────────────────
-    court = os.path.join(os.path.expanduser("~"), "JARVIS")
+    court = os.path.join(os.path.expanduser("~"), "Bramio")
     ok, _ = am.verifier_dossier(court)
     assert ok, "un chemin court et normal a ete refuse : %s" % court
-    long = os.path.join(os.path.expanduser("~"), "a" * 120, "JARVIS")
+    long = os.path.join(os.path.expanduser("~"), "a" * 120, "Bramio")
     ok, raison = am.verifier_dossier(long)
     assert not ok, "un chemin de %d caracteres a ete accepte" % len(long)
     assert "caracteres" in raison or "caractères" in raison, \
@@ -95,7 +95,7 @@ def verifier():
         assert os.path.exists(os.path.join(cible, "tools", "machine.py")), \
             "l'arborescence n'a pas ete conservee"
         assert not os.path.exists(os.path.join(cible, "jarvis-1.0.0")), \
-            "le dossier racine subsiste : on obtiendrait JARVIS/jarvis-1.0.0/main2.py"
+            "le dossier racine subsiste : on obtiendrait Bramio/jarvis-1.0.0/main2.py"
         dehors = os.path.join(dossier, "evade.txt")
         assert not os.path.exists(dehors), "un fichier est sorti du dossier cible"
         print("  OK  extraction : racine retranchee, rien ne sort du dossier")
@@ -120,13 +120,13 @@ def verifier():
     # Mesure sur Ubuntu 26.04 : pygame n'a pas de version compilee pour
     # Python 3.14, et sa compilation reclame les en-tetes SDL. pip s'arretait
     # sur CE paquet, et les quarante-huit autres n'etaient jamais installes —
-    # JARVIS devenait inutilisable a cause d'une bibliotheque qui ne sert
+    # Bramio devenait inutilisable a cause d'une bibliotheque qui ne sert
     # qu'a jouer du son.
     assert "_installer_un_par_un" in source, "la reprise paquet par paquet a disparu"
     assert "dernieres" in source, "les lignes d'erreur ne sont plus conservees"
     for vital in ("edge-tts", "python-dotenv", "websockets"):
         assert vital in am.INDISPENSABLES, \
-            "%s devrait etre indispensable : sans lui JARVIS ne demarre pas" % vital
+            "%s devrait etre indispensable : sans lui Bramio ne demarre pas" % vital
     assert "pygame" not in am.INDISPENSABLES, \
         "pygame ne sert qu'a jouer du son : il ne doit pas bloquer l'installation"
     print("  OK  reprise paquet par paquet, %d paquets juges indispensables"

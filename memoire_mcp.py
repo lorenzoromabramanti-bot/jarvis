@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Serveur MCP « mémoire » (mémoire partagée SEULE)
+Bramio — Serveur MCP « mémoire » (mémoire partagée SEULE)
 =============================================================
 Le point d'entrée des agents de code (Claude Code, Codex, OpenCode) dans le vault
 `memoire_partagee` : lister, chercher, lire, écrire. Rien d'autre.

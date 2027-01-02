@@ -29,11 +29,11 @@ export default function statusRoutes(config, ocConfigPath) {
   // Model Status
   //
   // Version d'origine : interrogeait chat.history et sessions.list, deux
-  // methodes du protocole OpenClaw. L'adaptateur JARVIS renvoie pour elles
+  // methodes du protocole OpenClaw. L'adaptateur Bramio renvoie pour elles
   // une liste vide et une session sans metadonnees — le panneau affichait
   // donc « — » et 0% en permanence, quoi qu'il arrive dans la conversation.
   //
-  // Ce qui est reellement disponible cote JARVIS :
+  // Ce qui est reellement disponible cote Bramio :
   //   - le modele : oui, via get_available_models -> champ « prefered ».
   //   - les jetons : NON. main2.py ne compte rien (aucun prompt_tokens /
   //     completion_tokens / total_tokens dans tout le fichier). On renvoie
@@ -46,7 +46,7 @@ export default function statusRoutes(config, ocConfigPath) {
       res.json({
         model: typeof actif === 'string' ? actif : (actif.name || ''),
         provider: '',
-        tokensDisponibles: false,   // JARVIS ne compte pas les jetons
+        tokensDisponibles: false,   // Bramio ne compte pas les jetons
         contextTokens: null,
         totalTokens: null,
         contextWindow: null,

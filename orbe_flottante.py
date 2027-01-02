@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Orbe flottante
+Bramio — Orbe flottante
 ============================
 Une petite orbe de verre (1.5 : la même que le HUD « Orbe de verre », claire
 le jour, sombre la nuit), toujours au-dessus des autres fenêtres, en bas à
-droite de l'écran. Elle respire au repos, prend un anneau quand JARVIS
+droite de l'écran. Elle respire au repos, prend un anneau quand Bramio
 réfléchit, vibre quand il parle (état lu sur /api/events, le flux du HUD).
 Clic : la barre rapide. Glisser : la déplacer. Double-clic : cachée jusqu'au
 prochain démarrage.
@@ -46,7 +46,7 @@ _hwnd = None
 _cachee_par_lui = False   # double-clic : on ne la remontre plus d'ici le prochain démarrage
 _cachee_plein_ecran = False
 
-# Chargées au démarrage, pas à l'import : JARVIS doit rester importable hors Windows (_test_portabilite).
+# Chargées au démarrage, pas à l'import : Bramio doit rester importable hors Windows (_test_portabilite).
 user32 = gdi32 = None
 
 
@@ -79,7 +79,7 @@ def theme_du_moment(heure=None):
 
 
 def rayon(taille, t, intensite):
-    """Rayon de la sphère à l'instant t : elle respire, et vibre quand JARVIS parle."""
+    """Rayon de la sphère à l'instant t : elle respire, et vibre quand Bramio parle."""
     return taille * (.30 + math.sin(t * 1.6) * .025 + intensite * .035 * math.sin(t * 9))
 
 
@@ -110,7 +110,7 @@ def _sphere(diametre, theme):
 def rendu(taille, t, intensite, teinte=TEINTE, theme=None):
     """
     L'image RGBA d'un instant : la sphère de verre (opaque, bord adouci d'un pixel), un disque à alpha 1/255,
-    invisible, pour que la souris attrape l'orbe autour, et un arc quand JARVIS réfléchit ou parle.
+    invisible, pour que la souris attrape l'orbe autour, et un arc quand Bramio réfléchit ou parle.
     `teinte` (JARVIS_ORBE_TEINTE) servait aux particules d'avant la 1.5 : gardée pour ne casser aucun appel.
     """
     from PIL import Image, ImageDraw
@@ -134,7 +134,7 @@ def rendu(taille, t, intensite, teinte=TEINTE, theme=None):
 # Par défaut ; JARVIS_ORBE_FORME=orbe rend l'ancienne orbe en bas à droite.
 ILE_FENETRE = (300, 56)                     # pixels logiques ; la pilule dessinée dedans est plus petite
 ILE_LARGEURS = {"idle": 84, "listening": 220, "thinking": 220, "searching": 220, "responding": 240}
-ILE_TEXTES = {"listening": "Je t'écoute", "thinking": "Je réfléchis", "searching": "Je cherche", "responding": "JARVIS"}
+ILE_TEXTES = {"listening": "Je t'écoute", "thinking": "Je réfléchis", "searching": "Je cherche", "responding": "Bramio"}
 _ile = {"largeur": float(ILE_LARGEURS["idle"]), "vu": None}
 
 
@@ -217,7 +217,7 @@ def _octets_bgra(img):
     return np.dstack([rgb[..., 2], rgb[..., 1], rgb[..., 0], a[..., 3]]).astype(np.uint8).tobytes()
 
 
-# ── État de JARVIS (même flux que le HUD et la barre rapide) ──────────────
+# ── État de Bramio (même flux que le HUD et la barre rapide) ──────────────
 
 def _changer_etat(nom):
     _etat["nom"], _etat["depuis"] = nom, time.time()
@@ -385,7 +385,7 @@ def _boucle_fenetre():
                        lpszClassName="JarvisOrbe")
     user32.RegisterClassW(ctypes.byref(classe))
     _hwnd = user32.CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-                                   "JarvisOrbe", "JARVIS orbe", WS_POPUP, x0, y0,
+                                   "JarvisOrbe", "Bramio orbe", WS_POPUP, x0, y0,
                                    *([round(v * echelle) for v in ILE_FENETRE] if forme() == "ile" else [taille, taille]),
                                    None, None, hinst, None)
     _dessiner(_hwnd, taille)

@@ -108,7 +108,7 @@ function constellation(cx, cy, R, W, H) {
   ctx.globalAlpha = 1;
 }
 
-// ce que fait JARVIS se voit autour de l'orbe : il écoute (ondes), réfléchit (points qui tournent), parle (barres)
+// ce que fait Bramio se voit autour de l'orbe : il écoute (ondes), réfléchit (points qui tournent), parle (barres)
 function halos(cx, cy, R) {
   ctx.lineCap = 'round';
   if (anim.etat === 'ecoute') {

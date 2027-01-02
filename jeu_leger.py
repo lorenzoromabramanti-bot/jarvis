@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — « JARVIS léger » pendant les jeux (2026-10-17)
+Bramio — « Bramio léger » pendant les jeux (2026-10-17)
 ===========================================================
 Un outil de mode jeu peut écrire ~/mode-jeu/actif.json pendant une
-partie, avec "jarvis_leger": true si l'option est cochée. Les boucles de fond lourdes de JARVIS
+partie, avec "jarvis_leger": true si l'option est cochée. Les boucles de fond lourdes de Bramio
 (antivirus en direct toutes les 3 s, surveillance du ciel qui peut PARLER en pleine partie) sautent
 alors leur tour. La voix et les commandes restent actives. Windows Defender continue de protéger.
 """
@@ -18,7 +18,7 @@ _cache = [0.0, False]
 
 
 def actif(fichier=None, maintenant=None, delai=5.0):
-    """Vrai si le mode jeu tourne (son PID est vivant) et demande à JARVIS de s'alléger. Relu au plus toutes les 5 s."""
+    """Vrai si le mode jeu tourne (son PID est vivant) et demande à Bramio de s'alléger. Relu au plus toutes les 5 s."""
     t = time.monotonic() if maintenant is None else maintenant
     if fichier is None and t - _cache[0] < delai:
         return _cache[1]

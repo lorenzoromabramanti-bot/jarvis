@@ -1,7 +1,7 @@
-// ── Orbe de verre (JARVIS 1.5) ───────────────────────────────────────────
+// ── Orbe de verre (Bramio 1.5) ───────────────────────────────────────────
 //
 // Même branchement que le HUD actuel, rien de nouveau côté serveur :
-//   - /api/events (SSE) : états de JARVIS (« agent-state:… »), réponses
+//   - /api/events (SSE) : états de Bramio (« agent-state:… »), réponses
 //     ({ text, done, role }), panneaux demandés (« open-panel »), événements
 //     (« jarvis-event », dont ha_state_changed) ;
 //   - POST /api/chat { message } : une question tapée ;
@@ -46,13 +46,13 @@ function horloge() {
 horloge();
 setInterval(horloge, 15000);
 
-// ── État de JARVIS : l'île et l'orbe ──────────────────────────────────────
+// ── État de Bramio : l'île et l'orbe ──────────────────────────────────────
 const TEXTES_ETAT = {
-  idle: 'Jarvis t\'écoute', listening: 'Jarvis t\'écoute', thinking: 'Jarvis réfléchit…',
-  responding: 'Jarvis parle', hors: 'Connexion à Jarvis…', ecoute: 'Parle, je t\'écoute…',
-  sommeil: 'Jarvis dort · dis « Jarvis »',
+  idle: 'Bramio t\'écoute', listening: 'Bramio t\'écoute', thinking: 'Bramio réfléchit…',
+  responding: 'Bramio parle', hors: 'Connexion à Bramio…', ecoute: 'Parle, je t\'écoute…',
+  sommeil: 'Bramio dort · dis « Bramio »',
 };
-// Ce que la page montre. « sommeil » n'existe qu'ici : JARVIS ne l'envoie jamais.
+// Ce que la page montre. « sommeil » n'existe qu'ici : Bramio ne l'envoie jamais.
 function afficher(e) {
   racine.dataset.etat = e;
   $('ile-texte').textContent = TEXTES_ETAT[e];
@@ -105,12 +105,12 @@ function etat(e) {
   const connu = TEXTES_ETAT[e] && e !== 'sommeil' ? e : 'idle';
   const avant = racine.dataset.etat;
   const dormait = sommeil.endormi();
-  sommeil.etat(connu);                       // tout sauf « idle » réveille, et réaffiche l'état de JARVIS
+  sommeil.etat(connu);                       // tout sauf « idle » réveille, et réaffiche l'état de Bramio
   if (dormait && sommeil.endormi()) return;  // toujours endormie : un « idle » du flux ne la réveille pas
   afficher(connu);
   jouerSon(sonPourTransition(avant, connu));
 }
-// Pour les essais (?sommeil=…) : jouer le rôle de JARVIS sans lui.
+// Pour les essais (?sommeil=…) : jouer le rôle de Bramio sans lui.
 if (new URLSearchParams(location.search).has('sommeil')) window.__verre = { etat, sommeil };
 
 // ── Onde vocale : 31 points, plus hauts au milieu ; le CSS les anime selon l'état ──
@@ -175,7 +175,7 @@ function connecter() {
     if (d.type === 'heartbeat') return;
     if (typeof d.type === 'string' && d.type.startsWith('agent-state:')) {
       const e = d.type.slice('agent-state:'.length);
-      // Le micro de JARVIS repasse par « idle » entre deux bouts de son : ça ne doit pas effacer « Parle… »
+      // Le micro de Bramio repasse par « idle » entre deux bouts de son : ça ne doit pas effacer « Parle… »
       if (e === 'idle' && racine.dataset.etat === 'ecoute') return;
       etat(e);
       return;
@@ -203,7 +203,7 @@ function connecter() {
 connecter();
 
 // ── Micro ─────────────────────────────────────────────────────────────────
-// Sur le PC, l'oreille de JARVIS écoute déjà la pièce : le bouton lui dit « la prochaine phrase est pour
+// Sur le PC, l'oreille de Bramio écoute déjà la pièce : le bouton lui dit « la prochaine phrase est pour
 // toi » (ecoute_directe), sans le mot d'éveil. Sur un téléphone, cette oreille ne t'entend pas : on
 // prend la dictée du navigateur (Safari, Chrome) et la phrase part comme si elle était tapée.
 const Dictee = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -416,7 +416,7 @@ async function maison() {
 maison();
 
 // ── Cartes façon Opal : météo, musique, appareils ─────────────────────────
-// Elles apparaissent quand on en parle (la phrase de l'utilisateur ou la réponse de JARVIS), comme le
+// Elles apparaissent quand on en parle (la phrase de l'utilisateur ou la réponse de Bramio), comme le
 // panneau Pronote, et repartent seules au bout de 90 s. Côté serveur, seule la météo détaillée (heures,
 // pluie, mini/maxi) est nouvelle ; la musique et les appareils lisent Home Assistant.
 const SUJETS = {

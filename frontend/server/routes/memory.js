@@ -40,7 +40,7 @@ router.get('/memory', async (req, res) => {
         for (const line of content.split('\n')) {
           const match = line.match(/^## (.+)/);
           if (match) {
-            topics.push(match[1].trim().replace(/^JARVIS UI\s*[—–-]\s*/, ''));
+            topics.push(match[1].trim().replace(/^Bramio UI\s*[—–-]\s*/, ''));
           }
         }
       } catch {}

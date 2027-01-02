@@ -1,4 +1,4 @@
-// Démo du site : l'interface « cartes » telle quelle, avec un faux JARVIS dans le navigateur. Rien n'est envoyé.
+// Démo du site : l'interface « cartes » telle quelle, avec un faux Bramio dans le navigateur. Rien n'est envoyé.
 // Construite par « npm run demo » dans docs/cartes/. Mêmes messages que server/gateway.js.
 const pause = (ms) => new Promise((f) => setTimeout(f, ms));
 const flux = new Set();
@@ -42,7 +42,7 @@ async function repondre(message) {
   const lampe = t.match(/^(allume|eteins) (.+)/);
   if (lampe) { texte(`${lampe[1] === 'allume' ? 'J’allume' : 'J’éteins'} ${message.slice(-lampe[2].length)}.`); return; }
   if (/\blune\b/.test(t)) { texte('La Lune est à 384 400 km de la Terre, en moyenne.'); return; }
-  texte('Ici, c’est une démo. Le vrai JARVIS, lui, te répondrait.');
+  texte('Ici, c’est une démo. Le vrai Bramio, lui, te répondrait.');
 }
 let fin = 0;
 const donnees = {

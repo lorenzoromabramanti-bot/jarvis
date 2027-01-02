@@ -1,4 +1,4 @@
-"""Parole anticipée : JARVIS dit la 1re phrase d'une réponse vocale pendant que le modèle écrit la suite.
+"""Parole anticipée : Bramio dit la 1re phrase d'une réponse vocale pendant que le modèle écrit la suite.
 
 Mesuré le 23/10/2026 : la réponse entière arrivait en ~3,7 s avant le premier mot. En flux, la 1re phrase
 part dès qu'elle est écrite (gain attendu ~2 s). Réglage « parole_anticipee » (true par défaut) dans

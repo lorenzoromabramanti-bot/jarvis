@@ -1,4 +1,4 @@
-# JARVIS sur macOS — état et marche à suivre
+# Bramio sur macOS — état et marche à suivre
 
 **Rien de ce document n'a été vérifié sur un vrai Mac.** C'est ce que le code
 prévoit, pas ce qui a été constaté. Les points marqués « à vérifier » sont
@@ -9,10 +9,10 @@ ceux qui décideront si ça marche.
 ## Ce qui devrait fonctionner
 
 L'amorceur ne dépend que de la bibliothèque standard et connaît macOS : il
-installe dans `~/Applications/JARVIS`, cherche `python3`, et bascule en mode
+installe dans `~/Applications/Bramio`, cherche `python3`, et bascule en mode
 texte si tkinter manque.
 
-Le cœur de JARVIS démarre : depuis la passe de portabilité, plus aucun import
+Le cœur de Bramio démarre : depuis la passe de portabilité, plus aucun import
 Windows n'est inconditionnel. `winreg` et les API `user32` sont remplacés par
 un substitut qui explique son absence au premier usage au lieu de faire
 échouer le chargement.
@@ -39,7 +39,7 @@ mort.
 
 ## Le point qui décidera : la reconnaissance vocale
 
-JARVIS transcrit avec **Nemotron**, qui passe par `torch`. Sur PC, ça tourne
+Bramio transcrit avec **Nemotron**, qui passe par `torch`. Sur PC, ça tourne
 sur une carte NVIDIA via CUDA. **Un Mac n'a pas de GPU NVIDIA.**
 
 `torch` existe pour Apple Silicon et sait utiliser Metal (backend `mps`),
@@ -50,7 +50,7 @@ mais Nemotron n'a jamais été essayé dessus. Deux issues possibles :
   un usage vocal.
 
 **À vérifier sur le Mac.** En attendant, `requirements-voix.txt` reste
-facultatif : sans lui, JARVIS fonctionne au clavier et par l'assistant, et
+facultatif : sans lui, Bramio fonctionne au clavier et par l'assistant, et
 seule la dictée manque.
 
 ## Marche à suivre
@@ -63,7 +63,7 @@ python3 --version
 python3 amorceur/amorceur.py --console
 
 # 3. Voir ce qui est disponible sur cette machine
-cd ~/Applications/JARVIS && venv/bin/python config.py
+cd ~/Applications/Bramio && venv/bin/python config.py
 
 # 4. Configurer
 venv/bin/python installeur.py

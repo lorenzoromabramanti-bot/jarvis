@@ -1,6 +1,6 @@
-// ── Route generique JARVIS : /api/jarvis/:type ──
+// ── Route generique Bramio : /api/jarvis/:type ──
 //
-// Relaie un message vers JARVIS via le passe-plat borne de gateway.js.
+// Relaie un message vers Bramio via le passe-plat borne de gateway.js.
 // Seuls les types declares dans MESSAGES_AUTORISES passent ; tout le reste
 // est refuse cote adaptateur (403 ici). Sert de socle a la migration des
 // panneaux de l'ancien frontend (lots 1 a 8).

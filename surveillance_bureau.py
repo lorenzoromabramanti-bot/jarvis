@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Détection automatique de présence (webcam)
+Bramio — Détection automatique de présence (webcam)
 =============================================================
 Désactivée par défaut — c'est une caméra de surveillance, pas une feature
 anodine. À activer explicitement (jarvis_config.json:

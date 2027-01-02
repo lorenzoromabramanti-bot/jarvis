@@ -50,7 +50,7 @@ try:
     verifier("aucun projet nommé -> nom_projet None (pas de supposition)", r2["nom_projet"] is None)
 
     # ── Registre ─────────────────────────────────────────────────────────
-    # Un dossier réel mais DIFFÉRENT de celui de JARVIS — sinon ce cas se
+    # Un dossier réel mais DIFFÉRENT de celui de Bramio — sinon ce cas se
     # confond avec le test "cible interdite" juste en dessous.
     import tempfile
     _dossier_test = tempfile.mkdtemp(prefix="jarvis_test_delegation_")
@@ -77,8 +77,8 @@ try:
     verifier("préconditions refusées : dossier inexistant", not ok_pre2)
 
     ok_pre3, raisons3 = dc.verifier_preconditions(os.path.dirname(os.path.abspath(__file__)))
-    print("  ..  préconditions sur le vrai dossier JARVIS : ok=%s raisons=%s" % (ok_pre3, raisons3))
-    verifier("JARVIS lui-même toujours refusé même via verifier_preconditions",
+    print("  ..  préconditions sur le vrai dossier Bramio : ok=%s raisons=%s" % (ok_pre3, raisons3))
+    verifier("Bramio lui-même toujours refusé même via verifier_preconditions",
               not ok_pre3 and any("interdite" in r for r in raisons3))
 
     # ── Résolution des exécutables (D2) ─────────────────────────────────
@@ -136,7 +136,7 @@ try:
         peut_i, bloq_i, _ = dc.preparer_execution("Z:\\dossier\\inexistant")
         verifier("dossier inexistant -> bloquant", not peut_i and bloq_i)
         peut_j, bloq_j, _ = dc.preparer_execution(os.path.dirname(os.path.abspath(__file__)))
-        verifier("l'installation de JARVIS -> bloquant", not peut_j and any("interdite" in b for b in bloq_j))
+        verifier("l'installation de Bramio -> bloquant", not peut_j and any("interdite" in b for b in bloq_j))
 
         if _git_ok:
             _repo = tempfile.mkdtemp(prefix="jarvis_test_repo_")
@@ -275,7 +275,7 @@ try:
         # -- Cible interdite : refusee meme en appelant directement, sans rien lancer
         _appels.clear()
         r7 = dc.executer_delegation(os.path.dirname(os.path.abspath(dc.__file__)), "x", modele=_mod)
-        verifier("l'installation de JARVIS est refusee par executer_delegation lui-meme (pas seulement au registre)",
+        verifier("l'installation de Bramio est refusee par executer_delegation lui-meme (pas seulement au registre)",
                   not r7["succes"] and "interdite" in r7["erreur"] and not _appels)
         verifier("... et un chemin vide aussi", not dc.executer_delegation("", "x")["succes"])
     finally:

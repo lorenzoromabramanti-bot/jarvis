@@ -24,9 +24,9 @@ export function delaiSommeilMs(recherche = '', enregistre = null) {
   return Math.round((minutes !== null ? minutes : DELAI_SOMMEIL_MIN) * 60000);
 }
 
-// L'orbe dort quand JARVIS est au repos (« idle ») depuis `delaiMs` sans activité.
-// Activité = touche, clic, message, ou JARVIS qui réfléchit / parle / se déconnecte (tout sauf « idle »).
-// Un « idle » du flux ne réveille pas : le micro de JARVIS repasse par là sans cesse.
+// L'orbe dort quand Bramio est au repos (« idle ») depuis `delaiMs` sans activité.
+// Activité = touche, clic, message, ou Bramio qui réfléchit / parle / se déconnecte (tout sauf « idle »).
+// Un « idle » du flux ne réveille pas : le micro de Bramio repasse par là sans cesse.
 // `surChangement(true)` quand elle s'endort, `surChangement(false)` quand elle se réveille.
 export function creerSommeil({ delaiMs, maintenant = Date.now, planifier = setTimeout, annuler = clearTimeout, surChangement = () => {} }) {
   let derniere = maintenant();
@@ -66,7 +66,7 @@ export function creerSommeil({ delaiMs, maintenant = Date.now, planifier = setTi
 }
 
 // Quel son pour ce changement d'état ? null = aucun. « écoute » : le micro s'ouvre ; « compris » : la phrase est partie
-// et JARVIS réfléchit. Pas de son pour « hors » : JARVIS qui redémarre ne doit pas faire sonner le HUD en boucle.
+// et Bramio réfléchit. Pas de son pour « hors » : Bramio qui redémarre ne doit pas faire sonner le HUD en boucle.
 export function sonPourTransition(avant, apres) {
   if (avant === apres) return null;
   const ecoute = (e) => e === 'ecoute' || e === 'listening';

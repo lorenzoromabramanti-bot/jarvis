@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Hub de messagerie unifiée (Gmail + iCloud + Outlook + …)
+Bramio — Hub de messagerie unifiée (Gmail + iCloud + Outlook + …)
 =====================================================================
 Relève plusieurs boîtes IMAP en une boîte unifiée, pour :
   • l'app webmail autonome (dossier webmail/, installable PC + téléphone) ;
-  • la lecture / le résumé vocal par JARVIS.
+  • la lecture / le résumé vocal par Bramio.
 
 Connexion par IMAP + mot de passe d'application (fourni par l'utilisateur dans
 la config — JAMAIS saisi par l'assistant). Aucune dépendance externe (imaplib
@@ -284,7 +284,7 @@ def boite_unifiee(limit_par_compte=8):
 
 
 def resume_vocal():
-    """Résumé parlé de la boîte unifiée pour JARVIS."""
+    """Résumé parlé de la boîte unifiée pour Bramio."""
     data = boite_unifiee(limit_par_compte=5)
     if not data["configured"]:
         return ("Aucune boîte mail n'est connectée. Ajoute tes comptes dans "

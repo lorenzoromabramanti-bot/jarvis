@@ -1,7 +1,7 @@
 {
   "name": "jarvis-mail-desktop",
   "version": "1.0.0",
-  "description": "JARVIS Mail — messagerie unifiée (Gmail, iCloud, Outlook), app de bureau connectée à JARVIS.",
+  "description": "Bramio Mail — messagerie unifiée (Gmail, iCloud, Outlook), app de bureau connectée à Bramio.",
   "main": "main.js",
   "author": "",
   "license": "MIT",
@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "local.jarvis.mail",
-    "productName": "JARVIS Mail",
+    "productName": "Bramio Mail",
     "directories": { "output": "installer" },
     "files": ["main.js", "offline.html", "icon.ico", "package.json"],
     "win": { "target": "nsis", "icon": "icon.ico" },
@@ -25,7 +25,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "JARVIS Mail"
+      "shortcutName": "Bramio Mail"
     }
   }
 }

@@ -15,7 +15,7 @@ import memoire_partagee
 def test_detection():
     cas = {
         "démonte ce site igloo.inc": "https://igloo.inc",
-        "Jarvis, démonte igloo point inc": "https://igloo.inc",
+        "Bramio, démonte igloo point inc": "https://igloo.inc",
         "démonte-moi le site https://www.apple.com/fr/": "https://www.apple.com/fr/",
         "rétro-ingénierie du site linear.app.": "https://linear.app",
         "reverse engineer stripe.com": "https://stripe.com",

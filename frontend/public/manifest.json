@@ -1,11 +1,11 @@
 {
-  "name": "JARVIS",
-  "short_name": "JARVIS",
-  "description": "OpenClaw JARVIS HUD Interface",
-  "start_url": "/",
+  "name": "Bramio",
+  "short_name": "Bramio",
+  "description": "Bramio, ton assistant",
+  "start_url": "/cartes.html",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#42ffdc",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "orientation": "any",
   "icons": [
     {

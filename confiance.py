@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Journal de confiance par type d'action (autonomie méritée)
+Bramio — Journal de confiance par type d'action (autonomie méritée)
 ===========================================================================
 Idée reprise de la roadmap Trillion (« Earned Autonomy », proposée par
 Thanasis L.) : la confiance se gagne action par action, sur preuve, pas
@@ -110,7 +110,7 @@ if __name__ == "__main__":
     types = sorted(set(d["type_action"] for d in tout))
     print()
     print("=" * 74)
-    print("JARVIS — CONFIANCE PAR TYPE D'ACTION")
+    print("Bramio — CONFIANCE PAR TYPE D'ACTION")
     print("=" * 74)
     if not types:
         print("  Aucune décision journalisée pour l'instant.")

@@ -31,9 +31,9 @@ def analyser(texte):
     """('theme', 'sombre'|'clair'|'auto'), ('reglages', None), ('panneau', nom), ou None si la phrase ne parle pas du HUD."""
     t = _normaliser(texte)
     mots = t.split()
-    # « Ouvre les réglages », sans rien après : ceux de JARVIS (07/12). « … Windows », « … du son » restent à Windows.
+    # « Ouvre les réglages », sans rien après : ceux de Bramio (07/12). « … Windows », « … du son » restent à Windows.
     # Avant la garde des questions : la voix donne souvent « tu peux ouvrir les réglages ? ».
-    poli = re.sub(r"\b(?:jarvis|s il te plait|stp|est ce que|tu peux|peux tu|moi|maintenant)\b|\?", " ", t)
+    poli = re.sub(r"\b(?:bramio|jarvis|s il te plait|stp|est ce que|tu peux|peux tu|moi|maintenant)\b|\?", " ", t)
     if re.fullmatch(r"\s*(?:me\s+)?(?:ouvre|ouvrir|affiche|afficher|montre|montrer)\s+(?:(?:les|le|des)\s+)?(?:reglages?|parametres?)\s*", poli):
         return "reglages", None
     # Panneaux de l'orbe (08/12). « montre / affiche » seulement : « ouvre la musique » lance une application,
@@ -50,9 +50,9 @@ def analyser(texte):
         if theme != "auto" and re.search(_NEGATIF, t):
             theme = "clair" if theme == "sombre" else "sombre"
         return "theme", theme
-    # Réglages du HUD : il faut « tes / ses / Jarvis » pour ne pas prendre les paramètres de Windows.
+    # Réglages du HUD : il faut « tes / ses / Bramio » pour ne pas prendre les paramètres de Windows.
     if (re.search(r"\b(?:reglages|parametres|settings)\b", t)
             and re.search(r"\b(?:ouvre|ouvrir|affiche|afficher|montre|montrer|va|vas|aller)\b", t)
-            and re.search(r"\b(?:tes|ses|jarvis)\b", t)):
+            and re.search(r"\b(?:tes|ses|bramio|jarvis)\b", t)):
         return "reglages", None
     return None

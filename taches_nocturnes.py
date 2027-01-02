@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — File d'attente de tâches différées (mission B1)
+Bramio — File d'attente de tâches différées (mission B1)
 ===============================================================
 « Fais ça cette nuit » -> mise en file, pas d'exécution immédiate.
 Ce module gère UNIQUEMENT la file : écrire, lire, changer de statut.

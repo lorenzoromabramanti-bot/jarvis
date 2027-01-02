@@ -15,7 +15,7 @@ const MAINTIEN = 1000;   // rester une seconde sur un bouton rond (ou un ×) l'a
 let session = null;
 export const mainsOuvert = () => session !== null;
 
-// La réponse de JARVIS reste lisible par-dessus la caméra.
+// La réponse de Bramio reste lisible par-dessus la caméra.
 export function direMains(texte) {
   if (!session) return;
   const zone = session.reponse;
@@ -42,7 +42,7 @@ export function fermerMains() {
 
 function ecranDemarrage() {
   const boot = el('div', 'm-boot');
-  boot.innerHTML = '<div class="m-reacteur" aria-hidden="true"><i></i><i></i><i></i></div><h2>J.A.R.V.I.S</h2>';
+  boot.innerHTML = '<div class="m-reacteur" aria-hidden="true"><i></i><i></i><i></i></div><h2>Bramio</h2>';
   const journal = el('ul');
   boot.append(journal);
   return { boot, noter: (texte) => journal.append(el('li', '', texte)) };

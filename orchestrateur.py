@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Orchestration multi-sous-tâches (mission A)
+Bramio — Orchestration multi-sous-tâches (mission A)
 ===========================================================
 Deux étages, volontairement séparés :
 

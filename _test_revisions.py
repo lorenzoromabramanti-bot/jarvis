@@ -117,7 +117,7 @@ verifier("seconde préparation : rien à refaire", r.preparer(lecteur=lecteur, a
                                                            aujourdhui=AUJ) == [] and len(appels) == 2)
 
 # 4. Conversation
-verifier("« fais-moi réviser » reconnu", r.reconnait_demande("Jarvis, fais-moi réviser"))
+verifier("« fais-moi réviser » reconnu", r.reconnait_demande("Bramio, fais-moi réviser"))
 verifier("« interroge-moi en maths » reconnu", r.reconnait_demande("interroge-moi en maths"))
 verifier("« quel temps fait-il » ignoré", not r.reconnait_demande("quel temps fait-il"))
 verifier("« stop révision » reconnu", r.reconnait_arret("Stop révision"))

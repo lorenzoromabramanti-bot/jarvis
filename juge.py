@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Le juge : quand tu ne fais rien, JARVIS te le fait remarquer
+Bramio — Le juge : quand tu ne fais rien, Bramio te le fait remarquer
 ==========================================================================
-Seulement si tu le demandes (« JARVIS, juge-moi » ; « arrête de me juger » pour couper) et si la capacité « juge »
+Seulement si tu le demandes (« Bramio, juge-moi » ; « arrête de me juger » pour couper) et si la capacité « juge »
 est activée. Toutes les 3 minutes : clavier ou souris utilisés dans les 2 dernières minutes (hors YouTube, TikTok…)
 = il fait quelque chose, rien de plus. Sinon, un coup d'œil à la webcam et à l'écran : les deux images vont au modèle
 LOCAL d'Ollama (gemma4:e4b, le modèle installé qui voit les images). Elles ne sont jamais enregistrées ni envoyées
@@ -154,7 +154,7 @@ def ecran_b64():
 
 
 def consigne(nom, niveau, contexte=""):
-    return (f"Tu es JARVIS, l'assistant de {nom}, un collégien de 12 ans. Tu reçois l'image de sa webcam, "
+    return (f"Tu es Bramio, l'assistant de {nom}, un collégien de 12 ans. Tu reçois l'image de sa webcam, "
             "puis celle de son écran s'il y en a une.\n"
             + (f"{contexte}\n" if contexte else "")
             + "Décide s'il ne fait RIEN : il fixe le vide, traîne sur son téléphone, est affalé, n'est pas devant son "

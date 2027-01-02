@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 r"""
-J.A.R.V.I.S — Gestionnaire de compétences (plugins)
+Bramio — Gestionnaire de compétences (plugins)
 ===================================================
-JARVIS sait déjà ÉCRIRE une compétence (`jarvis_creer_competence`) et
+Bramio sait déjà ÉCRIRE une compétence (`jarvis_creer_competence`) et
 l'EXÉCUTER par son nom. Ce qu'il ne savait pas faire : dire lesquelles
 existent, laquelle est cassée, et en éteindre une sans la supprimer.
 

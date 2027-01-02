@@ -2,7 +2,7 @@
 
 :root {
   /* 主題色相 (由 theme.js 動態設定) */
-  --hue: 169; /* teal JARVIS (#4dd9c0) — etait 5/rouge dans le projet clone */
+  --hue: 169; /* teal Bramio (#4dd9c0) — etait 5/rouge dans le projet clone */
 
   /* Multiplicateur de saturation (par theme.js). 1 = couleurs pleines.
      Le style d'orbe « grey » le descend a 0.06 : le gris n'est pas une
@@ -3133,7 +3133,7 @@ body.power-save .data-bar-fill::after {
 @media (max-width: 768px) { .tv-corps { grid-template-columns: 1fr; }
   .im-grille { grid-template-columns: repeat(2, 1fr); } }
 
-/* ── Trace des outils JARVIS dans la conversation ──────────────────────
+/* ── Trace des outils Bramio dans la conversation ──────────────────────
    Volontairement discret : c'est un journal technique, il ne doit pas
    concurrencer visuellement les repliques. Ambre en cas d'echec, seul
    endroit du HUD ou un outil casse devient visible. */
@@ -3160,7 +3160,7 @@ body.power-save .data-bar-fill::after {
   color: #e0a33a;
 }
 
-/* ── Onglet JARVIS : auto-diagnostic et propositions ──────────────────── */
+/* ── Onglet Bramio : auto-diagnostic et propositions ──────────────────── */
 .aa-entete { display: flex; justify-content: space-between; align-items: center;
   gap: 0.5rem; margin-bottom: 0.5rem; }
 .aa-compteur { font-size: 0.625rem; letter-spacing: 0.08em; color: var(--text-secondary); }

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Garde-fous
+Bramio — Garde-fous
 ========================
-Ce que JARVIS s'interdit de faire, et ce qu'il faut pour lever une interdiction.
+Ce que Bramio s'interdit de faire, et ce qu'il faut pour lever une interdiction.
 
 DEUX PROTECTIONS
-  domaines_sensibles   Sur une banque, un site d'impôts ou de santé, JARVIS
+  domaines_sensibles   Sur une banque, un site d'impôts ou de santé, Bramio
                        peut REGARDER mais pas AGIR : pas de frappe au clavier,
                        pas de clic, pas de formulaire. Il n'a aucune raison de
                        valider un virement, et une erreur y coûte cher.
@@ -73,10 +73,10 @@ MOTIFS = {
 GARDES = {
     "domaines_sensibles": dict(
         titre="Lecture seule sur les sites sensibles",
-        description="Sur une banque, un site d'impôts ou de santé, JARVIS "
+        description="Sur une banque, un site d'impôts ou de santé, Bramio "
                     "peut afficher la page mais ne peut ni cliquer, ni taper, "
                     "ni valider quoi que ce soit.",
-        consequence="JARVIS pourrait remplir et valider des formulaires sur "
+        consequence="Bramio pourrait remplir et valider des formulaires sur "
                     "votre banque, vos impôts ou votre dossier médical. Une "
                     "erreur d'interprétation y coûte de l'argent ou des "
                     "données de santé.",
@@ -87,7 +87,7 @@ GARDES = {
         description="Supprimer un fichier, désinstaller un logiciel ou "
                     "envoyer un e-mail demande votre accord, avec le détail "
                     "exact de ce qui va se passer.",
-        consequence="JARVIS supprimerait, désinstallerait et enverrait sans "
+        consequence="Bramio supprimerait, désinstallerait et enverrait sans "
                     "rien demander. Une phrase mal comprise suffirait.",
         phrase="je desactive la confirmation avant action irreversible",
     ),

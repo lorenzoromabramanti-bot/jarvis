@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JARVIS : démo des cartes</title>
+<title>Bramio : démo des cartes</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="JARVIS">
-  <script type="module" crossorigin src="./assets/cartes-CcN9ox_c.js"></script>
+<meta name="apple-mobile-web-app-title" content="Bramio">
+<link rel="apple-touch-icon" href="../images/icone-180.png">
+<link rel="icon" type="image/svg+xml" href="../images/logo-bramio-icone.svg">
+  <script type="module" crossorigin src="./assets/cartes-CFuiFfSO.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/cartes-C39P35iW.css">
 </head>
 <body>
@@ -15,7 +17,7 @@
   <div id="stage">
     <section id="home">
       <canvas id="orbCv" aria-hidden="true"></canvas>
-      <h1><span>JARVIS</span><span class="o" id="jour"></span></h1>
+      <h1><span>BRAMIO</span><span class="o" id="jour"></span></h1>
       <div id="orb"></div>
       <p>On travaille sur quoi ?</p>
     </section>
@@ -25,10 +27,10 @@
     </section>
   </div>
   <form id="form" autocomplete="off">
-    <input id="q" type="text" maxlength="2000" enterkeyhint="send" placeholder="Demande à JARVIS…" aria-label="Demande à JARVIS">
+    <input id="q" type="text" maxlength="2000" enterkeyhint="send" placeholder="Demande à Bramio…" aria-label="Demande à Bramio">
     <div class="tools">
       <button type="button" id="roue" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
-      <button type="button" id="mic" aria-label="Parler à JARVIS"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+      <button type="button" id="mic" aria-label="Parler à Bramio"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
       <button id="send" aria-label="Envoyer"><span><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></button>
     </div>
   </form>

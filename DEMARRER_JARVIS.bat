@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul 2>&1
-TITLE J.A.R.V.I.S
+TITLE Bramio
 COLOR 0B
 cd /d "%~dp0"
 
@@ -14,7 +14,7 @@ exit /b
 
 :repair
 echo =====================================================================
-echo [ATTENTION] L'environnement de JARVIS est absent ou endommage.
+echo [ATTENTION] L'environnement de Bramio est absent ou endommage.
 echo             Cela arrive si Python a ete desinstalle ou mis a jour
 echo             ou si le dossier d'installation a ete deplace.
 echo =====================================================================

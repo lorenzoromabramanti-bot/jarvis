@@ -106,7 +106,7 @@ class ProjectBuilder:
             self.gui.log_chat("Veuillez d'abord cliquer sur 'Créer Projet...' pour choisir un dossier.", sender="Système")
             return
             
-        self.gui.log_chat("Analyse de votre demande en cours...", sender="Jarvis")
+        self.gui.log_chat("Analyse de votre demande en cours...", sender="Bramio")
         
         # Désactiver UI
         if hasattr(self.gui, 'chat_input'): self.gui.chat_input.configure(state="disabled")
@@ -204,7 +204,7 @@ class ProjectBuilder:
         if mem_context:
             mem_section = f"\n\nMÉMOIRE PERSONNELLE (informations persistantes sur l'utilisateur) :\n{mem_context}\n"
         
-        system_prompt = """Tu es Jarvis, un développeur IA expert et architecte logiciel. L'utilisateur veut créer un projet logiciel (web, mobile, script Python, jeu, etc.).
+        system_prompt = """Tu es Bramio, un développeur IA expert et architecte logiciel. L'utilisateur veut créer un projet logiciel (web, mobile, script Python, jeu, etc.).
 Tu te souviens de TOUTE la conversation depuis le début de la session. Utilise le contexte des messages précédents pour comprendre les modifications demandées.
 Génère UNIQUEMENT le code des fichiers nécessaires sous ce format exact et strict, sans aucun blabla avant ou après :
 
@@ -224,7 +224,7 @@ HTML : <img src="[GENERATE_IMAGE: A cute cat, 4k, photorealistic]" alt="Cat">
 Python (Tkinter/Pygame) : image_path = "[GENERATE_IMAGE: A futuristic city skyline]"
 React : <Image source={{uri: '[GENERATE_IMAGE: App logo icon, minimalist]'}} />
 
-Jarvis générera l'image en arrière-plan et remplacera ton tag uniquement par le chemin relatif du fichier image (ex: 'assets/img_1.jpg'). N'invente pas d'URLs internet ou de fichiers locaux qui n'existent pas.
+Bramio générera l'image en arrière-plan et remplacera ton tag uniquement par le chemin relatif du fichier image (ex: 'assets/img_1.jpg'). N'invente pas d'URLs internet ou de fichiers locaux qui n'existent pas.
 
 IMPORTANT POUR LES VIDÉOS :
 Si ton code a besoin d'une vidéo générée (fond animé, clip de démonstration, etc.), utilise ce tag :
@@ -520,7 +520,7 @@ Si le code existant que l'utilisateur te fournit contient DÉJÀ des chemins d'i
                     self.gui.log_to_terminal("1. Allez sur https://ollama.com et téléchargez Ollama.")
                     self.gui.log_to_terminal("2. Lancez l'application Ollama en arrière-plan.")
                     self.gui.log_to_terminal(f"3. Ouvrez un terminal Windows et tapez : ollama pull {agent.model}")
-                    self.gui.log_to_terminal("4. Relancez ensuite cette requête dans JARVIS.")
+                    self.gui.log_to_terminal("4. Relancez ensuite cette requête dans Bramio.")
                     self.gui.log_to_terminal("="*50)
                     raise Exception(f"Agent local indisponible ({status}).")
                 
@@ -568,7 +568,7 @@ Si le code existant que l'utilisateur te fournit contient DÉJÀ des chemins d'i
             
             self.gui.update_status("Terminé", color="#2ecc71", loading=False)
             self.gui.log_to_terminal("=== Projet généré avec succès ===")
-            self.gui.log_chat("C'est fait ! J'ai généré votre projet dans le dossier. Vous pouvez cliquer sur 'Ouvrir Dossier' ou 'Ouvrir dans VS Code'.", sender="Jarvis")
+            self.gui.log_chat("C'est fait ! J'ai généré votre projet dans le dossier. Vous pouvez cliquer sur 'Ouvrir Dossier' ou 'Ouvrir dans VS Code'.", sender="Bramio")
             
         except Exception as e:
             if "Annulé par l'utilisateur" in str(e):
@@ -580,7 +580,7 @@ Si le code existant que l'utilisateur te fournit contient DÉJÀ des chemins d'i
             else:
                 self.gui.log_to_terminal(f"[ERREUR API] : {str(e)}")
                 self.gui.update_status("Erreur API", color="red", loading=False)
-                self.gui.log_chat(f"Une erreur est survenue : {str(e)}\n(Consultez le terminal pour plus de détails)", sender="Jarvis")
+                self.gui.log_chat(f"Une erreur est survenue : {str(e)}\n(Consultez le terminal pour plus de détails)", sender="Bramio")
                 # Retirer le dernier message user de l'historique (erreur)
                 if self.conversation_history and self.conversation_history[-1]["role"] == "user":
                     self.conversation_history.pop()
@@ -607,7 +607,7 @@ Réponds UNIQUEMENT par le prompt final brut sans fioriture."""
                 recent = conv_history[-6:]
                 lines = []
                 for h in recent:
-                    role_label = "Utilisateur" if h["role"] == "user" else "Jarvis"
+                    role_label = "Utilisateur" if h["role"] == "user" else "Bramio"
                     lines.append(f"{role_label}: {h['content'][:300]}")
                 if lines:
                     conv_context = "\n\nCONTEXTE DE LA CONVERSATION EN COURS :\n" + "\n".join(lines) + "\n"

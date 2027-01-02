@@ -1,7 +1,7 @@
 {
-  "name": "JARVIS",
-  "nameEn": "JARVIS",
-  "title": "OPENCLAW.JARVIS",
+  "name": "Bramio",
+  "nameEn": "Bramio",
+  "title": "OPENCLAW.Bramio",
   "status": "ONLINE",
   "model": "GITHUB-COPILOT / CLAUDE-OPUS-4.6",
   "provider": "GITHUB-COPILOT",
@@ -40,7 +40,7 @@
     { "time": "18:00", "name": "天氣預報", "status": "off" }
   ],
   "memories": [
-    "📋 JARVIS UI Tab 切換面板",
+    "📋 Bramio UI Tab 切換面板",
     "🎨 動態背景呼吸動畫",
     "📊 Model Status 面板完成",
     "💻 System Monitor 上線",

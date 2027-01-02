@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Notification push (Discord)
+Bramio — Notification push (Discord)
 ============================================
-JARVIS finit des tâches en arrière-plan (mission B2/E) mais ne le dit qu'au
+Bramio finit des tâches en arrière-plan (mission B2/E) mais ne le dit qu'au
 prochain briefing — si l'utilisateur n'est pas devant le PC, il ne sait rien
 tant qu'il ne redemande pas. Un webhook Discord pousse le résultat dès qu'il
 existe, sans bot à enregistrer : juste une URL (côté Discord : Paramètres du

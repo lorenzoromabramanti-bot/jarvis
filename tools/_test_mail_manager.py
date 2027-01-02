@@ -194,7 +194,7 @@ def test_notification(mm):
 
 def test_declencheurs(mm):
     declenchants = ["trie mes mails", "gere ma boite mail", "classe mes mails",
-                    "JARVIS trie mes emails s'il te plait"]
+                    "Bramio trie mes emails s'il te plait"]
     inertes = ["quelle heure est-il", "envoie un mail a paul",
                "traduis bonjour en anglais", ""]
     import builtins

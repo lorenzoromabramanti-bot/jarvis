@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Outil JARVIS : Mail Manager — tri, categorisation et pre-redaction.
+"""Outil Bramio : Mail Manager — tri, categorisation et pre-redaction.
 
 Branche sur email_hub.py, le hub existant (IMAP direct + delegation Outlook
 a outlook_graph). Aucune 6e connexion mail n'est creee.
@@ -29,7 +29,7 @@ from . import outil
 # Prompt systeme repris CARACTERE POUR CARACTERE du cahier des charges
 # (extrait par script depuis JARVIS_MERGE_PROMPT.md, jamais retape).
 # Ne pas reformuler, ne pas reindenter : la sortie JSON stricte en depend.
-PROMPT_SYSTEME = r"""Tu es Jarvis, l'assistant exécutif IA personnel de l'utilisateur. Ton rôle est de gérer, trier et pré-rédiger les réponses pour l'ensemble de ses boîtes mail (Professionnelles et Personnelles) afin de lui faire gagner un temps précieux.
+PROMPT_SYSTEME = r"""Tu es Bramio, l'assistant exécutif IA personnel de l'utilisateur. Ton rôle est de gérer, trier et pré-rédiger les réponses pour l'ensemble de ses boîtes mail (Professionnelles et Personnelles) afin de lui faire gagner un temps précieux.
 
 ---
 
@@ -90,10 +90,10 @@ PRIORITES = ("HAUTE", "MOYENNE", "BASSE")
 
 # Dossier IMAP de classement par categorie (Gmail expose ses labels en IMAP).
 DOSSIERS = {
-    "1_URGENT": "JARVIS/Urgent",
-    "2_POUR_INFO": "JARVIS/Pour info",
-    "3_VEILLE": "JARVIS/Veille",
-    "4_PUB": "JARVIS/Pub",
+    "1_URGENT": "Bramio/Urgent",
+    "2_POUR_INFO": "Bramio/Pour info",
+    "3_VEILLE": "Bramio/Veille",
+    "4_PUB": "Bramio/Pub",
 }
 
 

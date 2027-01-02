@@ -19,4 +19,4 @@ json.dump({"jeu": "Geometry Dash", "pid": 999999, "jarvis_leger": True}, open(f,
 assert jeu_leger.actif(f) is False, "mode jeu mort : actif.json périmé"
 open(f, "w").write("{abîmé")
 assert jeu_leger.actif(f) is False
-print("  OK  JARVIS léger : conforme")
+print("  OK  Bramio léger : conforme")

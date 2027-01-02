@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Éclairage RGB du PC par Prisme (application locale, API 127.0.0.1:8472)
+Bramio — Éclairage RGB du PC par Prisme (application locale, API 127.0.0.1:8472)
 =========================================================================================
-Prisme pilote OpenRGB ; JARVIS ne fait que traduire une phrase en appel d'API.
+Prisme pilote OpenRGB ; Bramio ne fait que traduire une phrase en appel d'API.
 La phrase doit dire « RGB » ou « Prisme » : « éteins la lumière » reste à Home
 Assistant, qui pilote les vraies lampes de la maison.
 
@@ -112,7 +112,7 @@ def restaurer(avant, appel=None):
 if __name__ == "__main__":
     cas = {
         "éteins le RGB": ("/api/allume", {"on": False}),
-        "Jarvis mets le RGB en rouge": ("/api/effet", {"id": "couleur_unie", "params": {"couleur": "#ff0000"}}),
+        "Bramio mets le RGB en rouge": ("/api/effet", {"id": "couleur_unie", "params": {"couleur": "#ff0000"}}),
         "RGB arc-en-ciel": ("/api/effet", {"id": "vague_arc_en_ciel"}),
         "mets le prisme en mode feu": ("/api/effet", {"id": "feu"}),
         "RGB à 40 %": ("/api/luminosite", {"valeur": 40}),

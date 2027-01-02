@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Fenêtre de l'amorceur
+Bramio — Fenêtre de l'amorceur
 ===================================
 L'interface du programme qu'on télécharge. tkinter, parce qu'il est dans la
 bibliothèque standard : cette fenêtre doit s'ouvrir avant que quoi que ce
@@ -13,7 +13,7 @@ les bordures en creux sont ce qui date un installeur de vingt ans.
 LE STYLE DE L'ORBE DE VERRE (1.6)
 Mêmes couleurs que le HUD et l'assistant de configuration (src/verre/verre.css
 du HUD), même règle de thème : clair le jour, sombre le soir. L'amorceur est
-la première image que quelqu'un a de JARVIS. tkinter n'a ni transparence ni
+la première image que quelqu'un a de Bramio. tkinter n'a ni transparence ni
 dégradé : l'orbe et les halos sont des disques empilés dont la couleur glisse
 d'une teinte à l'autre, les boutons des pilules dessinées.
 
@@ -168,7 +168,7 @@ class Barre(tk.Canvas):
 class Fenetre:
     def __init__(self):
         self.racine = tk.Tk()
-        self.racine.title("Installation de J.A.R.V.I.S")
+        self.racine.title("Installation de Bramio")
         self.racine.configure(bg=FOND)
         self.racine.geometry("720x520")
         self.racine.resizable(False, False)
@@ -198,7 +198,7 @@ class Fenetre:
         # claire se perd sur le fond clair.
         halo(haut, 34 + 15, 47, 31, 31, melange(FOND, ACCENT, 0.45), pas=16)
         orbe(haut, 34 + 15, 44, 15)
-        haut.create_text(34 + 42, 35, text="JARVIS", anchor="w", fill=TEXTE,
+        haut.create_text(34 + 42, 35, text="Bramio", anchor="w", fill=TEXTE,
                          font=("Segoe UI", 13, "bold"))
         haut.create_text(34 + 42, 55, text="Assistant vocal de bureau", anchor="w",
                          fill=SOURDINE, font=PETITE)
@@ -230,7 +230,7 @@ class Fenetre:
 
     def _ecran_accueil(self):
         self._vider()
-        self._texte("Installer JARVIS", TEXTE, TITRE)
+        self._texte("Installer Bramio", TEXTE, TITRE)
         self._texte("Ce programme télécharge la dernière version publiée, prépare son "
                     "environnement, puis ouvre l'assistant de configuration.",
                     pady=(4, 18))
@@ -269,7 +269,7 @@ class Fenetre:
             font=POLICE, highlightthickness=0, bd=0, anchor="w",
             text="Installer aussi la reconnaissance vocale")
         case.pack(anchor="w")
-        self._texte("Plusieurs gigaoctets à télécharger. Sans elle, JARVIS fonctionne au "
+        self._texte("Plusieurs gigaoctets à télécharger. Sans elle, Bramio fonctionne au "
                     "clavier et par le raccourci Ctrl+Alt+J ; seule la dictée manque.",
                     police=PETITE, padx=(24, 0))
 
@@ -294,7 +294,7 @@ class Fenetre:
         self._vider()
         self._texte("C'est installé" if ok else "L'installation a échoué",
                     TEXTE if ok else REFUS, TITRE)
-        self._texte(("JARVIS est installé dans %s.\n\nL'assistant de configuration va "
+        self._texte(("Bramio est installé dans %s.\n\nL'assistant de configuration va "
                      "s'ouvrir : il vous demandera ce que vous voulez activer." % message)
                     if ok else str(message), pady=(8, 0))
         self.bouton.texte = "Configurer" if ok else "Fermer"

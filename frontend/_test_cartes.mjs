@@ -1,4 +1,4 @@
-// Interface « cartes » de bout en bout : page réelle (Vite) + serveur réel du HUD + faux JARVIS sur WebSocket.
+// Interface « cartes » de bout en bout : page réelle (Vite) + serveur réel du HUD + faux Bramio sur WebSocket.
 // Il faut Playwright (global ou npx). Usage : node _test_cartes.mjs [dossier_captures]. Trois parties en parallèle.
 import assert from 'node:assert';
 import path from 'node:path';
@@ -48,7 +48,7 @@ assert.equal(fonctionEteinte("« Maison connectée » n'est pas activé sur cett
 assert.ok(demandeOui('Dites « oui » pour lancer, ou « non ».') && !demandeOui('Oui, bien sûr.'));
 assert.ok(estEchec("Je n'ai pas pu éteindre salon") && !estEchec("J'éteins salon."));
 
-/* ---------- faux JARVIS : mêmes messages que main2.py ---------- */
+/* ---------- faux Bramio : mêmes messages que main2.py ---------- */
 const recus = []; let prise;
 const wss = new WebSocketServer({ port: WS });
 const dire = (o) => prise.send(JSON.stringify(o));
@@ -218,7 +218,7 @@ try {
   await bouton('Voir ma note'); await gros('1 sur 2'); await photo('quiz-note'); assert.equal(await page.locator('.card.on').count(), 1);
   await bouton('Revoir mes erreurs'); await gros('Quelle roche'); await bouton('Arrêter'); await gros('À plus tard');
   await ecrire('interroge-moi sur les volcans'); await gros('Quelle roche'); await page.tap('#again'); await page.waitForTimeout(1300);
-  assert.equal(q, -1, 'Recommencer arrête aussi le quiz de JARVIS'); assert.equal(await page.locator('.card').count(), 0);
+  assert.equal(q, -1, 'Recommencer arrête aussi le quiz de Bramio'); assert.equal(await page.locator('.card').count(), 0);
   await ecrire('météo'); await gros('27°');
   } else {
   // Météo, devoirs, voiture
@@ -234,7 +234,7 @@ try {
   assert.deepEqual(actives, ['essentiel'], 'une fonction sensible ne s’active pas d’ici');
   await page.locator('#again').tap(); await page.waitForTimeout(900); await page.locator('#sug button', { hasText: 'voiture' }).tap(); await gros('Vroum'); await petit('rouge'); await tient('voiture'); await page.waitForTimeout(900); await photo('voiture');
   await bouton('Changer'); await petit('bleue'); await photo('voiture-bleue');
-  // Au micro : JARVIS répond aussi en texte, une seule carte
+  // Au micro : Bramio répond aussi en texte, une seule carte
   meteo = { temperature: 12, code: 0 }; dire({ action: 'open_panel', panel: 'demande', sub: 'quel temps fait-il' }); texte('Je regarde la météo.'); await gros('12°'); texte('À Paris, il fait 12 degrés.'); await page.waitForTimeout(500); await gros('12°');
 
   // Anniversaire : date inconnue, puis à la demande, puis toute seule le jour même et une seule fois
@@ -266,6 +266,6 @@ try {
 
   }
   prise.close(); wss.close(); await page.waitForTimeout(400);
-  await ecrire('tu es là ?'); await gros('JARVIS ne répond pas.'); await photo('panne');
+  await ecrire('tu es là ?'); await gros('Bramio ne répond pas.'); await photo('panne');
   assert.deepEqual(erreurs, []); console.log(`OK ${partie}/3`);
 } catch (e) { code = 1; console.error(e); } finally { await nav.close(); serveur.kill(); await vite.close(); process.exit(code); }

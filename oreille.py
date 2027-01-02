@@ -1,29 +1,29 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — L'oreille : micro + Silero VAD + Parakeet TDT 0.6B v3, dans un processus à part
+Bramio — L'oreille : micro + Silero VAD + Parakeet TDT 0.6B v3, dans un processus à part
 =============================================================================================
 Charger NeMo dans main2.py déjà lancé le tuait net (conflit de DLL pyarrow/torch, constaté le 31/08/2026) :
-ici tout est importé au démarrage d'un processus neuf, et si l'oreille manque, JARVIS repasse sur son écoute
+ici tout est importé au démarrage d'un processus neuf, et si l'oreille manque, Bramio repasse sur son écoute
 d'avant (speech_recognition + Google).
 
-L'oreille écoute le micro EN CONTINU, même pendant que JARVIS parle :
+L'oreille écoute le micro EN CONTINU, même pendant que Bramio parle :
   - Silero VAD découpe les phrases : fin de phrase après 0,5 s de silence (au lieu de 0,8 s fixes) ;
-  - Google les transcrit et les met en file ; JARVIS les prend avec prochaine_phrase(). Mesuré le 23/10 sur
-    le vrai micro (webcam) : Google reconnaît « Jarvis » 5 fois sur 5, Parakeet 1 sur 5 (« Jardis »,
+  - Google les transcrit et les met en file ; Bramio les prend avec prochaine_phrase(). Mesuré le 23/10 sur
+    le vrai micro (webcam) : Google reconnaît « Bramio » 5 fois sur 5, Parakeet 1 sur 5 (« Jardis »,
     « Charvis »), et Parakeet a pris « Stop ! » pour « Спасибо » : il ne sert donc que sans Internet ;
-  - JARVIS lui dit quand il parle (signaler_parole) : ce qu'elle entend pendant ce temps est sa propre voix
-    dans les haut-parleurs, jeté ; sauf un ordre de coupure (« stop », « attends », « Jarvis »…) qui n'est
-    pas un écho de ce qu'il dit : alors interruption() renvoie vrai et JARVIS se tait.
+  - Bramio lui dit quand il parle (signaler_parole) : ce qu'elle entend pendant ce temps est sa propre voix
+    dans les haut-parleurs, jeté ; sauf un ordre de coupure (« stop », « attends », « Bramio »…) qui n'est
+    pas un écho de ce qu'il dit : alors interruption() renvoie vrai et Bramio se tait.
 Au quotidien : torch + Silero seulement. Parakeet (NeMo, ≈ 4 Go de mémoire validée + 1,4 Go de carte
 graphique) n'est chargé que si Google ne répond plus (Internet coupé). Pendant une partie (~/mode-jeu/actif.json), l'oreille s'arrête
-d'elle-même ; JARVIS la relance après.
+d'elle-même ; Bramio la relance après.
 
     venv\\Scripts\\python.exe oreille.py   -> http://127.0.0.1:8770
     GET  /phrase?attente=2  -> 200 {"texte"} ou 204 (rien)     POST /parle {"actif", "texte"}
     GET  /interruption      -> {"couper": bool}                POST /transcrire (PCM 16 bits mono 16 kHz)
     GET  /etat              -> {"pret", "ecoute", "appareil", "niveau", "phrases"}
 
-Côté JARVIS, seul le client ci-dessous est importé (urllib seulement, aucune DLL).
+Côté Bramio, seul le client ci-dessous est importé (urllib seulement, aucune DLL).
 """
 import collections
 import json
@@ -47,14 +47,14 @@ TRAME = 512                   # échantillons à 16 kHz (32 ms) : la taille que 
 QUEUE_ECHO = 0.8              # s après la fin de sa parole où ce qu'on entend est encore son écho
 MORCEAU_PARLANT = 2.5          # s : pendant qu'il parle, on écoute par morceaux (pas de pause dans sa voix)
 GAIN_VAD = 16                 # le micro de la webcam capte à ~-50 dB : Silero, fait pour une voix plus forte, la ratait
-# « Jarvis » entendu sur le PC (openWakeWord), SI un modèle est posé ici : complète Google quand il rate le mot, et
+# « Bramio » entendu sur le PC (openWakeWord), SI un modèle est posé ici : complète Google quand il rate le mot, et
 # marche sans Internet, où Parakeet ne l'entend qu'1 fois sur 5. Aucun modèle livré : le 1er essai d'entraînement
 # (07/11, voix de synthèse françaises) faisait ~300 fausses alertes par heure. Sans modèle, rien ne change.
 MODELE_EVEIL = os.path.join(ICI, "modeles", "jarvis_fr.onnx")
 SEUIL_EVEIL = 0.5
-COUPURE = re.compile(r"\b(jarvis|charvis|jardis|stop|arrete|attends?|tais[- ]toi|chut|silence|c est bon|ca suffit)\b")
-# Sans « silence » ni « tais-toi » : ceux-là gardent leur sens d'avant dans JARVIS (il se met en veille).
-COUPURE_SEULE = re.compile(r"(jarvis\W*)?(stop|arrete(\W*toi)?|attends?|chut|c est bon|ca suffit)\W*")
+COUPURE = re.compile(r"\b(bramio|jarvis|charvis|jardis|stop|arrete|attends?|tais[- ]toi|chut|silence|c est bon|ca suffit)\b")
+# Sans « silence » ni « tais-toi » : ceux-là gardent leur sens d'avant dans Bramio (il se met en veille).
+COUPURE_SEULE = re.compile(r"((?:bramio|jarvis)\W*)?(stop|arrete(\W*toi)?|attends?|chut|c est bon|ca suffit)\W*")
 _etat = {"lancement": 0.0}
 
 
@@ -67,8 +67,8 @@ def _plat(texte):
 def jeu_en_cours():
     """Vrai pendant une partie (~/mode-jeu/actif.json) : l'oreille s'arrête pour libérer la mémoire.
 
-    « oreille_en_jeu »: true dans jarvis_config.json -> faux : elle reste allumée et JARVIS t'entend aussi en jeu
-    (environ 1 Go de mémoire en plus pendant la partie). Sans elle, JARVIS retombe
+    « oreille_en_jeu »: true dans jarvis_config.json -> faux : elle reste allumée et Bramio t'entend aussi en jeu
+    (environ 1 Go de mémoire en plus pendant la partie). Sans elle, Bramio retombe
     en jeu sur l'écoute d'avant, dont les seuils (250 / 300) sont bien trop hauts pour le micro de la webcam.
     """
     try:
@@ -85,12 +85,12 @@ def jeu_en_cours():
 
 
 def est_coupure_seule(texte):
-    """« stop », « Jarvis, attends ! » : un ordre de se taire, rien à répondre."""
+    """« stop », « Bramio, attends ! » : un ordre de se taire, rien à répondre."""
     return bool(COUPURE_SEULE.fullmatch(" ".join(_plat(texte).split())))
 
 
 def est_echo(texte, dit):
-    """Ce qu'on entend est-il JARVIS lui-même (ses mots, dans les haut-parleurs) ?"""
+    """Ce qu'on entend est-il Bramio lui-même (ses mots, dans les haut-parleurs) ?"""
     mots = [m for m in _plat(texte).split() if len(m) > 2]
     if not mots:
         return True
@@ -99,7 +99,7 @@ def est_echo(texte, dit):
 
 
 def trier(texte, parlait, dit):
-    """« garder » (une phrase pour JARVIS), « couper » (il doit se taire), « jeter » (son écho, du bruit).
+    """« garder » (une phrase pour Bramio), « couper » (il doit se taire), « jeter » (son écho, du bruit).
     Pendant qu'il parle, un mot de coupure qu'il n'est pas lui-même en train de dire suffit, même mêlé à son écho."""
     if not parlait:
         return "garder"
@@ -110,9 +110,9 @@ def trier(texte, parlait, dit):
 
 
 class Eveil:
-    """Les « Jarvis » du détecteur local, rattachés aux phrases de Silero.
+    """Les « Bramio » du détecteur local, rattachés aux phrases de Silero.
 
-    La phrase qui contient l'éveil le garde même si Google l'a raté ; un « Jarvis » seul que Silero n'a pas découpé
+    La phrase qui contient l'éveil le garde même si Google l'a raté ; un « Bramio » seul que Silero n'a pas découpé
     (trop faible sur le micro de la webcam) devient une phrase à lui tout seul, après `attente` s de calme.
     """
 
@@ -121,8 +121,8 @@ class Eveil:
         self.t, self.dernier, self.fin_phrase = 0.0, -1e9, -1e9
 
     def score(self, s, t, parle):
-        """Score du détecteur à l'instant t ; vrai pour un nouvel éveil (jamais pendant que JARVIS parle :
-        « Jarvis » dans sa propre voix)."""
+        """Score du détecteur à l'instant t ; vrai pour un nouvel éveil (jamais pendant que Bramio parle :
+        « Bramio » dans sa propre voix)."""
         if s < self.seuil or parle or t - self.dernier < self.pause:
             return False
         self.t = self.dernier = t
@@ -137,7 +137,7 @@ class Eveil:
         return False
 
     def seul(self, t, en_parole):
-        """Vrai une fois pour un « Jarvis » sans phrase autour ; faux si une phrase vient de finir (elle le portait)."""
+        """Vrai une fois pour un « Bramio » sans phrase autour ; faux si une phrase vient de finir (elle le portait)."""
         if not self.t or en_parole or t - self.t <= self.attente:
             return False
         seul, self.t = self.fin_phrase < self.t - 1.5, 0.0
@@ -145,21 +145,21 @@ class Eveil:
 
 
 def completer(texte, entendu):
-    """Remet « Jarvis » que le détecteur a entendu et que la transcription a raté (JARVIS l'enlève de la commande)."""
-    if not entendu or re.search(r"\bjarvis\b", _plat(texte)):
+    """Remet « Bramio » que le détecteur a entendu et que la transcription a raté (Bramio l'enlève de la commande)."""
+    if not entendu or re.search(r"\b(?:bramio|jarvis)\b", _plat(texte)):
         return texte
-    return f"Jarvis, {texte}" if texte else "Jarvis"
+    return f"Bramio, {texte}" if texte else "Bramio"
 
 
 def _detecteur():
-    """(openWakeWord avec le modèle « Jarvis » français, "") ou (None, raison) : Google seul, comme avant."""
+    """(openWakeWord avec le modèle « Bramio » français, "") ou (None, raison) : Google seul, comme avant."""
     try:
         with open(CONFIG, encoding="utf-8") as f:
             cfg = json.load(f)
     except (OSError, ValueError):
         cfg = {}
-    if not cfg.get("eveil_local", True) or str(cfg.get("wake_word", "jarvis")).strip().lower() != "jarvis":
-        return None, "désactivé (eveil_local, ou un autre mot que « jarvis »)"
+    if not cfg.get("eveil_local", True) or str(cfg.get("wake_word", "bramio")).strip().lower() not in ("bramio", "jarvis"):
+        return None, "désactivé (eveil_local, ou un autre mot d'éveil)"
     if not os.path.exists(MODELE_EVEIL):
         return None, "modèle absent : " + MODELE_EVEIL
     try:
@@ -174,8 +174,8 @@ def _detecteur():
 class Decoupeur:
     """Le flux du micro en phrases, d'après la probabilité de parole de Silero à chaque trame de 32 ms."""
 
-    # Seuils bas et 0,6 s d'avant : le micro de la webcam rend « Jarvis » faible (énergie ~15 contre ~50 ensuite), et
-    # Silero ne se déclenche souvent qu'après la virgule (« Jarvis, | quelle heure… »).
+    # Seuils bas et 0,6 s d'avant : le micro de la webcam rend « Bramio » faible (énergie ~15 contre ~50 ensuite), et
+    # Silero ne se déclenche souvent qu'après la virgule (« Bramio, | quelle heure… »).
     def __init__(self, debut=0.4, fin=0.3, pause=0.5, avant=0.6, min_parole=0.3, max_parole=15.0, trame=0.032):
         self.debut, self.fin, self.pause, self.trame = debut, fin, pause, trame
         self.min_parole, self.max_parole = min_parole, max_parole
@@ -202,7 +202,7 @@ class Decoupeur:
         return b"".join(self.morceaux), self.t_debut, t
 
 
-# ── Client (dans JARVIS) ─────────────────────────────────────────────────
+# ── Client (dans Bramio) ─────────────────────────────────────────────────
 
 def demarrer(lancer=subprocess.Popen):
     """Lance le serveur en arrière-plan, au plus une fois toutes les RELANCE secondes."""
@@ -225,7 +225,7 @@ def _requete(chemin, corps=None, delai=1.0):
 
 
 def prochaine_phrase(attente=2.0, requete=None):
-    """La phrase suivante ; "" si rien n'a été dit ; None si l'oreille n'écoute pas (JARVIS écoute à l'ancienne)."""
+    """La phrase suivante ; "" si rien n'a été dit ; None si l'oreille n'écoute pas (Bramio écoute à l'ancienne)."""
     if jeu_en_cours():
         return None
     try:
@@ -239,7 +239,7 @@ def prochaine_phrase(attente=2.0, requete=None):
 
 
 def signaler_parole(actif, texte="", requete=None):
-    """JARVIS commence ou finit de parler : l'oreille sait alors que c'est sa voix qu'elle entend."""
+    """Bramio commence ou finit de parler : l'oreille sait alors que c'est sa voix qu'elle entend."""
     try:
         (requete or _requete)("/parle", {"actif": bool(actif), "texte": texte or ""}, delai=0.3)
     except OSError:
@@ -307,7 +307,7 @@ def servir():
             "eveil": "pas encore chargé", "journal": collections.deque(maxlen=10)}  # dernières phrases (diagnostic, /etat)
     parole = {"actif": False, "texte": "", "depuis": 0.0, "jusqua": 0.0}
     couper = threading.Event()
-    file_phrases = queue.Queue()     # (t_fin, texte) pour JARVIS
+    file_phrases = queue.Queue()     # (t_fin, texte) pour Bramio
     a_transcrire = queue.Queue()     # (pcm, t_debut, t_fin) du découpeur
 
     class Requete(BaseHTTPRequestHandler):
@@ -405,7 +405,7 @@ def servir():
         threading.Thread(target=charger, daemon=True).start()
 
     def transcrire_local(pcm):
-        """Parakeet, ou "" tant qu'il se charge (la phrase est perdue, pas JARVIS)."""
+        """Parakeet, ou "" tant qu'il se charge (la phrase est perdue, pas Bramio)."""
         if etat["modele"] is None:
             charger_parakeet()
             return ""
@@ -432,7 +432,7 @@ def servir():
             return None
 
     def traducteur():
-        """Les phrases découpées -> texte -> trié selon que JARVIS parlait ou non."""
+        """Les phrases découpées -> texte -> trié selon que Bramio parlait ou non."""
         while True:
             pcm, t_debut, t_fin, entendu = a_transcrire.get()
             parlait = parole["actif"] or t_debut < parole["jusqua"] + QUEUE_ECHO
@@ -482,10 +482,10 @@ def servir():
                 if detecteur is not None:
                     s = float(detecteur.predict(brut)[nom_eveil])
                     if eveil.score(s, t, parole["actif"] or t < parole["jusqua"] + QUEUE_ECHO):
-                        etat["journal"].append(f"{time.strftime('%H:%M:%S')} « Jarvis » entendu sur le PC ({s:.2f})")
+                        etat["journal"].append(f"{time.strftime('%H:%M:%S')} « Bramio » entendu sur le PC ({s:.2f})")
                     if eveil.seul(t, decoupeur.en_parole):
                         etat["phrases"] += 1
-                        file_phrases.put((t, "Jarvis"))
+                        file_phrases.put((t, "Bramio"))
                 fini = decoupeur.pousser(brut.tobytes(), prob, t)
                 if fini:
                     a_transcrire.put(fini + (eveil.phrase(fini[1], fini[2]),))

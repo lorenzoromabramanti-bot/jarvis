@@ -1,7 +1,7 @@
 {
-  "name": "JARVIS",
+  "name": "Bramio",
   "agent": {
-    "name": "JARVIS",
+    "name": "Bramio",
     "emoji": "🤖",
     "sessionKey": "agent:main:main",
     "skills": []

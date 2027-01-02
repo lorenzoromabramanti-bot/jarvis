@@ -1,11 +1,14 @@
 import { defineConfig } from 'vite';
+import { accesTelephone } from './server/acces-telephone.js';
 
 export default defineConfig({
   root: '.',
+  plugins: [accesTelephone()],
   server: {
     port: 5173,
     host: true,
-    allowedHosts: true,
+    // Les adresses IP et localhost passent toujours ; un site piégé qui viserait ce PC par son nom, non.
+    allowedHosts: ['.ts.net', '.local', ...(process.env.JARVIS_ORIGINES || '').split(',').map((h) => h.trim()).filter(Boolean)],
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:9999',

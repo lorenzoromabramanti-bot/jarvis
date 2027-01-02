@@ -1,22 +1,22 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-jarvis-sombre.svg">
-  <img src="docs/images/logo-jarvis-clair.svg" alt="J.A.R.V.I.S" width="320">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-bramio-sombre.svg">
+  <img src="docs/images/logo-bramio-clair.svg" alt="Bramio" width="320">
 </picture>
 
-# J.A.R.V.I.S
+# Bramio
 
 [English](README.md) · [Français](README.fr.md) · **Español** · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
 
 Un asistente de voz para el escritorio. Escucha, responde y actúa sobre tu ordenador: Home
 Assistant, correo, actualizaciones de software, VPN, abrir aplicaciones, leer la pantalla.
 
-[**Sitio web**](https://lorenzoromabramanti-bot.github.io/jarvis/) · [**Descargar**](../../releases/latest)
+[**Sitio web**](https://lorenzoromabramanti-bot.github.io/bramio/) · [**Descargar**](../../releases/latest)
 
 <sub>Basado en <b>J.A.R.V.I.S.</b> v9 de <a href="https://techenclair.fr">TechEnClair</a> — ver los <a href="#créditos">créditos</a>.</sub>
 
-<a href="https://lorenzoromabramanti-bot.github.io/jarvis/"><img src="docs/images/demo.webp" alt="La web de JARVIS: miles de puntos pasan de una esfera a una vela, una bombilla, un coche y la Luna" width="100%"></a>
+<a href="https://lorenzoromabramanti-bot.github.io/bramio/"><img src="docs/images/demo.webp" alt="La web de Bramio: miles de puntos pasan de una esfera a una vela, una bombilla, un coche y la Luna" width="100%"></a>
 
 </div>
 
@@ -47,7 +47,7 @@ modelos se lee del servidor Ollama real.
 
 | | | |
 |---|---|---|
-| **Discord** | hablar con JARVIS y darle órdenes; pide confirmación antes de una acción sensible. También puede entrar en un canal de voz | token e identificador en `.env` |
+| **Discord** | hablar con Bramio y darle órdenes; pide confirmación antes de una acción sensible. También puede entrar en un canal de voz | token e identificador en `.env` |
 | **Notificaciones** | un mensaje de Discord o Slack cuando termina una tarea en segundo plano, salvo en las horas de silencio | webhook en `.env` |
 | **Esta noche** | "haz esto esta noche": la tarea espera y el informe llega con el resumen de la mañana | |
 | **Subtareas** | una petición que compara varias cosas se divide y se procesa en paralelo; a partir de 5 subtareas, pregunta | |
@@ -66,10 +66,10 @@ todas desactivadas por defecto:
 
 | | | |
 |---|---|---|
-| **Habilidades añadidas** | ver las que JARVIS se ha escrito, apagar una sin borrarla, saber cuál está rota | "lista de habilidades", "desactiva la habilidad *nombre*" |
+| **Habilidades añadidas** | ver las que Bramio se ha escrito, apagar una sin borrarla, saber cuál está rota | "lista de habilidades", "desactiva la habilidad *nombre*" |
 | **Portapapeles** | traducir, resumir, explicar o corregir lo que se acaba de copiar — el texto corregido vuelve al portapapeles | "traduce el portapapeles", "corrige el portapapeles" |
 | **Vigilancia de temas** | una comprobación al día de los temas elegidos; lo nuevo se cuenta en el resumen de la mañana, nunca interrumpiéndote | "vigila los anuncios de AMD", "¿qué estás vigilando?" |
-| **Recordatorios del sistema** | confiados al Programador de tareas: saltan aunque JARVIS esté cerrado, incluso tras reiniciar | acción `rappel_os_creer` (HUD, app iOS) |
+| **Recordatorios del sistema** | confiados al Programador de tareas: saltan aunque Bramio esté cerrado, incluso tras reiniciar | acción `rappel_os_creer` (HUD, app iOS) |
 | **Notas de Notion** | crear, leer, editar, borrar y buscar notas | token de Notion en `.env` |
 
 ### Opciones desactivadas por defecto
@@ -83,7 +83,7 @@ configures, no hacen nada y lo dicen.
 | **Horario** | las clases de Pronote copiadas en un calendario de Google aparte, las clases canceladas marcadas y la franja liberada | Home Assistant con la integración Pronote, cuenta de Google |
 | **Repaso** | un cuestionario preparado la víspera de un examen, y "ayúdame a repasar" | el horario de arriba, Ollama |
 | **Presencia por webcam** | una foto enviada a Discord cuando alguien pasa por delante del escritorio | webcam, bot de Discord |
-| **Mapa OSINT 3D** | abre God's Eye View y ShadowBroker desde JARVIS | esos dos programas, instalados aparte |
+| **Mapa OSINT 3D** | abre God's Eye View y ShadowBroker desde Bramio | esos dos programas, instalados aparte |
 | **Delegación de código** | ver *Programar* arriba | el agente de código que elijas |
 
 **Para activar una:** vuelve a ejecutar el instalador (`installeur.py`), sección
@@ -107,10 +107,10 @@ El **panel completo** está a un clic (el botón de cuadrícula, en la esquina):
 La interfaz está construida sobre [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui)
 de **JincocoDev** (licencia ISC, ver [`frontend/LICENSE`](frontend/LICENSE)), basado a su vez en
 el [Three.js Orb Visualizer](https://codepen.io/filipz/pen/yyyRgry) de **Filip Zrnzevic**. Se ha
-reconectado para hablar directamente con JARVIS.
+reconectado para hablar directamente con Bramio.
 
-Necesita **Node.js** (22 LTS recomendado, 20.19 como mínimo). En el primer arranque, JARVIS
-instala sus paquetes por sí mismo (`npm install`, uno o dos minutos). Sin Node.js, JARVIS
+Necesita **Node.js** (22 LTS recomendado, 20.19 como mínimo). En el primer arranque, Bramio
+instala sus paquetes por sí mismo (`npm install`, uno o dos minutos). Sin Node.js, Bramio
 sigue funcionando por voz y con la barra rápida.
 
 <br clear="right">
@@ -119,7 +119,7 @@ sigue funcionando por voz y con la barra rápida.
 
 | | |
 |---|---|
-| **Voz** | decir "Jarvis" y luego la petición |
+| **Voz** | decir "Bramio" y luego la petición |
 | **Ctrl+Alt+J** | aparece una barra en el centro de la pantalla, desde cualquier aplicación |
 | **El HUD** | la interfaz completa — casa, correo, agenda, seguridad, ajustes |
 
@@ -136,11 +136,11 @@ configuración.
 
 | Sistema | Archivo | Estado |
 |---|---|---|
-| Windows 10 / 11 | `Installer-JARVIS.exe` | probado |
+| Windows 10 / 11 | `Installer-Bramio.exe` | probado |
 | Linux | `python3 amorceur/amorceur.py` | probado en Ubuntu 26.04 |
 | macOS | `python3 amorceur/amorceur.py` | **nunca probado en un Mac real** — ver [docs/macos.md](docs/macos.md) |
 
-El instalador pesa 11 MB: descarga JARVIS en lugar de incluirlo. Así puedes leer el código
+El instalador pesa 11 MB: descarga Bramio en lugar de incluirlo. Así puedes leer el código
 antes de que se instale — algo importante en un programa que controla tu ordenador.
 
 Hace falta **Python 3.10 a 3.13**. La 3.14 es demasiado reciente: varias dependencias aún no
@@ -149,8 +149,8 @@ tienen versión compilada para ella.
 ### A mano, si lo prefieres
 
 ```bash
-git clone <url-del-repositorio> jarvis
-cd jarvis
+git clone <url-del-repositorio> bramio
+cd bramio
 python -m venv venv
 ```
 
@@ -183,7 +183,7 @@ bot y la voz de Discord. Solo se usan si hay un token de Discord configurado.
 
 ### El reconocimiento de voz va aparte
 
-`requirements-voix.txt` pesa varios gigabytes (torch, Nemotron). Sin él, JARVIS funciona con
+`requirements-voix.txt` pesa varios gigabytes (torch, Nemotron). Sin él, Bramio funciona con
 el teclado, la barra rápida y el HUD; solo falta el dictado, y lo dice.
 
 ## Ajustes
@@ -197,7 +197,7 @@ dónde conseguirlo.
 | `JARVIS_ACCESS_TOKEN` | protege el WebSocket, **que ejecuta comandos del sistema** |
 
 El segundo no es opcional en la práctica: sin él, la autenticación queda desactivada y
-cualquier programa del equipo puede controlar JARVIS. El instalador genera uno largo y
+cualquier programa del equipo puede controlar Bramio. El instalador genera uno largo y
 aleatorio.
 
 ---
@@ -206,7 +206,7 @@ aleatorio.
 
 **Windows 10 y 11** — desarrollado y probado ahí.
 
-**Linux, macOS** — JARVIS arranca, pero parte de las funciones no está disponible: las que
+**Linux, macOS** — Bramio arranca, pero parte de las funciones no está disponible: las que
 dependen de PowerShell, `winget`, el registro o la API de Windows. Lo **dicen** en lugar de
 fallar a mitad, y `config.py` las enumera.
 
@@ -227,7 +227,7 @@ explícito y **muestran exactamente lo que va a salir** antes de hacerlo.
 
 ## Seguridad
 
-- **WebSocket protegido.** Se genera un token en la instalación. Sin token, JARVIS solo
+- **WebSocket protegido.** Se genera un token en la instalación. Sin token, Bramio solo
   escucha en el equipo local.
 - **Las opciones siguen apagadas.** Una opción sin marcar sigue desactivada, incluso sin pasar
   por el instalador.
@@ -238,9 +238,9 @@ explícito y **muestran exactamente lo que va a salir** antes de hacerlo.
 
 ## Actualizaciones
 
-Versión actual: **1.8.0**. Los cambios se describen en [NOTES-1.8.0.md](NOTES-1.8.0.md).
+Versión actual: **1.9.0**. Los cambios se describen en [NOTES-1.9.0.md](NOTES-1.9.0.md).
 
-Al arrancar, JARVIS pregunta a GitHub si hay una versión más reciente y lo avisa. Nunca
+Al arrancar, Bramio pregunta a GitHub si hay una versión más reciente y lo avisa. Nunca
 instala nada por su cuenta. Para desactivar esta comprobación, pon
 `JARVIS_DEPOT=non` en `.env`.
 
@@ -268,7 +268,7 @@ versiones por orden alfabético.
 ## Créditos
 
 - **TechEnClair** ([techenclair.fr](https://techenclair.fr), [@techenclair](https://www.tiktok.com/@techenclair) en TikTok) creó el
-  **J.A.R.V.I.S.** original, gratuito y prohibido para la reventa. Este proyecto partió de su versión 9 (julio de
+  **Bramio.** original, gratuito y prohibido para la reventa. Este proyecto partió de su versión 9 (julio de
   2026) y desde entonces ha sido reescrito y ampliado. El Modo Profesor de la 1.4 (cuestionarios, tarjetas de
   memoria, lecciones) se inspira en el de su versión 10.6.
 - **JincocoDev** hizo [openclaw-jarvis-ui](https://github.com/jincocodev/openclaw-jarvis-ui), la base de la interfaz (licencia ISC, ver

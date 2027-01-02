@@ -31,6 +31,6 @@ jobs:
           xtool dev build --configuration release --ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: JARVIS-iPhone
+          name: Bramio-iPhone
           path: ios/xtool/JARVIS.ipa
           if-no-files-found: error

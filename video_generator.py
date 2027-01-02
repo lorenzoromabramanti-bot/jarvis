@@ -1,7 +1,7 @@
 """
-video_generator.py — pont JARVIS <-> ComfyUI (Wan2.1 T2V 1.3B GGUF).
+video_generator.py — pont Bramio <-> ComfyUI (Wan2.1 T2V 1.3B GGUF).
 
-Cote core JARVIS. Demarre ComfyUI s'il dort, soumet un workflow Wan, suit le job
+Cote core Bramio. Demarre ComfyUI s'il dort, soumet un workflow Wan, suit le job
 sans bloquer l'event-loop WS, pousse la progression au frontend.
 
 Wiring dans main2.py (deja fait) :

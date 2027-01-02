@@ -13,7 +13,7 @@ import numpy as np
 import juge
 
 # --- Commandes : bornes de mot, accents, « arrêter » avant « activer »
-assert juge.commande("JARVIS, juge-moi") is True and juge.commande("juge moi stp") is True
+assert juge.commande("Bramio, juge-moi") is True and juge.commande("juge moi stp") is True
 assert juge.commande("Active le mode juge") is True and juge.commande("active le juge") is True
 assert juge.commande("Arrête de me juger !") is False and juge.commande("désactive le juge") is False
 assert juge.commande("ne me juge plus") is False and juge.commande("stop le juge") is False

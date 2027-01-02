@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Serveur autonome de la messagerie web JARVIS.
+"""Serveur autonome de la messagerie web Bramio.
 
 Point d'entrée officiel : importe email_hub directement, ne démarre pas
-main2.py / le reste de JARVIS. Lancé par MESSAGERIE_JARVIS.bat.
+main2.py / le reste de Bramio. Lancé par MESSAGERIE_JARVIS.bat.
 """
 
 import http.server
@@ -79,7 +79,7 @@ def main():
     if not os.path.isdir(WEBMAIL_DIR):
         raise SystemExit(f"Dossier webmail/ introuvable: {WEBMAIL_DIR}")
     server = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), WebmailHandler)
-    print(f"[MAIL] JARVIS Mail sur http://127.0.0.1:{PORT}", flush=True)
+    print(f"[MAIL] Bramio Mail sur http://127.0.0.1:{PORT}", flush=True)
     try:
         server.serve_forever()
     finally:

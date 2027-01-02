@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Outlook / Microsoft via Microsoft Graph (OAuth device-code)
+Bramio — Outlook / Microsoft via Microsoft Graph (OAuth device-code)
 =========================================================================
 Microsoft ayant coupé l'IMAP basique pour les comptes personnels, on passe par
 l'API officielle Microsoft Graph avec OAuth (aucun mot de passe partagé).
@@ -16,7 +16,7 @@ Setup (une fois) :
        {"name": "Outlook", "provider": "outlook", "auth": "oauth", "user": "x@outlook.com"}
   4. Lancer une fois :  python outlook_graph.py <client_id>
      → aller sur l'URL affichée, entrer le code, approuver. Le jeton est mis en
-     cache ; ensuite JARVIS relève Outlook silencieusement.
+     cache ; ensuite Bramio relève Outlook silencieusement.
 """
 
 import os

@@ -116,7 +116,7 @@ SORTIE = (
     '"\\JARVIS_rappel_ef567890","17/06/2026 09:30:00","Prêt"\n'
 )
 lus = r.analyser_query(SORTIE)
-verifier("seules les tâches JARVIS sont retenues", len(lus) == 2)
+verifier("seules les tâches Bramio sont retenues", len(lus) == 2)
 verifier("l'identifiant est nettoyé de son antislash",
          lus[0]["id"] == "JARVIS_rappel_abcd1234")
 verifier("la prochaine échéance est lue", lus[0]["prochaine"].startswith("16/06/2026"))
@@ -130,7 +130,7 @@ ok, raison = r.programmer("acheter du pain", "8h")
 verifier("une heure invalide est refusée avant tout appel système",
          not ok and "heure invalide" in raison)
 ok, raison = r.supprimer("une_tache_a_moi")
-verifier("supprimer une tâche hors préfixe JARVIS est refusé",
+verifier("supprimer une tâche hors préfixe Bramio est refusé",
          not ok and "identifiant" in raison)
 
 dispo, raison_dispo = r.disponible()

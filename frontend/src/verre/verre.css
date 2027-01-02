@@ -1,4 +1,4 @@
-/* ── Orbe de verre (JARVIS 1.5) ─────────────────────────────────────────────
+/* ── Orbe de verre (Bramio 1.5) ─────────────────────────────────────────────
    Deux thèmes, mêmes formes : « clair » le jour, « sombre » la nuit (choix
    automatique selon l'heure, ou forcé par le bouton). Une seule mise en page
    qui passe en colonne sur téléphone. Polices du système : le HUD marche
@@ -71,7 +71,7 @@ button { cursor: pointer; }
   animation: respire 6s ease-in-out infinite;
 }
 /* Halo : un dégradé derrière l'orbe (pas de grosse ombre floue, qui se découpe en blocs sur certains écrans) ;
-   plus fort quand Jarvis écoute ou parle, plus violet quand il réfléchit */
+   plus fort quand Bramio écoute ou parle, plus violet quand il réfléchit */
 .halo {
   position: absolute; inset: -36%; pointer-events: none; opacity: 0.8;
   background: radial-gradient(closest-side at 54% 58%, var(--halo) 0%, transparent 100%),
@@ -82,7 +82,7 @@ button { cursor: pointer; }
 :root[data-etat="thinking"] .halo { opacity: 0.95; transform: scale(1.04); }
 :root[data-etat="hors"] .halo { opacity: 0.2; }
 
-/* Onde vocale : une ligne de points sous l'orbe, elle s'anime quand Jarvis écoute ou parle */
+/* Onde vocale : une ligne de points sous l'orbe, elle s'anime quand Bramio écoute ou parle */
 .onde { display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px; }
 .onde i { width: 3px; height: 3px; border-radius: 2px; background: var(--accent); opacity: 0.4; transition: opacity 0.3s; }
 :root[data-etat="ecoute"] .onde i, :root[data-etat="responding"] .onde i {
@@ -253,7 +253,7 @@ button { cursor: pointer; }
 @keyframes dort { 50% { transform: scale(1.018); } }
 @keyframes zzz { 0% { opacity: 0; transform: translate(0, 10px) scale(0.8); } 30% { opacity: 0.7; } 100% { opacity: 0; transform: translate(10px, -22px) scale(1.15); } }
 /* ── Orbe liquide (04/12, d'après sa vidéo TikTok) : elle naît d'un point, ses couleurs tournent à l'intérieur,
-   son contour se déforme quand Jarvis écoute, réfléchit ou parle, et elle se serre quand un panneau s'ouvre.
+   son contour se déforme quand Bramio écoute, réfléchit ou parle, et elle se serre quand un panneau s'ouvre.
    Les couleurs restent celles du thème. */
 .orbe-zone { animation: naissance 1.2s cubic-bezier(0.2, 1.3, 0.4, 1) both; transition: width 0.6s ease; }
 .orbe { overflow: hidden; animation: respire 6s ease-in-out infinite, liquide 14s ease-in-out infinite; }

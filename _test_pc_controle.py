@@ -64,7 +64,7 @@ ATTENDU = {
     "tape bonjour tout le monde": "taper", "écris au clavier Salut Alex": "taper", "tape entrée": "touche",
     "appuie sur échap": "touche", "appuie sur la touche espace": "touche", "valide": "touche",
     # politesse / majuscules / ponctuation
-    "JARVIS, ouvre youtube stp !": "site", "RECHARGE LA PAGE": "page_recharger",
+    "Bramio, ouvre youtube stp !": "site", "RECHARGE LA PAGE": "page_recharger",
 }
 
 RIEN = [
@@ -111,11 +111,11 @@ assert interpreter("cherche recette de crêpes sur google") == ("recherche", ("g
 assert interpreter("cherche sur google meteo marseille") == ("recherche", ("google", "meteo marseille"))
 assert interpreter("va sur leboncoin.fr") == ("site", ("https://leboncoin.fr", "leboncoin.fr"))
 assert interpreter("ouvre un nouvel onglet sur youtube") == ("onglet_nouveau", "https://www.youtube.com")
-assert interpreter("JARVIS, ouvre l'Œil de Dieu stp")[1][0].startswith("http://localhost:4173")
+assert interpreter("Bramio, ouvre l'Œil de Dieu stp")[1][0].startswith("http://localhost:4173")
 assert interpreter("montre-moi god's eye view")[1][0].startswith("http://localhost:4173")
 assert interpreter("quitte le plein écran") == ("plein_ecran", "quitter")
 assert interpreter("écris au clavier Salut Alex stp") == ("taper", "Salut Alex")
-assert interpreter("JARVIS, tape Rendez-vous à 18h") == ("taper", "Rendez-vous à 18h")
+assert interpreter("Bramio, tape Rendez-vous à 18h") == ("taper", "Rendez-vous à 18h")
 assert interpreter("écris une fonction python qui trie une liste") is None
 assert interpreter("remonte en haut de la page")[1] == "debut"
 assert interpreter("fais défiler la page vers le bas")[1] == "bas"

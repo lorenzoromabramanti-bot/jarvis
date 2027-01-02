@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 r"""
-J.A.R.V.I.S — Veille de sujets
+Bramio — Veille de sujets
 ===============================
-« Surveille les annonces AMD » — et JARVIS regarde une fois par jour s'il y
+« Surveille les annonces AMD » — et Bramio regarde une fois par jour s'il y
 a du nouveau, puis le dit au briefing du matin. La veille du ciel et celle
 des fusées existaient déjà, chacune codée en dur pour son sujet. Ici c'est
 l'utilisateur qui choisit ce qu'on surveille.
@@ -44,7 +44,7 @@ MEMOIRE_LIENS = 200         # liens retenus par sujet, pour ne pas réannoncer
 LIMITE_SUJETS = 20
 LIMITE_ANNONCE = 3          # titres cités à voix haute ; le reste est compté
 _TIMEOUT = 10
-_UA = {"User-Agent": "JARVIS/1.0"}
+_UA = {"User-Agent": "Bramio/1.0"}
 
 
 def url_flux(sujet):

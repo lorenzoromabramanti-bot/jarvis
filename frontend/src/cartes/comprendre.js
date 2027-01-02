@@ -3,7 +3,7 @@
 export const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'");
 const num = (s) => parseFloat(s.replace(',', '.'));
 
-// « 30 % sur 89 € », « 89 € moins 30 % » → [30, 89]. « 30 % de 89 » n'est pas une réduction : JARVIS répond.
+// « 30 % sur 89 € », « 89 € moins 30 % » → [30, 89]. « 30 % de 89 » n'est pas une réduction : Bramio répond.
 export function lirePrix(texte) {
   const s = norm(texte); const p = s.match(/(\d+(?:[.,]\d+)?)\s*%/);
   if (!p || !/reduction|remise|solde|promo|moins|%\s*sur\b|[-−]\s*\d+(?:[.,]\d+)?\s*%/.test(s)) return null;
@@ -18,7 +18,7 @@ export function lireLampe(texte) {
   return { allumer: m[1] === 'allume', quoi: texte.trim().replace(/[ .!]+$/, '').slice(-m[2].length) };
 }
 
-// « météo de demain », « quel temps fait-il à Tokyo » → { jour: 0|1|2, ville }. Un autre jour : JARVIS répond.
+// « météo de demain », « quel temps fait-il à Tokyo » → { jour: 0|1|2, ville }. Un autre jour : Bramio répond.
 export function lireMeteo(texte) {
   const t = norm(texte).replace(/[?!.]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!/\bmeteo\b|\bquel temps (?:il )?(?:fait|fera)\b/.test(t) || /\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semaine|week|hier|alerte|pourquoi|comment)\b/.test(t)) return null;
@@ -71,6 +71,6 @@ export function anniversaire(iso, jour = new Date()) {
   return { age: a - an - (ici < fete ? 1 : 0), cestLeJour: ici === fete };
 }
 
-// JARVIS attend un « oui » : sa phrase cite toujours « oui » entre guillemets (main2.py).
+// Bramio attend un « oui » : sa phrase cite toujours « oui » entre guillemets (main2.py).
 export const demandeOui = (reponse) => /«\s*oui\s*»/i.test(reponse);
 export const estEchec = (reponse) => /pas pu|pas réussi|ne répond pas|n'existe pas|introuvable|erreur/i.test(reponse);

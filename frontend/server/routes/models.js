@@ -1,4 +1,4 @@
-// ── Model Routes : /api/models (liste + selection du modele JARVIS) ──
+// ── Model Routes : /api/models (liste + selection du modele Bramio) ──
 
 import { Router } from 'express';
 import { gwRequest } from '../gateway.js';
@@ -15,7 +15,7 @@ router.get('/models', async (req, res) => {
   }
 });
 
-// Change le modele prefere. JARVIS ne renvoie pas d'accuse pour cette
+// Change le modele prefere. Bramio ne renvoie pas d'accuse pour cette
 // action (sauvegarde config silencieuse) : on relit la liste juste apres
 // pour renvoyer un etat a jour au client.
 router.post('/models', async (req, res) => {

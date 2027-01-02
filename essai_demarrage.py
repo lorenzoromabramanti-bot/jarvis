@@ -2,15 +2,17 @@
 
     venv/Scripts/python.exe essai_demarrage.py [dossier de sortie]
 
-Ferme JARVIS avant de le lancer. Sert à .github/workflows/windows.yml : un Windows neuf, sans clé ni micro.
+Ferme Bramio avant de le lancer. Sert à .github/workflows/windows.yml : un Windows neuf, sans clé ni micro.
 """
 import json
 import os
 import signal
+import socket
 import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +29,7 @@ def lire(chemin, corps=None, delai=10):
 
 
 def ecouter():
-    """Garde tout ce que l'interface reçoit de JARVIS."""
+    """Garde tout ce que l'interface reçoit de Bramio."""
     while True:
         try:
             with urllib.request.urlopen(WEB + "/api/events", timeout=60) as flux:
@@ -41,7 +43,7 @@ def attendre(quoi, test, delai):
     debut = time.time()
     while time.time() - debut < delai:
         if jarvis.poll() is not None:
-            raise SystemExit(f"ÉCHEC : JARVIS s'est arrêté tout seul (code {jarvis.returncode}) en attendant : {quoi}")
+            raise SystemExit(f"ÉCHEC : Bramio s'est arrêté tout seul (code {jarvis.returncode}) en attendant : {quoi}")
         try:
             if test():
                 print(f"OK  {quoi} ({time.time() - debut:.0f} s)", flush=True)
@@ -56,6 +58,16 @@ def demander(phrase, attendu):
     debut = len(recus)
     lire("/api/chat", {"message": phrase}, 30)
     attendre(f"« {phrase} » donne {attendu}", lambda: any(attendu in x for x in recus[debut:]), 40)
+
+
+def code_wifi(suite):
+    """Le code HTTP que reçoit un autre appareil du réseau."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.connect(("8.8.8.8", 80))
+    try:
+        return urllib.request.urlopen(f"http://{s.getsockname()[0]}:5173/{suite}", timeout=10).status
+    except urllib.error.HTTPError as e:
+        return e.code
 
 
 def photo(nom):
@@ -75,16 +87,20 @@ try:
     for page in ("orbe", "verre", "index"):
         assert "<html" in lire(f"/{page}.html"), page
     threading.Thread(target=ecouter, daemon=True).start()
-    attendre("l'interface est reliée à JARVIS", lambda: json.loads(lire("/api/status"))["gateway"], 120)
+    attendre("l'interface est reliée à Bramio", lambda: json.loads(lire("/api/status"))["gateway"], 120)
     attendre("j'entends ses réponses", lambda: any('"connected"' in x for x in recus), 30)   # sinon la première se perd
-    demander("combien font 12 fois 8", "est 96")
+    demander("Bramio, combien font 12 fois 8", "est 96")
+    import accueil_console
+    assert code_wifi("cartes.html") == 403 and code_wifi("api/status") == 403, "le Wi-Fi entre sans la clé"
+    assert code_wifi("cartes.html?cle=" + accueil_console.cle_telephone()) == 200, "le lien du téléphone ne marche pas"
+    print("OK  le Wi-Fi n'entre qu'avec le lien du téléphone")
     demander("minuteur 7 minutes", '"ordre":"start"')
     time.sleep(6)
     photo("ecran")
     demander("annule le minuteur", '"ordre":"stop"')
     time.sleep(5)
-    assert jarvis.poll() is None, "JARVIS s'est arrêté après les demandes"
-    print("OK  JARVIS tourne toujours")
+    assert jarvis.poll() is None, "Bramio s'est arrêté après les demandes"
+    print("OK  Bramio tourne toujours")
 finally:
     photo("fin")
     if os.name == "nt":
@@ -93,4 +109,4 @@ finally:
         os.killpg(jarvis.pid, signal.SIGTERM)
     journal.close()
     with open(journal.name, encoding="utf-8", errors="replace") as f:
-        print("----- fin du journal de JARVIS -----\n" + "".join(f.readlines()[-60:]), flush=True)
+        print("----- fin du journal de Bramio -----\n" + "".join(f.readlines()[-60:]), flush=True)

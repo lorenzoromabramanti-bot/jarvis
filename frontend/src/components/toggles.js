@@ -1,4 +1,4 @@
-// ── Bascules systeme JARVIS (lot 1 de la migration) ──────────────────────
+// ── Bascules systeme Bramio (lot 1 de la migration) ──────────────────────
 //
 // Reprend fidelement le comportement de l'ancien frontend (frontend/src/main.ts) :
 //   micro          -> {type:'toggle_mic'}            reponse mic_state {muted}
@@ -9,7 +9,7 @@
 //   plein ecran    -> voir note ci-dessous
 //
 // PLEIN ECRAN — ecart assume et documente :
-// cote JARVIS, toggle_fullscreen appelle _WEBVIEW_WINDOW.toggle_fullscreen(),
+// cote Bramio, toggle_fullscreen appelle _WEBVIEW_WINDOW.toggle_fullscreen(),
 // donc il bascule la fenetre pywebview, c'est-a-dire l'ANCIEN frontend. Depuis
 // le HUD (qui tourne dans Chrome), l'envoyer mettrait une autre fenetre en
 // plein ecran : surprenant et inutile. Le HUD utilise donc l'API Fullscreen du
@@ -85,7 +85,7 @@ function initCache() {
   btn.addEventListener('click', async () => {
     // Le backend reinitialise le marqueur de version et RECHARGE la fenetre
     // pywebview : effet visible cote ancien frontend. On previent.
-    if (!window.confirm('Vider le cache JARVIS ?\n\nLa fenetre JARVIS (ancien frontend) sera rechargee.')) return;
+    if (!window.confirm('Vider le cache Bramio ?\n\nLa fenetre Bramio (ancien frontend) sera rechargee.')) return;
     btn.disabled = true;
     try {
       const r = await envoyer('clear_cache');
@@ -114,7 +114,7 @@ function initPleinEcran() {
   maj();
 }
 
-/** Etat initial du micro, lu depuis les reglages JARVIS. */
+/** Etat initial du micro, lu depuis les reglages Bramio. */
 async function synchroniserEtat() {
   try {
     const r = await fetch('/api/jarvis/get_settings', { method: 'POST' });
@@ -125,7 +125,7 @@ async function synchroniserEtat() {
       etat.asrActif = reglages.nemotron_asr_enabled;
       majBouton(document.getElementById('toggle-asr-btn'), etat.asrActif, 'ASR ACTIF', 'ASR INACTIF');
     }
-  } catch { /* JARVIS injoignable : on garde les valeurs par defaut */ }
+  } catch { /* Bramio injoignable : on garde les valeurs par defaut */ }
 }
 
 export function initToggles() {

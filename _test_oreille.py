@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""L'oreille (oreille.py) : découpage des phrases (Silero), écho de JARVIS, coupure, et client côté JARVIS.
+"""L'oreille (oreille.py) : découpage des phrases (Silero), écho de Bramio, coupure, et client côté Bramio.
 Sans micro ni modèle.
 
     venv\\Scripts\\python.exe _test_oreille.py
@@ -19,7 +19,7 @@ fins = [r for i, (pcm, prob) in enumerate(trames) if (r := d.pousser(pcm, prob, 
 assert len(fins) == 1, fins
 pcm, t_debut, t_fin = fins[0]
 n_avant = d.avant.maxlen - 1  # trames de bruit gardées avant le 1er « p » (1 s, la 1re trame de parole comprise)
-assert pcm.count(b"p") == 25 and pcm.startswith(b"s" * n_avant), "la seconde d'avant garde le « Jarvis » faible"
+assert pcm.count(b"p") == 25 and pcm.startswith(b"s" * n_avant), "la seconde d'avant garde le « Bramio » faible"
 assert abs(t_debut - (40 - n_avant) * T) < 1e-9 and abs(t_fin - 80 * T) < 1e-9, (t_debut, t_fin)
 # un claquement de 0,1 s n'est pas une phrase ; une hésitation de 0,3 s ne coupe pas la phrase
 d = oreille.Decoupeur()
@@ -38,17 +38,17 @@ assert oreille.est_echo("la tour eiffel a été construite", DIT) and not oreill
 assert oreille.trier("quelle heure est-il", parlait=False, dit=DIT) == "garder"
 assert oreille.trier("construite pour l'exposition universelle", parlait=True, dit=DIT) == "jeter", "sa propre voix"
 assert oreille.trier("Stop !", parlait=True, dit=DIT) == "couper"
-assert oreille.trier("Jarvis, attends, plutôt la météo", parlait=True, dit=DIT) == "couper"
+assert oreille.trier("Bramio, attends, plutôt la météo", parlait=True, dit=DIT) == "couper"
 assert oreille.trier("il fait beau dehors", parlait=True, dit=DIT) == "jeter", "pendant qu'il parle, seul un ordre de coupure passe"
 assert oreille.trier("universelle de 1889 à Paris stop", parlait=True, dit=DIT + " à Paris.") == "couper", "« stop » mêlé à son écho"
 assert oreille.trier("stop", parlait=True, dit="Appuie sur stop pour arrêter.") == "jeter", "il dit « stop » lui-même"
-assert oreille.trier("Je suis Jarvis", parlait=True, dit="Bonjour, je suis Jarvis, ton assistant.") == "jeter", "il dit son nom : écho"
-for seule in ("stop", "Stop !", "Jarvis, stop.", "attends", "arrête-toi", "c'est bon", "Jarvis attends !"):
+assert oreille.trier("Je suis Bramio", parlait=True, dit="Bonjour, je suis Bramio, ton assistant.") == "jeter", "il dit son nom : écho"
+for seule in ("stop", "Stop !", "Bramio, stop.", "attends", "arrête-toi", "c'est bon", "Bramio attends !"):
     assert oreille.est_coupure_seule(seule), seule
 for pas in ("jarvis, attends, plutôt la météo", "stop la musique", "tais-toi", "silence", "quelle heure est-il"):
     assert not oreille.est_coupure_seule(pas), pas
 
-# --- Client côté JARVIS
+# --- Client côté Bramio
 with tempfile.TemporaryDirectory() as t:
     vrai_jeu, vrai_url, vraie_config = oreille.ACTIF_JEU, oreille.URL, oreille.CONFIG
     oreille.ACTIF_JEU, oreille.URL = os.path.join(t, "actif.json"), "http://127.0.0.1:9"  # port fermé
@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as t:
 
         def pas_prete(*a, **k):
             raise urllib.error.HTTPError(oreille.URL, 503, "chargement", {}, None)
-        assert oreille.prochaine_phrase(requete=lambda *a, **k: (200, {"texte": "Jarvis, ça va ?"})) == "Jarvis, ça va ?"
+        assert oreille.prochaine_phrase(requete=lambda *a, **k: (200, {"texte": "Bramio, ça va ?"})) == "Bramio, ça va ?"
         assert oreille.prochaine_phrase(requete=lambda *a, **k: (204, None)) == "", "rien entendu"
         assert oreille.prochaine_phrase(requete=pas_prete) is None, "en chargement : écoute d'avant"
         assert oreille.interruption(requete=lambda *a, **k: (200, {"couper": True})) is True
@@ -88,23 +88,23 @@ with tempfile.TemporaryDirectory() as t:
         oreille.ACTIF_JEU, oreille.URL, oreille.CONFIG = vrai_jeu, vrai_url, vraie_config
         oreille._etat["lancement"] = 0.0
 
-# --- Éveil local : le « Jarvis » du détecteur rattaché aux phrases de Silero
+# --- Éveil local : le « Bramio » du détecteur rattaché aux phrases de Silero
 e = oreille.Eveil(seuil=0.5)
 assert not e.score(0.3, 10.0, False), "sous le seuil"
-assert not e.score(0.9, 10.0, True), "jamais pendant que JARVIS parle : « Jarvis » dans sa propre voix"
+assert not e.score(0.9, 10.0, True), "jamais pendant que Bramio parle : « Bramio » dans sa propre voix"
 assert e.score(0.9, 10.0, False) and not e.score(0.95, 10.5, False), "un éveil, puis 1,6 s sans doublon"
-assert e.phrase(9.4, 11.0) and not e.seul(13.0, False), "la phrase le porte : pas de « Jarvis » seul en plus"
+assert e.phrase(9.4, 11.0) and not e.seul(13.0, False), "la phrase le porte : pas de « Bramio » seul en plus"
 e = oreille.Eveil(seuil=0.5)
 assert e.score(0.9, 20.0, False)
 assert not e.seul(20.5, False), "0,8 s d'attente : une phrase peut suivre"
 assert not e.seul(21.0, True), "une phrase est en cours : elle le portera"
-assert e.seul(21.0, False) and not e.seul(22.0, False), "« Jarvis » seul, livré une seule fois"
+assert e.seul(21.0, False) and not e.seul(22.0, False), "« Bramio » seul, livré une seule fois"
 e = oreille.Eveil(seuil=0.5)
 assert not e.phrase(28.0, 29.5) and e.score(0.9, 30.0, False)
-assert not e.seul(31.0, False), "une phrase vient de finir : c'est elle qui portait « Jarvis »"
-assert oreille.completer("quelle heure est-il", True) == "Jarvis, quelle heure est-il"
-assert oreille.completer("", True) == "Jarvis", "Google n'a rien compris, le détecteur a entendu « Jarvis »"
-assert oreille.completer("Jarvis, ça va ?", True) == "Jarvis, ça va ?", "déjà dans la phrase"
+assert not e.seul(31.0, False), "une phrase vient de finir : c'est elle qui portait « Bramio »"
+assert oreille.completer("quelle heure est-il", True) == "Bramio, quelle heure est-il"
+assert oreille.completer("", True) == "Bramio", "Google n'a rien compris, le détecteur a entendu « Bramio »"
+assert oreille.completer("Bramio, ça va ?", True) == "Bramio, ça va ?", "déjà dans la phrase"
 assert oreille.completer("quelle heure est-il", False) == "quelle heure est-il"
 vraie_config = oreille.CONFIG
 try:
@@ -114,7 +114,7 @@ try:
     assert oreille._detecteur()[0] is None, "désactivé dans la config"
     with open(f.name, "w", encoding="utf-8") as g:
         json.dump({"wake_word": "friday"}, g)
-    assert oreille._detecteur()[0] is None, "le modèle ne connaît que « Jarvis »"
+    assert oreille._detecteur()[0] is None, "le modèle ne connaît que « Bramio »"
 finally:
     oreille.CONFIG = vraie_config
     os.remove(f.name)

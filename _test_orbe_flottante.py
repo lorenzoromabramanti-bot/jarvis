@@ -81,7 +81,7 @@ verifier("message de l'utilisateur ignoré", o.lire_evenement('data: {"role": "u
 verifier("ligne illisible ignorée", o.lire_evenement("data: {pas du json") is None and o.lire_evenement(": ping") is None)
 
 print()
-# L'île en haut (07/12) : collée au bord, transparente autour, plus large quand JARVIS parle, sans l'heure.
+# L'île en haut (07/12) : collée au bord, transparente autour, plus large quand Bramio parle, sans l'heure.
 for etat, large in (("idle", 84), ("responding", 240)):
     ile = o.rendu_ile(1.0, large, etat, 1.0)
     verifier("île %s : taille de fenêtre" % etat, ile.size == o.ILE_FENETRE)

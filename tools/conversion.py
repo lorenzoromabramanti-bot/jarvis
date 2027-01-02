@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Outil JARVIS : Conversions d'unites et de devises.
+"""Outil Bramio : Conversions d'unites et de devises.
 
 Migre depuis main2.py (passe 1). Corps repris a l'identique,
 seul le decorateur @outil a ete ajoute.

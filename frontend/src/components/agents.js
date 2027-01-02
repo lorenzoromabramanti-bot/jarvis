@@ -4,7 +4,7 @@
 // catégorie. Le fond de commerce du panneau, c'est l'honnêteté : un service
 // éteint est affiché comme éteint, pas masqué. C'est même l'information la
 // plus utile — c'est ainsi qu'on découvre qu'Ollama ne tourne pas alors que
-// JARVIS est censé s'en servir.
+// Bramio est censé s'en servir.
 //
 // Rafraîchissement manuel. Le scan parcourt tous les processus de la machine
 // et sonde six ports : le faire tourner en boucle coûterait cher pour une
@@ -16,7 +16,7 @@ let agents = [];
 let derniereMaj = null;
 
 const TITRES = {
-  jarvis: 'JARVIS',
+  jarvis: 'Bramio',
   assistant: 'ASSISTANTS DE CODE',
   mcp: 'SERVEURS MCP',
   modele: 'MOTEURS DE MODELES',

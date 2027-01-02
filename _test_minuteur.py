@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Arrêter, allonger et raccourcir un minuteur agit vraiment sur la sonnerie.
 « annule le minuteur » arrête vraiment le minuteur au lieu de demander une durée (il contient le mot « minuteur »).
-La fonction est extraite de main2.py sans l'importer (importer main2 démarre tout JARVIS).
+La fonction est extraite de main2.py sans l'importer (importer main2 démarre tout Bramio).
     python _test_minuteur.py"""
 import ast
 import asyncio

@@ -1,4 +1,4 @@
-# JARVIS sur un Windows neuf : installé comme par l'installateur, démarré pour de vrai, puis tous les tests.
+# Bramio sur un Windows neuf : installé comme par l'installateur, démarré pour de vrai, puis tous les tests.
 name: Windows
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
           python -c "import sys; sys.path.insert(0,'amorceur'); import amorceur as a; r=a.creer_environnement(sys.executable,'.',print); print(r); assert r[0]; r=a.installer_dependances('.',print); print(r); assert r[0]"
           Copy-Item .env.example .env
           Add-Content .env "`nJARVIS_ACCESS_TOKEN=essai-sans-valeur"
-      - name: Démarrer JARVIS et lui parler
+      - name: Démarrer Bramio et lui parler
         if: matrix.quoi == 'demarrage'
         run: venv\Scripts\python.exe essai_demarrage.py essai
       - name: Tous les tests Python

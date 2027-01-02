@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Outil JARVIS : Traduction rapide de mots courants.
+"""Outil Bramio : Traduction rapide de mots courants.
 
 Migre depuis main2.py (passe 1). Corps repris a l'identique,
 seul le decorateur @outil a ete ajoute.

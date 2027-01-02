@@ -1,18 +1,18 @@
 @echo off
 SETLOCAL EnableDelayedExpansion
-TITLE JARVIS - Vider le Cache
+TITLE Bramio - Vider le Cache
 COLOR 0C
 cd /d "%~dp0"
 
 echo.
 echo  ============================================================
-echo   J.A.R.V.I.S -- NETTOYAGE DU CACHE WEBVIEW2
-echo   J.A.R.V.I.S
+echo   Bramio -- NETTOYAGE DU CACHE WEBVIEW2
+echo   Bramio
 echo  ============================================================
 echo.
-echo  [!] FERMEZ JARVIS avant de continuer !
+echo  [!] FERMEZ Bramio avant de continuer !
 echo.
-echo  Ce script supprime le cache WebView2 de JARVIS.
+echo  Ce script supprime le cache WebView2 de Bramio.
 echo  Cela force le rechargement complet de l'interface
 echo  au prochain lancement.
 echo.
@@ -21,17 +21,17 @@ echo.
 pause
 
 echo.
-echo  [1/3] Verification que JARVIS n'est pas en cours...
+echo  [1/3] Verification que Bramio n'est pas en cours...
 tasklist /FI "IMAGENAME eq python.exe" 2>nul | find /I "python.exe" >nul
 if %errorLevel% equ 0 (
     echo.
-    echo  [!] JARVIS tourne encore (python.exe detecte).
-    echo      Fermez JARVIS completement puis relancez ce script.
+    echo  [!] Bramio tourne encore (python.exe detecte).
+    echo      Fermez Bramio completement puis relancez ce script.
     echo.
     pause
     exit /b 1
 )
-echo  [OK] JARVIS n'est pas en cours.
+echo  [OK] Bramio n'est pas en cours.
 
 echo.
 echo  [1.5/3] Libération des verrous (fermeture de msedgewebview2.exe)...
@@ -78,7 +78,7 @@ echo.
 echo  ============================================================
 echo   NETTOYAGE TERMINE !
 echo.
-echo   JARVIS rechargera l'interface proprement
+echo   Bramio rechargera l'interface proprement
 echo   au prochain lancement.
 echo  ============================================================
 echo.

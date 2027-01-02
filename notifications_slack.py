@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Notification push (Slack)
+Bramio — Notification push (Slack)
 ==========================================
 Même besoin que notifications.py (Discord), pour qui préfère Slack :
 « Reach her where you are » de la roadmap Trillion demandait les deux, pas

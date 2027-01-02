@@ -1,4 +1,4 @@
-// JARVIS Mail — Service Worker (offline shell + installabilité PWA)
+// Bramio Mail — Service Worker (offline shell + installabilité PWA)
 const CACHE = 'jmail-v1';
 const ASSETS = [
   './', './index.html', './style.css', './app.js',

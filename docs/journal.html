@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>J.A.R.V.I.S — git log</title>
-<link rel="icon" type="image/svg+xml" href="images/logo-jarvis-icone.svg">
+<title>Bramio — git log</title>
+<link rel="icon" type="image/svg+xml" href="images/logo-bramio-icone.svg">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Bramio">
 <meta name="description" content="Le vrai journal git de JARVIS : cinq commits, texte non retouché, puis les versions publiées depuis.">
-<meta property="og:title" content="J.A.R.V.I.S — git log">
+<meta property="og:title" content="Bramio — git log">
 <meta property="og:description" content="Le vrai journal git de JARVIS : cinq commits, texte non retouché, puis les versions publiées depuis.">
-<meta property="og:image" content="https://lorenzoromabramanti-bot.github.io/jarvis/images/banniere.jpg">
+<meta property="og:image" content="https://lorenzoromabramanti-bot.github.io/bramio/images/banniere.jpg">
 <meta name="theme-color" content="#000000">
 <script>document.documentElement.classList.add("js")</script>
 <style>
@@ -289,25 +292,25 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
 </div>
 
 <header class="haut">
-  <a class="marque" href="#top">J·A·R·V·I·S</a>
+  <a class="marque" href="#top">B·R·A·M·I·O</a>
   <nav class="outils" aria-label="Navigation">
     <a class="pill num cache-mobile" href="#commit-1">commits</a>
     <a class="pill num cache-mobile" href="#version-1-2-0">versions</a>
     <a class="pill" href="index.html">Accueil</a>
-    <a class="pill" href="https://github.com/lorenzoromabramanti-bot/jarvis">GitHub</a>
+    <a class="pill" href="https://github.com/lorenzoromabramanti-bot/bramio">GitHub</a>
   </nav>
 </header>
 
 <section class="hero" id="top">
   <div class="hero-in">
     <p class="cmd entre" data-delay="100"><span class="p">$</span> git log --author="JARVIS &lt;jarvis@local&gt;" --oneline<span class="caret">▌</span></p>
-    <h1 class="titre entre" data-delay="250">git log<span class="suite">— l'histoire de JARVIS</span></h1>
+    <h1 class="titre entre" data-delay="250">git log<span class="suite">— l'histoire de Bramio</span></h1>
     <p class="intro entre" data-delay="500">Ce qui suit est le vrai journal git de ce dépôt — cinq commits, texte non retouché, auteur <b>JARVIS &lt;jarvis@local&gt;</b>. Ceci n'est pas une page à son sujet ; c'est une lecture de ce qu'il a déjà écrit. Plus bas, les versions publiées depuis, résumées après coup.</p>
     <dl class="stats entre" data-delay="650">
       <div><dt>période</dt><dd>12–13 août 2026</dd></div>
       <div><dt>commits</dt><dd>5</dd></div>
       <div><dt>lignes changées</dt><dd>2049</dd></div>
-      <div><dt>versions résumées</dt><dd>9</dd></div>
+      <div><dt>versions résumées</dt><dd>10</dd></div>
     </dl>
     <div class="statut entre tnum" data-delay="800">
       <span>branche : <b>main</b></span>
@@ -533,7 +536,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
   <div class="partie">
     <div class="kicker">partie 2 · les versions</div>
     <h2>Ce qui a été publié depuis</h2>
-    <p>De la 1.2.0 à la 1.8.0 : des résumés de version écrits après coup, pas des commits.</p>
+    <p>De la 1.2.0 à la 1.9.0 : des résumés de version écrits après coup, pas des commits.</p>
   </div>
 
   <!-- VERSION 1.2.0 -->
@@ -763,6 +766,32 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
     </div>
   </article>
 
+  <!-- VERSION 1.9.0 -->
+  <article class="commit" id="version-1-9-0">
+    <div class="commit-meta">
+      <span class="idx tnum">version 1.9.0</span>
+      <button class="hashbtn" data-hash="v1.9.0">v1.9.0</button>
+      <span class="date tnum">2027-01</span>
+      <span class="author">résumé de version, pas un commit</span>
+    </div>
+    <h2 class="commit-title">1.9.0 : JARVIS devient Bramio</h2>
+    <div class="commit-body">
+      <p>Le projet change de nom et de logo. Il répond à « <b>Bramio</b> », et toujours à « Jarvis ». Les fichiers et dossiers internes gardent leur ancien nom : personne ne perd ses réglages.</p>
+      <p>« Qu'est-ce qui fait ramer mon PC » donne les applis qui prennent le plus de mémoire et de processeur, depuis n'importe quelle fenêtre avec Ctrl+Alt+J.</p>
+      <p>Corrigé, et c'était grave : sous Windows, n'importe qui sur le même Wi-Fi pouvait <b>commander le PC sans mot de passe</b>. Le réseau est refusé, sauf avec la clé du lien que la fenêtre affiche pour le téléphone.</p>
+    </div>
+    <div class="box diffstat texte">
+      <div class="box-head">ce que la version change</div>
+      <ul>
+        <li><span class="file">nom et logo</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">QR code pour le téléphone, fenêtre de démarrage lisible</span><span class="cnt"><span class="a">nouveau</span></span></li>
+        <li><span class="file">interface fermée au Wi-Fi sans la clé</span><span class="cnt"><span class="a">corrigé</span></span></li>
+        <li><span class="file">barre rapide : la question suivante remplace la précédente</span><span class="cnt"><span class="a">corrigé</span></span></li>
+        <li><span class="file">cartes : plus de points sur le texte</span><span class="cnt"><span class="a">corrigé</span></span></li>
+      </ul>
+    </div>
+  </article>
+
 
 </div>
 </main>
@@ -786,19 +815,19 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
       <div class="pied-cote">
         <div class="note">
           <p>Cette page est une lecture du journal. Aucun texte de commit n'a été retouché, sauf les noms d'appareils de la maison, remplacés par des noms génériques.</p>
-          <p>Les versions 1.2.0 à 1.8.0 ne sont pas des commits : ce sont des résumés de version, écrits après coup.</p>
+          <p>Les versions 1.2.0 à 1.9.0 ne sont pas des commits : ce sont des résumés de version, écrits après coup.</p>
           <p class="tnum">5 commits · 12–13 août 2026 · 2049 lignes changées · auteur : JARVIS &lt;jarvis@local&gt;</p>
         </div>
-        <a class="ghlink" href="https://github.com/lorenzoromabramanti-bot/jarvis" target="_blank" rel="noopener noreferrer">
-          <span>code source — github.com/lorenzoromabramanti-bot/jarvis</span>
+        <a class="ghlink" href="https://github.com/lorenzoromabramanti-bot/bramio" target="_blank" rel="noopener noreferrer">
+          <span>code source — github.com/lorenzoromabramanti-bot/bramio</span>
           <span class="arrow">→</span>
         </a>
       </div>
     </div>
 
     <div class="pied-bas tnum">
-      <span>git log — l'histoire de JARVIS</span>
-      <span>v1.8.0 · fin du journal</span>
+      <span>git log — l'histoire de Bramio</span>
+      <span>v1.9.0 · fin du journal</span>
     </div>
   </div>
 </footer>
@@ -876,6 +905,7 @@ a.ghlink:hover .arrow{transform:translateX(4px)}
     "v1.6.0 — choisir son cerveau à l'installation, barre rapide complète",
     "v1.7.0 — l'orbe Néa",
     "v1.8.0 — les cartes, et JARVIS dans la poche",
+    "v1.9.0 — JARVIS devient Bramio",
     "NE JAMAIS DEVINER"
   ];
   var ligne = ITEMS.map(function (t) { return t + "  ·  "; }).join("");

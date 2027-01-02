@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Serveur MCP « outils »
+Bramio — Serveur MCP « outils »
 ====================================
 Expose le registre tools/ (décorateur @outil) à n'importe quel client MCP.
 
@@ -13,7 +13,7 @@ DIFFÉRENCE AVEC LEUR IMPLÉMENTATION
 Chez eux, un outil est une fonction typée dont le schéma de paramètres se
 déduit de la signature. Ici le contrat est autre : `fonction(texte) -> str`,
 un metteur en correspondance sur du langage naturel. On expose donc la forme
-réelle de JARVIS plutôt que d'imiter la leur :
+réelle de Bramio plutôt que d'imiter la leur :
 
     lister_outils()            inventaire du registre
     resoudre(texte)            passe la phrase dans la chaîne complète
@@ -22,7 +22,7 @@ réelle de JARVIS plutôt que d'imiter la leur :
 CONFIRMATION
 Reprise de leur garde-fou : un outil sensible n'agit pas sans `confirme=True`,
 il renvoie une demande. Les niveaux sont ceux de la passerelle du HUD
-(gateway.js), pour que les deux surfaces d'accès à JARVIS aient la même
+(gateway.js), pour que les deux surfaces d'accès à Bramio aient la même
 échelle et pas deux politiques divergentes.
 
 Lancement : venv\\Scripts\\python.exe outils_mcp.py    (transport stdio)
@@ -83,7 +83,7 @@ _NOMS, _ECHECS = tools.charger_outils()
 
 @mcp.tool()
 def lister_outils() -> list:
-    """Inventaire des outils JARVIS disponibles : nom, priorité dans la chaîne
+    """Inventaire des outils Bramio disponibles : nom, priorité dans la chaîne
     de résolution, mode d'exécution, description, et niveau d'autorisation
     requis (au-dessus de 6, l'appel exige confirme=True)."""
     return [
@@ -103,12 +103,12 @@ def outils_en_echec() -> list:
 
 @mcp.tool()
 def resoudre(texte: str) -> dict:
-    """Passe une phrase dans la chaîne complète des outils JARVIS et renvoie la
+    """Passe une phrase dans la chaîne complète des outils Bramio et renvoie la
     réponse du premier qui sait la traiter, avec le nom de cet outil.
 
-    C'est le point d'entrée normal : il reproduit exactement ce que fait JARVIS
+    C'est le point d'entrée normal : il reproduit exactement ce que fait Bramio
     en interne quand on lui parle. Renvoie repondu=False si aucun outil ne
-    correspond — dans ce cas, JARVIS confierait la phrase à son modèle."""
+    correspond — dans ce cas, Bramio confierait la phrase à son modèle."""
     declenches = []
     tools.definir_observateur(
         lambda nom, prio, mode, ok, ms, detail: declenches.append(
@@ -129,7 +129,7 @@ def resoudre(texte: str) -> dict:
 
 @mcp.tool()
 def appeler_outil(nom: str, texte: str, confirme: bool = False) -> dict:
-    """Appelle un outil JARVIS précis, en court-circuitant la chaîne.
+    """Appelle un outil Bramio précis, en court-circuitant la chaîne.
 
     `nom` doit figurer dans lister_outils(). Les outils de niveau supérieur à 6
     (mail_manager, qui rédige et envoie du courrier) refusent d'agir tant que
@@ -166,7 +166,7 @@ def appeler_outil(nom: str, texte: str, confirme: bool = False) -> dict:
 
 # ── Mémoire partagée ─────────────────────────────────────────────────────
 # C'est CE point d'entrée qui rend la mémoire partagée plutôt qu'un carnet à
-# sens unique : sans lui, un agent de code ne peut ni lire ce que JARVIS a
+# sens unique : sans lui, un agent de code ne peut ni lire ce que Bramio a
 # constaté, ni y laisser ce qu'il a compris.
 #
 # La source est imposée par l'appelant et non devinée : un agent doit signer

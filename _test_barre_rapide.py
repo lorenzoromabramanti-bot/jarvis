@@ -101,7 +101,7 @@ f = FausseFenetre()
 ouvrir(f, ferme_depuis=b.RECHARGE_APRES + 60, visible=True)
 assert "load_url" not in noms(f), noms(f)
 
-# 4. Page absente (serveur demarre apres JARVIS) puis revenue : rechargee, montree, jamais de phrase d'erreur.
+# 4. Page absente (serveur demarre apres Bramio) puis revenue : rechargee, montree, jamais de phrase d'erreur.
 f = FausseFenetre(prete=False, apres_rechargement=True)
 ouvrir(f, ferme_depuis=5)
 assert noms(f).count("load_url") == 1 and "load_html" not in noms(f) and noms(f)[-1] == "reinitialiser", noms(f)

@@ -117,7 +117,7 @@ export async function initDraggablePanels() {
 
   await waitForDraggable();
   if (typeof Draggable === 'undefined') {
-    console.warn('[JARVIS] GSAP Draggable not loaded, skipping drag');
+    console.warn('[BRAMIO] GSAP Draggable not loaded, skipping drag');
     return;
   }
 

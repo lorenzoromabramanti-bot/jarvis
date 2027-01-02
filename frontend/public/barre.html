@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="sombre">
 <head>
 <meta charset="UTF-8">
-<title>JARVIS</title>
+<title>Bramio</title>
 <!--
   Barre rapide — invoquee par un raccourci global (Ctrl+Alt+J) depuis n'importe
   quelle application. Volontairement une page a part, pas un panneau du HUD :
@@ -55,7 +55,7 @@
   }
   #ligne { display: flex; align-items: center; gap: 14px; padding: 0 16px 0 18px; height: 60px; flex: 0 0 60px; }
 
-  /* L'orbe en miniature : le logo de JARVIS, et son etat (respire, reflechit, erreur). */
+  /* L'orbe en miniature : le logo de Bramio, et son etat (respire, reflechit, erreur). */
   #orbe {
     position: relative; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%;
     background: var(--orbe); box-shadow: 0 0 14px var(--halo), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
@@ -125,9 +125,9 @@
 <div id="cadre">
   <div id="ligne">
     <div id="orbe" aria-hidden="true"></div>
-    <input id="champ" autocomplete="off" spellcheck="false" aria-label="Question pour JARVIS"
-           placeholder="Demander à JARVIS…">
-    <button id="micro" aria-label="Parler à JARVIS" title="Parler à JARVIS">
+    <input id="champ" autocomplete="off" spellcheck="false" aria-label="Question pour Bramio"
+           placeholder="Demander à Bramio…">
+    <button id="micro" aria-label="Parler à Bramio" title="Parler à Bramio">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
@@ -295,18 +295,18 @@ async function envoyer() {
   if (!texte) return;
   memoriser(texte);
   champ.select();   // la question reste lisible, et la suivante la remplace au lieu de se coller derrière
-  attendre('JARVIS réfléchit…');
+  attendre('Bramio réfléchit…');
   try {
     const d = await appeler('/api/chat', { message: texte });
     if (!d) { orbe.className = ''; afficher('Refusé.', true); return; }
     runAttendu = d.runId || '*';
   } catch (e) {
     orbe.className = 'erreur';
-    afficher('JARVIS ne répond pas : ' + e.message, true);
+    afficher('Bramio ne répond pas : ' + e.message, true);
   }
 }
 
-// ── Micro : l'oreille de JARVIS, pas la dictee du navigateur ───────────
+// ── Micro : l'oreille de Bramio, pas la dictee du navigateur ───────────
 // Comme le bouton de l'Orbe sur le PC : « la prochaine phrase est pour toi »
 // (ecoute_directe), sans le mot d'eveil. La reponse arrive alors avec un
 // runId que la barre ne connait pas : on prend la premiere qui vient ('*').
@@ -377,17 +377,17 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preven
 const flux = new EventSource('/api/events');
 flux.onmessage = (ev) => {
   let d; try { d = JSON.parse(ev.data); } catch { return; }
-  // A la voix : JARVIS qui reflechit prouve qu'il a entendu la phrase.
+  // A la voix : Bramio qui reflechit prouve qu'il a entendu la phrase.
   if (d.type === 'agent-state:thinking' && boutonMicro.classList.contains('actif')) {
     arreterEcoute();
     orbe.className = 'occupe';
-    afficher('JARVIS réfléchit…', true);
+    afficher('Bramio réfléchit…', true);
     return;
   }
   if (d.type) return;                       // heartbeat, systeme, outils...
   if (d.role && d.role !== 'assistant') return;
   // La barre n'affiche QUE les reponses a ses propres questions. Sans ce
-  // garde-fou, elle reprenait tout ce que JARVIS dit — y compris les
+  // garde-fou, elle reprenait tout ce que Bramio dit — y compris les
   // reponses vocales declenchees ailleurs. Ces echanges-la sont au HUD.
   if (!runAttendu) return;
   // '*' : premiere reponse venue, le serveur ne renvoie pas toujours le runId.

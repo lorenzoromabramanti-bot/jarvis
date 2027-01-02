@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""« Combien de téléchargements ? » : le compteur public des versions de JARVIS sur GitHub."""
+"""« Combien de téléchargements ? » : le compteur public des versions de Bramio sur GitHub."""
 
 import re
 
@@ -9,13 +9,13 @@ import maj
 
 from . import outil, sans_accents
 
-_QUESTION = re.compile(r"\bcombien\b.*\btelechargements?\b|\btelechargements? (?:de |du projet )?jarvis\b|\bcombien\b.*\btelecharge(?:nt)? jarvis\b")
+_QUESTION = re.compile(r"\bcombien\b.*\btelechargements?\b|\btelechargements? (?:de |du projet )?(?:bramio|jarvis)\b|\bcombien\b.*\btelecharge(?:nt)? (?:bramio|jarvis)\b")
 _PALIERS = (10, 50, 100, 250, 500, 1000, 5000, 10000)
 
 
 def resumer(versions):
     total = sum(f["download_count"] for v in versions for f in v.get("assets", []))
-    phrase = f"JARVIS a {total} téléchargement{'s' if total > 1 else ''}"
+    phrase = f"Bramio a {total} téléchargement{'s' if total > 1 else ''}"
     if versions:
         derniere = sum(f["download_count"] for f in versions[0].get("assets", []))
         phrase += f", dont {derniere} pour la version {versions[0]['tag_name'].lstrip('v')}"
@@ -23,7 +23,7 @@ def resumer(versions):
     return phrase + (f". Encore {suivant - total} pour arriver à {suivant}." if suivant else ".")
 
 
-@outil(nom="telechargements", priorite=5, mode="bloquant", description="Nombre de téléchargements de JARVIS (GitHub)")
+@outil(nom="telechargements", priorite=5, mode="bloquant", description="Nombre de téléchargements de Bramio (GitHub)")
 def telechargements(texte):
     t = sans_accents(texte)
     if not _QUESTION.search(t) or re.search(r"\b(?:dossier|fichiers?|chrome|navigateur)\b", t):

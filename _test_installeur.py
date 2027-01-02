@@ -99,7 +99,7 @@ def verifier():
         assert "un commentaire que personne ne doit perdre" in apres, \
             "les commentaires ont ete perdus"
         assert "UNE_CLE_INCONNUE=gardee" in apres, \
-            "une cle inconnue de JARVIS a ete supprimee"
+            "une cle inconnue de Bramio a ete supprimee"
         assert "GEMINI_API_KEY=valeur_existante_longue" in apres, \
             "une cle non touchee a ete modifiee"
         assert "HA_URL=http://nouveau" in apres, "la mise a jour n'a pas eu lieu"

@@ -1,4 +1,4 @@
-// ── 聊天面板（REST + SSE 連接 JARVIS 後端） ──
+// ── 聊天面板（REST + SSE 連接 Bramio 後端） ──
 
 import { addOrbMessage } from './orb-messages.js';
 import { updateSystemData } from './system-monitor.js';
@@ -145,7 +145,7 @@ async function fetchModelStatus() {
     }
     if (data.contextWindow) contextWindow = data.contextWindow;
 
-    // JARVIS ne compte aucun jeton : afficher 0 laisserait croire a un
+    // Bramio ne compte aucun jeton : afficher 0 laisserait croire a un
     // compteur reel bloque a zero. On dit que la donnee n'existe pas.
     if (data.tokensDisponibles === false) {
       if (tokensInEl) tokensInEl.textContent = 'N/A';
@@ -349,7 +349,7 @@ function connectSSE() {
       if (data.type === 'connected') {
         if (data.heartbeatMs) intervalleBattement = data.heartbeatMs;
         armerChienDeGarde(reconnecter);
-        addChatLine('JARVIS STREAM CONNECTED ✓', 'system-line');
+        addChatLine('Bramio STREAM CONNECTED ✓', 'system-line');
         return;
       }
 
@@ -361,9 +361,9 @@ function connectSSE() {
         return;
       }
 
-      // Etat pousse par JARVIS (adaptateur gateway.js -> :8765).
+      // Etat pousse par Bramio (adaptateur gateway.js -> :8765).
       // Necessaire : sans ca, l'orbe ne refleterait que le cycle
-      // envoi/reception du HUD, pas l'etat reel de JARVIS.
+      // envoi/reception du HUD, pas l'etat reel de Bramio.
       if (typeof data.type === 'string' && data.type.startsWith('agent-state:')) {
         window.dispatchEvent(new CustomEvent('agent-state', {
           detail: data.type.slice('agent-state:'.length),
@@ -371,7 +371,7 @@ function connectSSE() {
         return;
       }
 
-      // Evenement de securite REEL relaye par l'adaptateur (antivirus JARVIS,
+      // Evenement de securite REEL relaye par l'adaptateur (antivirus Bramio,
       // action:av_live_threat_intercepted). Decouple de chat.js : c'est
       // defense-console.js qui sait quoi en faire.
       if (data.type === 'av-threat') {
@@ -379,22 +379,22 @@ function connectSSE() {
         return;
       }
 
-      // JARVIS demande une capture d'ecran ou de webcam. Relaye tel quel :
+      // Bramio demande une capture d'ecran ou de webcam. Relaye tel quel :
       // c'est capture.js qui sait manipuler getDisplayMedia / getUserMedia.
       if (data.type === 'capture-demandee') {
         window.dispatchEvent(new CustomEvent('capture-demandee', { detail: data }));
         return;
       }
 
-      // Outil declenche cote JARVIS : trace dans la conversation, a la
-      // maniere d'un journal d'actions. On voit ainsi QUE JARVIS a agi,
+      // Outil declenche cote Bramio : trace dans la conversation, a la
+      // maniere d'un journal d'actions. On voit ainsi QUE Bramio a agi,
       // lequel de ses outils a repondu, et en combien de temps.
       if (data.type === 'tool-call') {
         ajouterLigneOutil(data);
         return;
       }
 
-      // Progression des operations longues JARVIS (scan antivirus,
+      // Progression des operations longues Bramio (scan antivirus,
       // desinstallation, winget). Relaye tel quel, les panneaux du lot 3
       // ecoutent et filtrent sur le type de l'evenement.
       if (data.type === 'jarvis-event') {
@@ -465,7 +465,7 @@ function handleChatEvent(data) {
     // 回覆完成 → Orb 通知
     if (replyBuffer) {
       const cfg = getConfig();
-      const agentName = cfg?.agent?.name || 'JARVIS';
+      const agentName = cfg?.agent?.name || 'Bramio';
       addOrbMessage(`${agentName}: ${replyBuffer}`);
       speakText(replyBuffer);
 
@@ -498,7 +498,7 @@ function timeStamp() {
 
 // ── 公開 API ──
 /**
- * Trace d'un outil declenche cote JARVIS, dans la conversation.
+ * Trace d'un outil declenche cote Bramio, dans la conversation.
  *
  * Idee reprise du HUD de sosoj92 : afficher ce que l'assistant A FAIT, pas
  * seulement ce qu'il a dit. Sans ca, une reponse tiree d'un outil et une
@@ -542,7 +542,7 @@ export function addChatLine(text, className, images = []) {
     const sender = document.createElement('span');
     sender.className = 'msg-sender';
     const cfg = getConfig();
-    sender.textContent = className.includes('user-line') ? 'YOU' : (cfg?.agent?.name || 'JARVIS').toUpperCase();
+    sender.textContent = className.includes('user-line') ? 'YOU' : (cfg?.agent?.name || 'Bramio').toUpperCase();
     line.appendChild(sender);
 
     // 內容行（text + time）
@@ -780,7 +780,7 @@ export function initChat() {
 
   // 初始化系統訊息（config 已載入）
   const cfg = getConfig();
-  const agentName = cfg?.agent?.name || 'JARVIS';
+  const agentName = cfg?.agent?.name || 'Bramio';
   const agentEmoji = cfg?.agent?.emoji || '🤖';
 
   // 直接顯示系統訊息，不用打字動畫
@@ -849,8 +849,8 @@ export function initChat() {
       const res = await fetch('/api/status');
       const data = await res.json();
       if (data.gateway) {
-        addChatLine('JARVIS ONLINE ✓', 'system-line');
-        addOrbMessage('JARVIS ONLINE ✓');
+        addChatLine('Bramio ONLINE ✓', 'system-line');
+        addOrbMessage('Bramio ONLINE ✓');
       } else {
         addChatLine('GATEWAY CONNECTING...', 'system-line');
       }

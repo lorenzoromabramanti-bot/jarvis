@@ -32,7 +32,7 @@ async def jarvis_vision_cliquer(instruction):
         img_w, img_h = screenshot.size  # Dimensions réelles de la capture d'écran
         img = Image.open(path_ss)
         prompt_vision = (
-            f"Tu es l'oeil de JARVIS. Voici une capture de l'écran de {nom_utilisateur()} ({img_w}x{img_h} pixels).\n"
+            f"Tu es l'oeil de Bramio. Voici une capture de l'écran de {nom_utilisateur()} ({img_w}x{img_h} pixels).\n"
             f"Instruction : {instruction}\n"
             "Trouve l'élément demandé (bouton, texte, icône ou numéro dans une liste) sur l'écran.\n"
             "Si l'instruction mentionne un chiffre (ex: 'musique numéro 4'), cherche ce chiffre ou le morceau correspondant dans la liste.\n"
@@ -88,7 +88,7 @@ async def jarvis_vision_ecrire(instruction, texte_a_taper):
         img_w, img_h = screenshot.size
         img = Image.open(path_ss)
         prompt_vision = (
-            f"Tu es la vision de JARVIS. {nom_utilisateur()} veut écrire dans le champ : {instruction}.\n"
+            f"Tu es la vision de Bramio. {nom_utilisateur()} veut écrire dans le champ : {instruction}.\n"
             f"Résolution de la capture : {img_w}x{img_h} pixels.\n"
             "Trouve EXACTEMENT la position de ce champ de saisie de texte.\n"
             "Les coordonnées sont normalisées de 0 à 1000.\n"
@@ -141,7 +141,7 @@ async def jarvis_vision_rechercher_sur_site(texte_recherche):
         img_w, img_h = screenshot.size
         img = Image.open(path_ss)
         prompt_vision = (
-            f"Tu es la vision de JARVIS. {nom_utilisateur()} veut faire une recherche sur le site affiché à l'écran.\n"
+            f"Tu es la vision de Bramio. {nom_utilisateur()} veut faire une recherche sur le site affiché à l'écran.\n"
             f"Résolution de la capture : {img_w}x{img_h} pixels.\n"
             "Localise la BARRE DE RECHERCHE principale du site (champ search, zone avec icône loupe, "
             "placeholder 'Rechercher', 'Search', 'Chercher'...).\n"

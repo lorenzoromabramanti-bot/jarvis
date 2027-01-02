@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JARVIS, a free voice assistant for your PC</title>
-<link rel="icon" type="image/svg+xml" href="images/logo-jarvis-icone.svg">
-<meta name="description" content="JARVIS is a free desktop voice assistant that answers, acts on your computer, and says so when it doesn't know.">
-<meta property="og:title" content="JARVIS">
+<title>Bramio, a free voice assistant for your PC</title>
+<link rel="icon" type="image/svg+xml" href="images/logo-bramio-icone.svg">
+<link rel="apple-touch-icon" href="images/icone-180.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Bramio">
+<meta name="description" content="Bramio is a free desktop voice assistant that answers, acts on your computer, and says so when it doesn't know.">
+<meta property="og:title" content="Bramio">
 <meta property="og:description" content="A free desktop voice assistant that answers, acts, and says so when it doesn't know.">
-<meta property="og:image" content="https://lorenzoromabramanti-bot.github.io/jarvis/images/banniere.jpg">
+<meta property="og:image" content="https://lorenzoromabramanti-bot.github.io/bramio/images/banniere.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="polices/archivo-condense-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,12 +21,12 @@
 <canvas id="points" aria-hidden="true"></canvas>
 
 <header>
-  <a class="marque" href="#haut">JARVIS</a>
+  <a class="marque" href="#haut">BRAMIO</a>
   <nav>
     <a href="#demo" data-i18n="nav_demo">Try it</a>
     <a href="#installer" data-i18n="nav_installer">Install</a>
     <a href="#faq" data-i18n="nav_faq">FAQ</a>
-    <a href="https://github.com/lorenzoromabramanti-bot/jarvis">GitHub</a>
+    <a href="https://github.com/lorenzoromabramanti-bot/bramio">GitHub</a>
   </nav>
   <select id="langue" aria-label="Language">
     <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
@@ -34,12 +37,12 @@
 <main id="haut">
   <div id="pile">
     <section class="carte accueil" data-fond="noir">
-      <h1>JARVIS</h1>
+      <h1>BRAMIO</h1>
       <div class="bas">
-        <p data-i18n="hero_p">Say “Jarvis”. It answers, acts on your computer and your home, and when it doesn't know, it says so.</p>
+        <p data-i18n="hero_p">Say “Bramio”. It answers, acts on your computer and your home, and when it doesn't know, it says so.</p>
         <div>
           <div class="actions">
-            <a class="btn" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
+            <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest" data-i18n="download">Download for Windows</a>
             <a class="btn vide" href="#demo" data-i18n="essayer">Try the demo</a>
           </div>
           <small data-i18n="hero_note">Free · code public on GitHub · Windows 10/11, Linux</small>
@@ -92,7 +95,7 @@
       <div class="texte">
         <p class="choix"><button type="button" data-objet="voiture" aria-pressed="true" data-i18n="ob_voiture">Car</button><button type="button" data-objet="orage" aria-pressed="false" data-i18n="ob_orage">Storm</button><button type="button" data-objet="vinyle" aria-pressed="false" data-i18n="ob_vinyle">Record</button><button type="button" data-objet="gateau" aria-pressed="false" data-i18n="ob_gateau">Cake</button></p>
         <h2 data-i18n="pl_t">Tap. It transforms.</h2>
-        <p data-i18n="pl_p">Every object in JARVIS is made of thousands of dots, drawn live in your browser.</p>
+        <p data-i18n="pl_p">Every object in Bramio is made of thousands of dots, drawn live in your browser.</p>
       </div>
     </section>
   </div>
@@ -103,7 +106,7 @@
       <p data-i18n="ca_p">Every object is drawn with thousands of dots. This is the real interface, with made-up answers, in French: tap “Une voiture” or “Météo”. It also runs on your phone.</p>
       <div class="actions"><a class="btn vide" href="cartes/cartes.html" data-i18n="ca_plein">Open full screen</a></div>
     </div>
-    <iframe src="cartes/cartes.html" title="JARVIS" loading="lazy" allow="microphone"></iframe>
+    <iframe src="cartes/cartes.html" title="Bramio" loading="lazy" allow="microphone"></iframe>
   </section>
 
   <section class="orbe">
@@ -111,15 +114,15 @@
       <h2 data-i18n="ui_t">At home on your PC.</h2>
       <p data-i18n="ui_p">The same cards, bigger. Type, or press Space and talk. Prefer a calmer screen? The Néa orb is still in the settings.</p>
     </div>
-    <img src="images/cartes-pc.jpg" alt="JARVIS on a computer, showing the weather" loading="lazy" width="1920" height="1200">
+    <img src="images/cartes-pc.jpg" alt="Bramio on a computer, showing the weather" loading="lazy" width="1920" height="1200">
   </section>
 
   <section class="etapes" id="installer">
     <h2 data-i18n="in_t">Three steps.</h2>
     <ol>
-      <li><h3 data-i18n="e1_t">Download</h3><p data-i18n="e1_p">The 11 MB installer. It fetches JARVIS instead of bundling it, so you can read the code first.</p></li>
+      <li><h3 data-i18n="e1_t">Download</h3><p data-i18n="e1_p">The 11 MB installer. It fetches Bramio instead of bundling it, so you can read the code first.</p></li>
       <li><h3 data-i18n="e2_t">Set up</h3><p data-i18n="e2_p">The assistant asks which brain to use: a Gemini key or another provider. If it goes quiet, a local Ollama model can take over. Optional features start switched off.</p></li>
-      <li><h3 data-i18n="e3_t">Say “Jarvis”</h3><p data-i18n="e3_p">Or press Ctrl+Alt+J to type from any app.</p></li>
+      <li><h3 data-i18n="e3_t">Say “Bramio”</h3><p data-i18n="e3_p">Or press Ctrl+Alt+J to type from any app.</p></li>
     </ol>
     <p class="besoin" data-i18n="besoin">You need Python 3.10 to 3.13, and Node.js for the interface.</p>
   </section>
@@ -127,7 +130,7 @@
   <section class="faq" id="faq">
     <h2 data-i18n="faq_t">Before you install.</h2>
     <div>
-      <details><summary data-i18n="q1">Is it free?</summary><p data-i18n="a1">JARVIS is free and its code is public. Some model providers charge for their own API keys.</p></details>
+      <details><summary data-i18n="q1">Is it free?</summary><p data-i18n="a1">Bramio is free and its code is public. Some model providers charge for their own API keys.</p></details>
       <details><summary data-i18n="q2">Does it work without a key?</summary><p data-i18n="a2">Partly: local tools answer on their own. For real conversations you need a model: an API key or Ollama.</p></details>
       <details><summary data-i18n="q3">Where does my data go?</summary><p data-i18n="a3">Conversations, settings and email stay on your computer. Only what you configure is contacted: model, weather, Home Assistant and optional services.</p></details>
       <details><summary data-i18n="q4">Which language does it speak?</summary><p data-i18n="a4">French. The voice commands are in French, even though this page is translated.</p></details>
@@ -138,15 +141,15 @@
   <section class="fin">
     <h2 data-i18n="fin_t">Give your computer a voice.</h2>
     <div class="actions">
-      <a class="btn" href="https://github.com/lorenzoromabramanti-bot/jarvis/releases/latest" data-i18n="download">Download for Windows</a>
-      <a class="btn vide" href="https://github.com/lorenzoromabramanti-bot/jarvis#readme" data-i18n="guide">Installation guide</a>
+      <a class="btn" href="https://github.com/lorenzoromabramanti-bot/bramio/releases/latest" data-i18n="download">Download for Windows</a>
+      <a class="btn vide" href="https://github.com/lorenzoromabramanti-bot/bramio#readme" data-i18n="guide">Installation guide</a>
     </div>
   </section>
 </main>
 
 <footer>
   <p id="credits">Based on <a href="https://techenclair.fr">J.A.R.V.I.S. v9, TechEnClair</a>.</p>
-  <p><a href="journal.html" data-i18n="journal">Project history</a> <a href="https://github.com/lorenzoromabramanti-bot/jarvis">GitHub</a></p>
+  <p><a href="journal.html" data-i18n="journal">Project history</a> <a href="https://github.com/lorenzoromabramanti-bot/bramio">GitHub</a></p>
 </footer>
 
 <script src="textes.js"></script>

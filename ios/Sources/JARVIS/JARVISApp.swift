@@ -1,4 +1,4 @@
-// L'app JARVIS : l'interface « cartes » du PC (frontend/cartes.html), en plein écran, à travers Tailscale.
+// L'app Bramio : l'interface « cartes » du PC (frontend/cartes.html), en plein écran, à travers Tailscale.
 // Rien n'est réécrit ici : changer l'interface sur le PC change l'app. Aucun jeton n'est gardé sur le téléphone.
 import SwiftUI
 import WebKit
@@ -53,7 +53,7 @@ struct Connexion: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("JARVIS").foregroundStyle(.white)
+                Text("Bramio").foregroundStyle(.white)
                 Text(panne == nil ? "Ton PC" : "PC injoignable").foregroundStyle(Color(red: 1, green: 0.416, blue: 0))
             }
             .font(.system(size: 34, weight: .semibold).width(.condensed))
@@ -143,10 +143,10 @@ final class Gardien: NSObject, WKNavigationDelegate, WKUIDelegate {
         }
     }
 
-    // Tailscale répond 502 quand le PC est allumé mais que JARVIS ne tourne pas
+    // Tailscale répond 502 quand le PC est allumé mais que Bramio ne tourne pas
     func webView(_ webView: WKWebView, decidePolicyFor reponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
         guard let code = (reponse.response as? HTTPURLResponse)?.statusCode, code >= 400 else { return .allow }
-        panne = "Le PC répond, mais pas JARVIS. Lance-le, puis réessaie. (erreur \(code))"
+        panne = "Le PC répond, mais pas Bramio. Lance-le, puis réessaie. (erreur \(code))"
         return .cancel
     }
 

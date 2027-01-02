@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Suivi d'usage et de coût des appels modèle
+Bramio — Suivi d'usage et de coût des appels modèle
 =========================================================
 Journal des appels IA : tokens, modèle, coût si connu. Réclamé par la
 comparaison avec la roadmap Trillion (« Live cost dashboard ») et par le
@@ -138,7 +138,7 @@ if __name__ == "__main__":
     r = resume_jour()
     print()
     print("=" * 74)
-    print("JARVIS — USAGE DU JOUR")
+    print("Bramio — USAGE DU JOUR")
     print("=" * 74)
     print("  %d appels, %d tokens entree, %d tokens sortie"
           % (r["appels"], r["tokens_entree"], r["tokens_sortie"]))

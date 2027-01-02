@@ -33,7 +33,7 @@ jarvis_phrases.jsonl
 jarvis_config.json
 ObsidianVault/
 
-# Fichiers audio temporaires de la synthese vocale. JARVIS en cree un par
+# Fichiers audio temporaires de la synthese vocale. Bramio en cree un par
 # phrase a chaque reponse parlee : non ignores, ils salissaient le depot en
 # permanence et rebloquaient l'envoi de propositions a un agent.
 jarvis_tts_*.mp3
@@ -51,7 +51,7 @@ webmail-desktop/installer/
 # modifies a chaque commande, brouillant tout diff. settings.local.json porte
 # des reglages propres a cette machine, comme son nom l'indique.
 .claude-flow/
-# configuration d'outillage (ruflo, Claude Code), pas JARVIS
+# configuration d'outillage (ruflo, Claude Code), pas Bramio
 .claude/
 .agents/
 

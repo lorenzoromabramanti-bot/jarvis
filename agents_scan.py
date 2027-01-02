@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Mode agent : recensement des IA de la machine
+Bramio — Mode agent : recensement des IA de la machine
 ===========================================================
 Balaie la machine et rend compte de TOUS les agents IA présents : ceux qui
 tournent, ceux qui sont installés mais éteints, les serveurs MCP, les
-runtimes de modèles locaux, et JARVIS lui-même avec ses sous-systèmes.
+runtimes de modèles locaux, et Bramio lui-même avec ses sous-systèmes.
 
 PRINCIPE : ne rapporter que du constaté.
 Un agent est « actif » parce qu'un processus porte son nom ou qu'un port
@@ -18,7 +18,7 @@ Une application Electron ouvre une quinzaine de processus (Claude en ouvre
 regroupe par agent, en gardant le nombre de processus, la mémoire cumulée
 et l'ancienneté du plus vieux.
 
-Utilisable sans JARVIS lancé :
+Utilisable sans Bramio lancé :
     venv\\Scripts\\python.exe agents_scan.py
 """
 
@@ -52,8 +52,8 @@ CATALOGUE = [
     # -- serveurs MCP --
     {"nom": "MCP Windows", "categorie": "mcp", "motifs": ["windows-mcp"]},
     {"nom": "MCP Home Assistant", "categorie": "mcp", "motifs": ["ha-mcp"]},
-    {"nom": "MCP messagerie JARVIS", "categorie": "mcp", "motifs": ["mail_mcp.py"]},
-    {"nom": "MCP outils JARVIS", "categorie": "mcp", "motifs": ["outils_mcp.py"]},
+    {"nom": "MCP messagerie Bramio", "categorie": "mcp", "motifs": ["mail_mcp.py"]},
+    {"nom": "MCP outils Bramio", "categorie": "mcp", "motifs": ["outils_mcp.py"]},
     {"nom": "MCP (autre)", "categorie": "mcp", "motifs": ["mcp-server", "mcp_server"]},
     # -- moteurs de modeles --
     {"nom": "Ollama", "categorie": "modele", "motifs": ["ollama"]},
@@ -65,13 +65,13 @@ CATALOGUE = [
 SERVICES = [
     {"nom": "Ollama (API)", "categorie": "modele", "port": 11434,
      "role": "modeles de langage locaux"},
-    {"nom": "JARVIS — WebSocket", "categorie": "jarvis", "port": 8765,
+    {"nom": "Bramio — WebSocket", "categorie": "jarvis", "port": 8765,
      "role": "canal principal, interfaces et outils"},
-    {"nom": "JARVIS — interface PC", "categorie": "jarvis", "port": 8001,
+    {"nom": "Bramio — interface PC", "categorie": "jarvis", "port": 8001,
      "role": "HUD servi par Vite"},
-    {"nom": "JARVIS — adaptateur HUD", "categorie": "jarvis", "port": 9999,
+    {"nom": "Bramio — adaptateur HUD", "categorie": "jarvis", "port": 9999,
      "role": "passerelle REST/SSE du HUD"},
-    {"nom": "JARVIS — interface mobile", "categorie": "jarvis", "port": 8000,
+    {"nom": "Bramio — interface mobile", "categorie": "jarvis", "port": 8000,
      "role": "acces telephone"},
     {"nom": "LM Studio (API)", "categorie": "modele", "port": 1234,
      "role": "serveur compatible OpenAI"},

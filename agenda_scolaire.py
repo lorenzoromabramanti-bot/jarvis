@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""
-J.A.R.V.I.S — Emploi du temps Pronote dans Google Agenda
+Bramio — Emploi du temps Pronote dans Google Agenda
 =========================================================
 Pronote sait ce qui se passe ; l'agenda du telephone, non. Ce module recopie
 l'emploi du temps dans un agenda Google DEDIE, et le corrige quand un cours
@@ -41,7 +41,7 @@ try:
 except ImportError:      # Python < 3.9 : la fenetre partira en UTC, pas faux, juste large
     ZoneInfo = None
 
-NOM_AGENDA = "Emploi du temps — Pronote (JARVIS)"
+NOM_AGENDA = "Emploi du temps — Pronote (Bramio)"
 MARQUE = "pronote"
 FUSEAU = "Europe/Paris"
 COULEUR_NORMALE = "9"      # Myrtille
@@ -146,7 +146,7 @@ def evenement(fiche):
         details.append("Salle : " + fiche["salle"])
     if fiche["annule"]:
         details.append("Cours annulé" + (" — " + fiche["statut"] if fiche["statut"] else ""))
-    details.append("Posé par JARVIS depuis Pronote.")
+    details.append("Posé par Bramio depuis Pronote.")
     return {
         "summary": titre,
         "location": fiche["salle"],

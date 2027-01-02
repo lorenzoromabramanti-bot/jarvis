@@ -1,4 +1,4 @@
-// JARVIS Mail — logique client (PWA)
+// Bramio Mail — logique client (PWA)
 const $ = (id) => document.getElementById(id);
 const statusEl = $('status');
 const listEl = $('list');
@@ -66,7 +66,7 @@ async function loadInbox() {
     allMessages = data.messages || [];
     renderList();
   } catch (e) {
-    statusEl.textContent = 'Impossible de joindre JARVIS. Vérifiez que JARVIS tourne sur le même réseau.';
+    statusEl.textContent = 'Impossible de joindre Bramio. Vérifiez que Bramio tourne sur le même réseau.';
   }
 }
 
@@ -158,7 +158,7 @@ $('m-save').addEventListener('click', async () => {
       toast(res.error || 'Échec de l’enregistrement.');
     }
   } catch (e) {
-    toast('JARVIS injoignable.');
+    toast('Bramio injoignable.');
   }
 });
 
@@ -186,7 +186,7 @@ async function openMail(account, id) {
     $('mail-body').textContent = m.corps || '(vide)';
   } catch (e) {
     $('mail-subject').textContent = 'Erreur';
-    $('mail-body').textContent = 'Chargement impossible (JARVIS injoignable).';
+    $('mail-body').textContent = 'Chargement impossible (Bramio injoignable).';
   }
 }
 

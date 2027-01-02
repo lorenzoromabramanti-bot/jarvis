@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Module en ligne (taux de change réels)
+Bramio — Module en ligne (taux de change réels)
 ====================================================
 Remplace les taux de change codés en dur par des taux RÉELS.
 
@@ -24,7 +24,7 @@ import json
 import urllib.request
 
 _TIMEOUT = 8
-_UA = {"User-Agent": "JARVIS/1.0"}
+_UA = {"User-Agent": "Bramio/1.0"}
 
 # Mots FR (sans accents) → code ISO 4217. Les entrées multi-mots doivent
 # être testées AVANT les simples (« dollar canadien » avant « dollar »).

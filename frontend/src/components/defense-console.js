@@ -1,12 +1,12 @@
 // ── Console défense + bandeau statut + pastilles (donnees reelles) ──
 //
-// N'apparait QUE sur un vrai evenement de securite JARVIS
+// N'apparait QUE sur un vrai evenement de securite Bramio
 // (av_live_threat_intercepted, antivirus_scanner.py -> main2.py -> gateway.js
 // -> broadcastEvent('av-threat', ...)). Rien de simule ici.
 //
-// NEURAL LINK ACTIVE reflete la vraie connexion HUD<->JARVIS (poll /api/status).
+// NEURAL LINK ACTIVE reflete la vraie connexion HUD<->Bramio (poll /api/status).
 // CORE STABLE / ALL SYSTEMS NORMAL basculent uniquement pendant une menace active.
-// ENCRYPTION AES-256 et PROTOCOL // SENTINEL n'ont pas d'equivalent cote JARVIS :
+// ENCRYPTION AES-256 et PROTOCOL // SENTINEL n'ont pas d'equivalent cote Bramio :
 // affichage statique assume (voir .status-pill.static), pas invente comme reel.
 
 const DUREE_AFFICHAGE_MS = 15000;
@@ -35,7 +35,7 @@ function afficherMenace(detail) {
   clearTimeout(masquageTimer);
 
   bodyEl.innerHTML = '';
-  bodyEl.appendChild(ligne(`JARVIS> Live-protection triggered`));
+  bodyEl.appendChild(ligne(`Bramio> Live-protection triggered`));
   bodyEl.appendChild(ligne(`>> target: ${threat.target || threat.name || 'unknown'}`));
   if (threat.class) bodyEl.appendChild(ligne(`>> class: ${threat.class}`));
   bodyEl.appendChild(ligne(`>> ${threat.desc || 'Threat intercepted.'}`));
@@ -75,7 +75,7 @@ function majStatut() {
 }
 
 // NEURAL LINK = les DEUX conditions reunies :
-//   - JARVIS repond derriere l'adaptateur (/api/status -> gateway)
+//   - Bramio repond derriere l'adaptateur (/api/status -> gateway)
 //   - le flux SSE arrive reellement (chien de garde de chat.js)
 // Se fier au seul /api/status etait trompeur : un fetch reussit encore alors
 // que le SSE est mort, donc la pastille restait verte pendant que le HUD ne

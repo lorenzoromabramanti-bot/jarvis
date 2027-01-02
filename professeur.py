@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Mode Professeur
+Bramio — Mode Professeur
 =============================
 Par-dessus le mode révision (revisions.py garde le déroulé, la correction et le score) :
 
@@ -12,12 +12,12 @@ Par-dessus le mode révision (revisions.py garde le déroulé, la correction et 
 
 Pendant le quiz : « répète », « indice », « redis le cours », « stop révision ».
 
-Le quiz et le cours sont écrits en un seul appel par le cerveau isolé de JARVIS
+Le quiz et le cours sont écrits en un seul appel par le cerveau isolé de Bramio
 (demander_ia_isolee : Gemini, Ollama en secours), passé par main2.py : quelques secondes,
 au lieu des minutes du modèle local qui prépare les quiz Pronote la veille.
 « Fais-moi réviser [en maths] » reste le quiz Pronote de revisions.py.
 
-Idée reprise du Mode Professeur de J.A.R.V.I.S. 10.6 (TechEnClair) ; code écrit à part.
+Idée reprise du Mode Professeur de Bramio. 10.6 (TechEnClair) ; code écrit à part.
 """
 import io
 import json
@@ -74,7 +74,7 @@ def _sujet(texte, m, groupe="s"):
     """Le sujet tel que l'élève l'a dit (accents, majuscules), sans politesse ni ponctuation autour."""
     if not m or not m.group(groupe):
         return None
-    s = re.sub(r"(?i)\b(s.il (te|vous) pla[iî]t|stp|jarvis|merci)\b", " ", texte[m.start(groupe):m.end(groupe)])
+    s = re.sub(r"(?i)\b(s.il (te|vous) pla[iî]t|stp|bramio|jarvis|merci)\b", " ", texte[m.start(groupe):m.end(groupe)])
     s = " ".join(s.split()).strip(" ,.;:!?\"«»")
     return s[:80] or None
 

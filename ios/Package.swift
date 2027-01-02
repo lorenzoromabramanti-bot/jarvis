@@ -2,8 +2,8 @@
 import PackageDescription
 
 let package = Package(
-    name: "JARVIS",
+    name: "Bramio",
     platforms: [.iOS(.v17)],
-    products: [.library(name: "JARVIS", targets: ["JARVIS"])],   // xtool : une seule bibliothèque = l'app
-    targets: [.target(name: "JARVIS")]
+    products: [.library(name: "Bramio", targets: ["Bramio"])],   // xtool : une seule bibliothèque = l'app
+    targets: [.target(name: "Bramio")]
 )

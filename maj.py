@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Vérification des mises à jour
+Bramio — Vérification des mises à jour
 ===========================================
-Au lancement, JARVIS demande à GitHub s'il existe une version plus récente.
+Au lancement, Bramio demande à GitHub s'il existe une version plus récente.
 
 CE MODULE NE MET RIEN À JOUR. Il regarde et il rapporte.
 
@@ -14,7 +14,7 @@ fichier fournit la moitié qu'on peut faire sans rien demander.
 CE QUI NE DOIT JAMAIS ARRIVER
 Un échec de vérification ne doit pas retarder ni empêcher le démarrage. Pas
 de réseau, GitHub en panne, dépôt privé, quota dépassé : dans tous ces cas on
-renvoie une raison lisible et JARVIS démarre normalement. C'est pour ça que
+renvoie une raison lisible et Bramio démarre normalement. C'est pour ça que
 le délai est court et que rien n'est réessayé en boucle.
 
 COMPARAISON DES VERSIONS
@@ -34,7 +34,7 @@ import urllib.request
 from config import VERSION, _charger_env
 
 
-DEPOT = "lorenzoromabramanti-bot/jarvis"
+DEPOT = "lorenzoromabramanti-bot/bramio"
 
 
 def depot_configure():
@@ -56,7 +56,7 @@ def depot_configure():
     return "" if depot.lower() == "non" else depot or DEPOT
 
 DELAI = 6            # secondes. Court : on démarre, on ne négocie pas.
-UA = "JARVIS/%s (verification de mise a jour)" % VERSION
+UA = "Bramio/%s (verification de mise a jour)" % VERSION
 
 
 def _numeros(version):

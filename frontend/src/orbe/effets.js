@@ -12,7 +12,7 @@ export function calculer(texte) {
   if (!/combien (font|fait)|ca fait combien|\bcalcule\b/.test(t)) return null;
   const nombres = t.match(/\d+(?:[.,]\d+)?/g);
   const m = t.match(/(\d+(?:[.,]\d+)?)\s*(fois|x|\*|×|multiplie par|plus|\+|moins|-|divise par|\/)\s*(\d+(?:[.,]\d+)?)/);
-  if (!m || nombres.length !== 2) return null;           // plus de deux nombres : JARVIS s'en charge
+  if (!m || nombres.length !== 2) return null;           // plus de deux nombres : Bramio s'en charge
   const [a, b] = [m[1], m[3]].map((n) => Number(n.replace(',', '.')));
   const op = /fois|x|\*|×|multiplie/.test(m[2]) ? '×' : /plus|\+/.test(m[2]) ? '+' : /moins|-/.test(m[2]) ? '−' : '÷';
   if (op === '÷' && b === 0) return null;
@@ -20,7 +20,7 @@ export function calculer(texte) {
   return { a, op, b, resultat: Math.round(brut * 100) / 100 };
 }
 
-// La scène à ouvrir pour une question simple (null : JARVIS répond sans scène).
+// La scène à ouvrir pour une question simple (null : Bramio répond sans scène).
 export function deviner(texte) {
   const t = simple(texte);
   if (HEURE.test(t)) return 'heure';
@@ -29,7 +29,7 @@ export function deviner(texte) {
   return calculer(t) ? 'calcul' : null;
 }
 
-console.assert(deviner('Jarvis, quelle heure est-il ?') === 'heure' && deviner('il est quelle heure') === 'heure' && deviner('quel jour on est ?') === 'date', 'heure et date');
+console.assert(deviner('Bramio, quelle heure est-il ?') === 'heure' && deviner('il est quelle heure') === 'heure' && deviner('quel jour on est ?') === 'date', 'heure et date');
 console.assert(["à quelle heure j'ai maths", 'dans une heure', "mets un minuteur d'une heure", 'réveille-moi à 7 heures', 'quel temps il fera demain', '2 fois par semaine'].every((p) => deviner(p) === null), 'pas de scène à tort');
 console.assert(calculer('combien font 12 fois 7 ?')?.resultat === 84 && calculer('combien font 10 divisé par 0') === null, 'calcul');
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Socle d'outils JARVIS : décorateur @outil + auto-découverte.
+Socle d'outils Bramio : décorateur @outil + auto-découverte.
 
 Chaque outil est un fichier unique dans tools/, décoré avec @outil(...).
 Aucun câblage manuel dans main2.py : déposer le fichier suffit.
@@ -16,7 +16,7 @@ MODES
     "bloquant" fonction normale mais qui fait de l'I/O lente (réseau) :
                déportée dans un executor pour ne pas geler la boucle.
                main2.py faisait déjà ça pour jarvis_web et email_hub —
-               l'oublier gèlerait JARVIS pendant l'appel.
+               l'oublier gèlerait Bramio pendant l'appel.
 
 PRIORITÉ
 --------
@@ -83,7 +83,7 @@ def contient(texte, motifs):
 
 # Observateur optionnel : prévenu chaque fois qu'un outil répond ou échoue.
 # main2.py y branche la diffusion WebSocket, pour que le HUD affiche ce que
-# JARVIS a réellement FAIT et pas seulement ce qu'il a répondu. Posé ici et
+# Bramio a réellement FAIT et pas seulement ce qu'il a répondu. Posé ici et
 # nulle part ailleurs : les deux chemins de résolution passent par ce module,
 # un crochet par appelant se serait désynchronisé au premier ajout d'outil.
 _observateur = None
@@ -101,7 +101,7 @@ def definir_observateur(fonction):
     On ne transmet PAS la réponse de l'outil : elle est déjà affichée dans
     la conversation, et la recopier ferait transiter une seconde fois des
     contenus sensibles (mail_manager renvoie du texte d'e-mail). Le nom de
-    l'outil et sa durée suffisent à savoir ce que JARVIS a fait.
+    l'outil et sa durée suffisent à savoir ce que Bramio a fait.
 
     Passer None le débranche. Un observateur qui plante est ignoré : la
     télémétrie ne doit jamais casser la résolution.
@@ -121,7 +121,7 @@ def _prevenir(nom, priorite, mode, ok, debut, detail=""):
 
 
 def outil(nom, priorite=500, description="", mode="sync"):
-    """Enregistre la fonction décorée comme outil JARVIS."""
+    """Enregistre la fonction décorée comme outil Bramio."""
     if mode not in MODES:
         raise ValueError("mode inconnu %r (attendu : %s)" % (mode, ", ".join(MODES)))
 
@@ -140,7 +140,7 @@ def charger_outils():
     Importe tous les modules tools/*.py et renvoie (noms_charges, echecs).
 
     Un module qui plante à l'import est ignoré et signalé, jamais fatal :
-    un outil cassé ne doit pas empêcher JARVIS de démarrer (même logique
+    un outil cassé ne doit pas empêcher Bramio de démarrer (même logique
     que les drapeaux _XXX_OK historiques).
     """
     echecs = []

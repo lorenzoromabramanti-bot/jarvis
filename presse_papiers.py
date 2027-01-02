@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 r"""
-J.A.R.V.I.S — Presse-papiers intelligent
+Bramio — Presse-papiers intelligent
 =========================================
 On copie un paragraphe, et on veut en faire quelque chose tout de suite :
 le traduire, le résumer, se le faire expliquer, ou en corriger la langue.
 Aujourd'hui il faut ouvrir le HUD, coller, écrire la consigne. Ici :
-« Jarvis, traduis le presse-papiers » — ou Ctrl+Alt+J puis le même mot.
+« Bramio, traduis le presse-papiers » — ou Ctrl+Alt+J puis le même mot.
 
 CE MODULE NE PARLE PAS AU MODÈLE
 Il lit le presse-papiers et fabrique la consigne. C'est tout. L'appel au

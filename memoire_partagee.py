@@ -2,13 +2,13 @@
 """
 J.A.R.V.I.S — Vault de mémoire partagée
 =======================================
-Un endroit où JARVIS et les agents de code (Claude Code, OpenCode) déposent ce
+Un endroit où Bramio et les agents de code (Claude Code, OpenCode) déposent ce
 qu'ils apprennent, et où chacun retrouve ce que l'autre a écrit.
 
 Conforme à `docs/proposition_memoire_partagee.md`. Ce qui suit rappelle les
 décisions qui ne se devinent pas à la lecture du code.
 
-EMPLACEMENT — `Documents/JARVIS/MemoirePartagee`
+EMPLACEMENT — `Documents/Bramio/MemoirePartagee` (`Documents/JARVIS` s'il existe déjà)
 Pas dans le dossier d'installation : sous Program Files, Windows refuse
 l'écriture sans élévation, et un vault doit s'ouvrir dans Obsidian d'un
 double-clic. Pas dans %APPDATA% non plus : ce sont des notes qu'on lit, pas
@@ -17,7 +17,7 @@ un cache.
 UN FICHIER, UN AUTEUR
 Le nom porte la source : `pannes/vpn-ip-info.jarvis.md`. Un agent ne modifie
 jamais un `.jarvis.md`, et réciproquement. Deux avis sur le même sujet font
-deux fichiers. C'est ce qui permet à JARVIS (qui tourne en permanence) et à un
+deux fichiers. C'est ce qui permet à Bramio (qui tourne en permanence) et à un
 agent de code d'écrire en même temps sans verrou — et les verrous de fichier
 fuient dès qu'un processus meurt mal, ce qu'on a déjà vu sur cette machine.
 

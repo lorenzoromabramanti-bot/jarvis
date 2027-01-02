@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Piloter le PC et le navigateur sans passer par le modele
+Bramio — Piloter le PC et le navigateur sans passer par le modele
 =====================================================================
 Onglets, pages, videos, sites, recherches, fenetres, verrouillage, applis
 ouvertes, gros consommateurs, carte graphique, presse-papiers.
@@ -12,7 +12,7 @@ peut RIEN faire sur le PC ; « ouvre youtube » repondait « pas dans ma
 liste » ; « mets youtube en plein ecran » lancait une video au hasard ;
 « ferme cette fenetre », « onglet suivant », « recharge la page »,
 « verrouille le pc » n'aboutissaient nulle part. Un tiers des vraies
-demandes de l'utilisateur a JARVIS concernent son PC.
+demandes de l'utilisateur a Bramio concernent son PC.
 
 ORDRE
 Priorite 5 : AVANT resoudre_commandes_locales (10), qui finit par un filet
@@ -59,7 +59,7 @@ SITES = {
     "google docs": "https://docs.google.com", "canva": "https://www.canva.com",
     "roblox": "https://www.roblox.com", "vinted": "https://www.vinted.fr",
 }
-# Carte OSINT locale (God's Eye View + ShadowBroker), lancee par JARVIS au demarrage.
+# Carte OSINT locale (God's Eye View + ShadowBroker), lancee par Bramio au demarrage.
 # « œ » n'a pas de decomposition Unicode : sans_accents() le laisse tel quel.
 _GODSEYE = os.getenv("GODSEYE_URL", "http://localhost:4173/")
 SITES.update({nom: _GODSEYE for nom in (
@@ -77,7 +77,7 @@ MOTEURS = {
     "google maps": "https://www.google.com/maps/search/%s",
 }
 
-_POLI = re.compile(r"\b(jarvis|stp|s'il te plait|s'il vous plait|svp|merci|please)\b")
+_POLI = re.compile(r"\b(bramio|jarvis|stp|s'il te plait|s'il vous plait|svp|merci|please)\b")
 _ART = r"(?:le |la |les |l'|un |une |mon |ma |mes |ce |cet |cette )?"
 _OUVRE = r"(?:ouvre|ouvrir|va sur|vas sur|aller sur|lance|affiche|mets|met|montre)(?:[- ]moi)?"
 _DOMAINE = re.compile(r"\b((?:[a-z0-9-]+\.)+(?:com|fr|net|org|io|dev|tv|gg|app|ai|co|be|ch|eu|me))\b")
@@ -229,7 +229,7 @@ def _url_de(cible):
 # Intentions qui, demandees depuis Discord ou le telephone, attendent un
 # « oui » (main2.traiter_reponse_ia) : a distance, personne ne voit la
 # fenetre qui recoit la frappe, et le presse-papiers peut contenir un mot de
-# passe. Valeur : ce que JARVIS annonce avant de demander.
+# passe. Valeur : ce que Bramio annonce avant de demander.
 A_CONFIRMER_A_DISTANCE = {
     "taper": "taper ce texte dans la fenêtre active du PC",
     "touche": "appuyer sur cette touche dans la fenêtre active du PC",
@@ -299,8 +299,8 @@ def fenetres():
             pid, exe = 0, ""
         if exe in _EXE_IGNORES:
             return True
-        # JARVIS lui-meme (HUD, navigateur securise) n'est jamais une cible
-        if pid == moi or "j.a.r.v.i.s" in titre.lower() or "jarvis" in titre.lower():
+        # Bramio lui-meme (HUD, navigateur securise) n'est jamais une cible
+        if pid == moi or "bramio" in titre.lower():
             return True
         out.append((h, titre, exe))
         return True
@@ -413,7 +413,7 @@ def _fenetre(action):
     liste = [f for f in fenetres() if not win32gui.IsIconic(f[0])]
     if not liste:
         return f"Je ne vois aucune fenêtre ouverte, {moi}."
-    # La fenetre active si ce n'est pas JARVIS (absent de la liste), sinon celle
+    # La fenetre active si ce n'est pas Bramio (absent de la liste), sinon celle
     # juste en dessous dans l'ordre d'affichage.
     active = win32gui.GetForegroundWindow()
     h, titre, _exe = next((f for f in liste if f[0] == active), liste[0])
@@ -516,7 +516,7 @@ _TOUCHES_NOMMEES = {"entree": "enter", "echap": "esc", "echappe": "esc", "espace
 
 
 def _clavier(action, arg):
-    """Ecrit dans la fenetre active (celle sous JARVIS si JARVIS a la main)."""
+    """Ecrit dans la fenetre active (celle sous Bramio si Bramio a la main)."""
     import win32gui
     moi = nom_utilisateur()
     liste = [f for f in fenetres() if not win32gui.IsIconic(f[0])]
@@ -587,7 +587,7 @@ def executer(action, arg):
 
 
 # « bloquant » : fenetres, psutil (0,7 s d'echantillonnage), nvidia-smi.
-# En « sync » ils gèleraient la boucle asyncio de JARVIS.
+# En « sync » ils gèleraient la boucle asyncio de Bramio.
 @outil(nom="pc_controle", priorite=5, mode="bloquant",
        description="Onglets, pages, videos, sites, recherches, fenetres, verrouillage, etat du PC, presse-papiers")
 def resoudre_pc(texte):

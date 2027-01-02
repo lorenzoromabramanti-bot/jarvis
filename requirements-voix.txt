@@ -1,12 +1,12 @@
 # ---------------------------------------------------------------------
-#  J.A.R.V.I.S — reconnaissance vocale (facultatif)
+#  Bramio — reconnaissance vocale (facultatif)
 # ---------------------------------------------------------------------
 #  SEPARE de requirements.txt pour une raison de taille : torch et
 #  nemo_toolkit pesent plusieurs gigaoctets. Les imposer a toute installation
 #  ferait payer ce telechargement a quelqu'un qui veut seulement taper ses
 #  demandes.
 #
-#  Sans ces paquets, JARVIS demarre et fonctionne : le clavier, la barre
+#  Sans ces paquets, Bramio demarre et fonctionne : le clavier, la barre
 #  rapide (Ctrl+Alt+J) et le HUD marchent. SEULE la dictee est indisponible,
 #  et elle le dit.
 #

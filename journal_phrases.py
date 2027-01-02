@@ -1,4 +1,4 @@
-"""Garde chaque phrase que l'utilisateur dit ou tape à JARVIS (jarvis_phrases.jsonl), pour entraîner un classifieur.
+"""Garde chaque phrase que l'utilisateur dit ou tape à Bramio (jarvis_phrases.jsonl), pour entraîner un classifieur.
 
 jarvis_conversations.json ne garde que les derniers échanges (100 phrases uniques le 06/11) : trop peu pour
 entraîner un classifieur (environ 30 exemples par catégorie). Ici, une ligne JSON par phrase, sans limite :

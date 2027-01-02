@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Verifie la commande qui eteint JARVIS.
+Verifie la commande qui eteint Bramio.
 
 Depuis que fermer le HUD masque au lieu d'eteindre, cette commande est un
 des deux seuls moyens de sortir. Elle doit donc declencher quand on le
@@ -8,7 +8,7 @@ demande, et SURTOUT jamais quand on demande autre chose : eteindre
 l'assistant parce qu'on voulait couper la musique serait pire que l'inverse.
 
 Un premier jet cherchait « jarvis » plus un verbe d'arret n'importe ou dans
-la phrase, avec une liste noire d'exceptions. « Jarvis, arrete la musique »
+la phrase, avec une liste noire d'exceptions. « Bramio, arrete la musique »
 eteignait l'assistant. Les cas ci-dessous sont ecrits d'apres ce qui DOIT se
 passer, pas d'apres ce que le code fait.
 
@@ -31,22 +31,23 @@ def est_ordre_arret(texte):
                r"totalement|tout de suite)\b", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     ordre = re.match(
-        r"^(jarvis )?(quitte|quitter|ferme|fermer|arrete|arreter|eteins|eteindre|"
-        r"eteins toi|coupe)( toi)?( jarvis)?$", t)
-    return bool(ordre and "jarvis" in t)
+        r"^((?:bramio|jarvis) )?(quitte|quitter|ferme|fermer|arrete|arreter|eteins|eteindre|"
+        r"eteins toi|coupe)( toi)?( (?:bramio|jarvis))?$", t)
+    return bool(ordre and re.search("bramio|jarvis", t))
 
 
 DOIT_ETEINDRE = [
     "quitter jarvis", "quitte jarvis", "ferme jarvis", "fermer jarvis",
     "arrete jarvis", "arrête jarvis", "arrêter jarvis", "eteins jarvis",
-    "éteins jarvis", "Jarvis, quitte.", "jarvis arrete toi",
+    "éteins jarvis", "Bramio, quitte.", "jarvis arrete toi",
     "quitte jarvis stp", "ferme jarvis s'il te plait",
-    "arrête jarvis maintenant", "QUITTER JARVIS",
+    "arrête jarvis maintenant", "QUITTER Bramio",
 ]
 
 # Chacune de ces phrases a deja son propre traitement ailleurs. Les capturer
 # eteindrait l'assistant au lieu de faire ce qui est demande.
 NE_DOIT_PAS = [
+    "bramio arrete la musique", "bramio eteins le pc",
     "jarvis arrete la musique",      # le piege du premier jet
     "jarvis arrête la musique",
     "jarvis ferme le navigateur",
@@ -79,7 +80,7 @@ def verifier():
         print("  RATE  %s" % r)
     assert not rates, "%d cas incorrects" % len(rates)
 
-    print("  OK  %d formulations eteignent JARVIS" % len(DOIT_ETEINDRE))
+    print("  OK  %d formulations eteignent Bramio" % len(DOIT_ETEINDRE))
     print("  OK  %d phrases voisines ne l'eteignent PAS" % len(NE_DOIT_PAS))
     print("  OK  « jarvis arrete la musique » ne tue plus l'assistant")
 

@@ -1,17 +1,17 @@
-// ── Vision : capture d'ecran et webcam a la demande de JARVIS ────────────
+// ── Vision : capture d'ecran et webcam a la demande de Bramio ────────────
 //
-// JARVIS ne capture pas lui-meme. Il envoie une demande et attend une image
+// Bramio ne capture pas lui-meme. Il envoie une demande et attend une image
 // base64 sous 15 secondes. La capture se fait ICI, seul endroit ou
 // getDisplayMedia et getUserMedia existent.
 //
 // Depuis que le HUD a remplace l'ancien frontend, plus personne ne repondait
-// a ces demandes : « regarde mon ecran » restait sans effet, et JARVIS
+// a ces demandes : « regarde mon ecran » restait sans effet, et Bramio
 // tombait en timeout sans dire pourquoi. Ce fichier rebranche la vision.
 //
 // CONSENTEMENT
 // Une capture d'ecran ouvre un selecteur systeme : c'est Windows qui demande,
 // et l'utilisateur choisit ce qu'il partage. On ne peut pas — et on ne veut
-// pas — contourner ca. Si l'utilisateur refuse, on renvoie l'erreur a JARVIS
+// pas — contourner ca. Si l'utilisateur refuse, on renvoie l'erreur a Bramio
 // plutot que de le laisser attendre : un refus explicite vaut mieux qu'un
 // silence de quinze secondes.
 //
@@ -44,7 +44,7 @@ function versImage(video) {
   c.width = Math.round((video.videoWidth || LARGEUR_MAX) * ratio);
   c.height = Math.round((video.videoHeight || 900) * ratio);
   c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
-  // JARVIS attend la chaine base64 NUE, sans le prefixe data:.
+  // Bramio attend la chaine base64 NUE, sans le prefixe data:.
   return c.toDataURL('image/jpeg', QUALITE).split(',')[1];
 }
 
@@ -76,10 +76,10 @@ async function capturerEcran(id) {
       video: { frameRate: 1 }, audio: false });
     const image = await premiereFrame(flux);
     await envoyer('ecran', id, image);
-    showNotification('ECRAN TRANSMIS A JARVIS');
+    showNotification('ECRAN TRANSMIS A Bramio');
   } catch (e) {
     // NotAllowedError = l'utilisateur a ferme le selecteur. Ce n'est pas une
-    // panne, mais JARVIS doit le savoir tout de suite.
+    // panne, mais Bramio doit le savoir tout de suite.
     const motif = e.name === 'NotAllowedError'
       ? 'partage refuse par l\'utilisateur' : (e.message || String(e));
     await envoyer('ecran', id, null, motif);

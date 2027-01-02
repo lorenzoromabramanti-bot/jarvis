@@ -47,7 +47,7 @@ def verifier():
                   source="claude-code")
         assert len(list((mp.RACINE / "pannes").glob("*.md"))) == 2
         assert mp.lire("pannes", "Test d'écriture", "jarvis")["corps"].strip() == "Le corps.", \
-            "l'agent a ecrase la note de JARVIS"
+            "l'agent a ecrase la note de Bramio"
 
         # ── Chemins : refuser, pas rattraper en silence ─────────────────
         for mauvais in ("../../.env", "..\\..\\secret", "/etc/passwd"):

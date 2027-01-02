@@ -39,7 +39,7 @@ _browser_hwnd = None
 _is_docked = False
 # Page neutre : ouvrir le site d'un tiers au demarrage n'a pas de sens.
 _default_url = "about:blank"
-_main_webview_window = None  # Reference to main JARVIS pywebview window
+_main_webview_window = None  # Reference to main Bramio pywebview window
 
 # --- CODE D'INJECTION JS (ADBLOCK + TOOLBAR) ---
 
@@ -281,14 +281,14 @@ TOOLBAR_JS = """
     try {
         ensureToolbar();
     } catch(e) {
-        console.error("Jarvis Toolbar init error:", e);
+        console.error("Bramio Toolbar init error:", e);
     }
     if (!window._jarvisToolbarInterval) {
         window._jarvisToolbarInterval = setInterval(() => {
             try {
                 ensureToolbar();
             } catch(e) {
-                console.error("Jarvis Toolbar interval error:", e);
+                console.error("Bramio Toolbar interval error:", e);
             }
         }, 500);
     }
@@ -393,7 +393,7 @@ def trigger_browser(url_or_search=None, main_window_ref=None):
     
     # Création de la fenêtre pywebview (avec cadres/bordures standards au démarrage)
     _browser_window = webview.create_window(
-        title="Navigateur Securise J.A.R.V.I.S",
+        title="Navigateur Securise Bramio",
         url=target_url,
         width=1024,
         height=768,
@@ -412,14 +412,14 @@ def trigger_browser(url_or_search=None, main_window_ref=None):
 def _find_hwnd_and_dock_loop():
     global _browser_hwnd, _main_hwnd
     
-    # Trouver la fenêtre principale J.A.R.V.I.S
-    _main_hwnd = ctypes.windll.user32.FindWindowW(None, "J.A.R.V.I.S")
+    # Trouver la fenêtre principale Bramio
+    _main_hwnd = ctypes.windll.user32.FindWindowW(None, "Bramio")
     if not _main_hwnd:
-        print("[BROWSER] Fenetre principale J.A.R.V.I.S introuvable !")
+        print("[BROWSER] Fenetre principale Bramio introuvable !")
         
     # Recherche de la nouvelle fenêtre pendant 5 secondes max
     for _ in range(50):
-        hwnd = ctypes.windll.user32.FindWindowW(None, "Navigateur Securise J.A.R.V.I.S")
+        hwnd = ctypes.windll.user32.FindWindowW(None, "Navigateur Securise Bramio")
         if hwnd:
             _browser_hwnd = hwnd
             print(f"[BROWSER] HWND du navigateur trouve : {_browser_hwnd}")
@@ -437,7 +437,7 @@ def dock_browser():
     _is_docked = True
     print("[BROWSER] Ancrage du navigateur dans l'application principale.")
     
-    # 1. Attacher à la fenêtre parente J.A.R.V.I.S
+    # 1. Attacher à la fenêtre parente Bramio
     ctypes.windll.user32.SetParent(_browser_hwnd, _main_hwnd)
     
     # 2. Retirer les bordures, menus système, etc., pour en faire une fenêtre enfant (WS_CHILD)
@@ -463,7 +463,7 @@ def dock_browser():
         _browser_window.evaluate_js("window._isBrowserDocked = true; if(document.getElementById('jarvis-btn-dock')) document.getElementById('jarvis-btn-dock').innerText = '⚡ DETACHER';")
 
 def center_and_own_browser():
-    """Centre le navigateur par rapport à la fenêtre principale et définit JARVIS comme propriétaire (owner)."""
+    """Centre le navigateur par rapport à la fenêtre principale et définit Bramio comme propriétaire (owner)."""
     global _browser_hwnd, _main_hwnd, _browser_window, _is_docked
     if not _browser_hwnd:
         return
@@ -491,7 +491,7 @@ def center_and_own_browser():
     else:
         x, y, browser_w, browser_h = 150, 150, 1024, 768
         
-    # 2. Définir JARVIS comme propriétaire (owner) de la fenêtre du navigateur (GWL_HWNDPARENT = -8)
+    # 2. Définir Bramio comme propriétaire (owner) de la fenêtre du navigateur (GWL_HWNDPARENT = -8)
     if _main_hwnd:
         ctypes.windll.user32.SetWindowLongW(_browser_hwnd, -8, _main_hwnd)
         

@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — « Démonte ce site » : rétro-ingénierie d'un site avec REA
+Bramio — « Démonte ce site » : rétro-ingénierie d'un site avec REA
 =======================================================================
-Idée tirée d'une vidéo de Zubair Trabzada (16/10/2026) : JARVIS confie
+Idée tirée d'une vidéo de Zubair Trabzada (16/10/2026) : Bramio confie
 l'analyse à Claude Code, qui pilote REA (serveur MCP « rea », skill
 reverse-engineer-anything). Chrome s'ouvre avec un profil temporaire, la page
 défile, REA relève le code chargé et les requêtes ; Claude en fait un rapport.
-JARVIS range ce rapport dans la mémoire partagée :
+Bramio range ce rapport dans la mémoire partagée :
 etat/demontage-<domaine>.claude-code.md
 
 LECTURE SEULE : Claude Code n'a droit qu'aux outils REA (--allowedTools) ; en
 mode -p, l'écriture de fichiers et le shell sont refusés au lieu d'attendre
-une confirmation. C'est JARVIS qui écrit le rapport, pas l'agent.
+une confirmation. C'est Bramio qui écrit le rapport, pas l'agent.
 """
 
 import os
@@ -104,7 +104,7 @@ def demonter(url, journal=print):
         res["erreur"] = "Chrome est introuvable (%s)" % CHROME
         return res
     env = dict(os.environ,
-               FIN_CLAUDE_SEUIL="999999",   # pas de notif « Claude a fini » : JARVIS prévient lui-même
+               FIN_CLAUDE_SEUIL="999999",   # pas de notif « Claude a fini » : Bramio prévient lui-même
                MCP_TIMEOUT="60000")         # REA met parfois plus de 30 s à démarrer
     journal("[DEMONTAGE] %s : Claude Code + REA (%s)" % (url, MODELE))
     try:

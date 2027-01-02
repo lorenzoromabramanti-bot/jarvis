@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Amorceur d'installation
+Bramio — Amorceur d'installation
 =====================================
-Le petit programme qu'on télécharge et qu'on lance. Il installe JARVIS.
+Le petit programme qu'on télécharge et qu'on lance. Il installe Bramio.
 
 CE QU'IL FAIT, DANS L'ORDRE
     1. trouve un Python utilisable, ou dit où le prendre
@@ -18,7 +18,7 @@ Tout ce qu'il importe doit exister dans un Python nu. C'est aussi ce qui
 permet à l'exécutable compilé de rester petit.
 
 POURQUOI PAS UN GROS EXÉCUTABLE AUTONOME
-Embarquer JARVIS entier ferait plusieurs centaines de mégaoctets, et sur
+Embarquer Bramio entier ferait plusieurs centaines de mégaoctets, et sur
 macOS un exécutable non signé refuse de s'ouvrir — la signature Apple coûte
 99 $ par an. Un amorceur léger qui télécharge marche partout, et laisse le
 code lisible par qui l'installe : ça compte pour un programme qui pilote la
@@ -42,10 +42,10 @@ import urllib.error
 import urllib.request
 import zipfile
 
-DEPOT = "lorenzoromabramanti-bot/jarvis"
-NOM = "J.A.R.V.I.S"
+DEPOT = "lorenzoromabramanti-bot/bramio"
+NOM = "Bramio"
 
-# JARVIS est développé sur 3.12. 3.10 et 3.11 conviennent. 3.13 n'est pas
+# Bramio est développé sur 3.12. 3.10 et 3.11 conviennent. 3.13 n'est pas
 # éprouvé mais devrait passer. 3.14 est trop récent : plusieurs dépendances
 # n'ont pas encore de roue compilée pour lui, et pip essaierait de compiler
 # depuis les sources — ce qui échoue sans outils de compilation.
@@ -59,9 +59,10 @@ def dossier_defaut():
     """%LOCALAPPDATA%\\JARVIS — pas Program Files, qui exige l'élévation."""
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-        return os.path.join(base, "JARVIS")
+        ancien = os.path.join(base, "JARVIS")      # installé avant le changement de nom : on garde son dossier et ses réglages
+        return ancien if os.path.isdir(ancien) else os.path.join(base, "Bramio")
     if sys.platform == "darwin":
-        return os.path.expanduser("~/Applications/JARVIS")
+        return os.path.expanduser("~/Applications/Bramio")
     return os.path.expanduser("~/.local/share/jarvis")
 
 
@@ -183,7 +184,7 @@ def derniere_version(depot=DEPOT, delai=15):
     """(tag, url_archive) de la dernière publication. Lève en cas d'échec."""
     url = "https://api.github.com/repos/%s/releases/latest" % depot
     requete = urllib.request.Request(url, headers={
-        "User-Agent": "JARVIS-amorceur", "Accept": "application/vnd.github+json"})
+        "User-Agent": "Bramio-amorceur", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(requete, timeout=delai) as reponse:
         donnees = json.loads(reponse.read().decode("utf-8"))
     tag = donnees.get("tag_name") or "main"
@@ -192,7 +193,7 @@ def derniere_version(depot=DEPOT, delai=15):
 
 def telecharger(url, destination, progression=None, delai=90):
     """Télécharge en signalant l'avancement. Renvoie le chemin écrit."""
-    requete = urllib.request.Request(url, headers={"User-Agent": "JARVIS-amorceur"})
+    requete = urllib.request.Request(url, headers={"User-Agent": "Bramio-amorceur"})
     with urllib.request.urlopen(requete, timeout=delai) as reponse:
         total = int(reponse.headers.get("Content-Length") or 0)
         recu = 0
@@ -213,7 +214,7 @@ def extraire(archive, cible, progression=None):
     Extrait l'archive GitHub, en retirant son dossier racine.
 
     Une archive GitHub contient tout sous « depot-tag/ ». Sans ce
-    retranchement, on obtiendrait JARVIS/jarvis-1.0.0/main2.py.
+    retranchement, on obtiendrait Bramio/jarvis-1.0.0/main2.py.
     """
     os.makedirs(cible, exist_ok=True)
     with zipfile.ZipFile(archive) as z:
@@ -402,7 +403,7 @@ def installer_dependances(dossier, journal=None, avec_voix=False):
             # Mesuré sur Ubuntu 26.04 : pygame n'a pas de version compilée
             # pour Python 3.14 et sa compilation réclame les en-têtes SDL.
             # pip s'arrête alors sur CE paquet, et les quarante-huit autres
-            # ne sont jamais installés — JARVIS devient inutilisable à cause
+            # ne sont jamais installés — Bramio devient inutilisable à cause
             # d'une bibliothèque qui ne sert qu'à jouer du son.
             #
             # On reprend donc un par un. Les échecs sont nommés, pas tus.
@@ -426,7 +427,7 @@ def installer_dependances(dossier, journal=None, avec_voix=False):
     return True, "dépendances installées"
 
 
-# Sans eux, JARVIS ne démarre pas du tout : leur import n'est pas protégé,
+# Sans eux, Bramio ne démarre pas du tout : leur import n'est pas protégé,
 # ou bien ils portent le cœur du fonctionnement.
 INDISPENSABLES = {"edge-tts", "python-dotenv", "websockets", "requests",
                   "google-genai", "psutil", "pywebview"}
@@ -464,7 +465,7 @@ def poser_raccourci(dossier):
     try:
         menu = os.path.join(os.environ["APPDATA"], "Microsoft", "Windows",
                             "Start Menu", "Programs")
-        lien = os.path.join(menu, "JARVIS.lnk")
+        lien = os.path.join(menu, "Bramio.lnk")
         cible = python_du_venv(dossier)
         script = (
             "$s=(New-Object -COM WScript.Shell).CreateShortcut('%s');"

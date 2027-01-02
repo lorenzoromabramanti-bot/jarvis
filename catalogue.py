@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Catalogue des capacités
+Bramio — Catalogue des capacités
 =====================================
-Ce que JARVIS sait faire, ce que chaque chose exige, et ce qui est activé.
+Ce que Bramio sait faire, ce que chaque chose exige, et ce qui est activé.
 
 Source unique pour les deux modes d'installation : ils affichent la même
 liste, ils la présentent différemment.
@@ -49,7 +49,7 @@ RACINE = config.RACINE
 CAPACITES = {
     "essentiel": dict(
         titre="Conversation et réglages",
-        description="Parler à JARVIS, le configurer, l'entendre répondre.",
+        description="Parler à Bramio, le configurer, l'entendre répondre.",
         reglages=["GEMINI_API_KEY", "JARVIS_ACCESS_TOKEN"],
         capacites=[], niveau=3, avance=False, defaut=True, obligatoire=True,
         actions=["user_input", "get_settings", "update_settings", "stop_audio",
@@ -124,7 +124,7 @@ CAPACITES = {
     ),
     "vision": dict(
         titre="Voir l'écran et la webcam",
-        description="JARVIS regarde votre écran ou votre caméra pour "
+        description="Bramio regarde votre écran ou votre caméra pour "
                     "répondre à ce qu'il y voit.",
         reglages=[], capacites=["capture_ecran"], niveau=6,
         avance=False, defaut=False,
@@ -182,7 +182,7 @@ CAPACITES = {
     ),
     "juge": dict(
         titre="Le juge (webcam)",
-        description="Si vous le demandez (« juge-moi »), JARVIS regarde votre webcam et votre écran toutes "
+        description="Si vous le demandez (« juge-moi »), Bramio regarde votre webcam et votre écran toutes "
                     "les 3 minutes et vous fait une remarque quand vous ne faites rien. Les images vont au "
                     "modèle local et ne sont jamais enregistrées.",
         reglages=[], capacites=["webcam", "ollama_installe"], niveau=6, avance=False, defaut=False,
@@ -206,7 +206,7 @@ CAPACITES = {
     ),
     "memoire_partagee": dict(
         titre="Mémoire partagée entre agents",
-        description="Un vault que JARVIS et les agents de code (Claude Code, "
+        description="Un vault que Bramio et les agents de code (Claude Code, "
                     "OpenCode) lisent et écrivent en commun.",
         reglages=[], capacites=[], niveau=4, avance=False, defaut=False,
         actions=["get_memoire_resume", "memoire_ecrire", "memoire_lire",
@@ -214,7 +214,7 @@ CAPACITES = {
     ),
     "competences": dict(
         titre="Compétences ajoutées",
-        description="Voir les compétences que JARVIS s'est écrites, en "
+        description="Voir les compétences que Bramio s'est écrites, en "
                     "éteindre une sans la supprimer, et savoir laquelle est "
                     "cassée.",
         reglages=[], capacites=[], niveau=6, avance=False, defaut=False,
@@ -268,7 +268,7 @@ CAPACITES = {
     "rappels_os": dict(
         titre="Rappels qui survivent à l'extinction",
         description="Confier un rappel au Planificateur de tâches : il se "
-                    "déclenche même si JARVIS est fermé, même après un "
+                    "déclenche même si Bramio est fermé, même après un "
                     "redémarrage.",
         reglages=[], capacites=["planificateur_taches"], niveau=6,
         avance=False, defaut=False,
@@ -284,7 +284,7 @@ CAPACITES = {
                  "detect_apps"],
     ),
     "jarvis_os": dict(
-        titre="JARVIS OS",
+        titre="Bramio OS",
         description="Environnement d'exécution isolé pour les applications.",
         reglages=[], capacites=[], niveau=8, avance=True, defaut=False,
         actions=["jarvis_os_install", "jarvis_os_install_app",
@@ -302,7 +302,7 @@ CAPACITES = {
     ),
     "delegation_code": dict(
         titre="Confier du code à un agent",
-        description="Sur demande, JARVIS lit et modifie des fichiers dans un projet "
+        description="Sur demande, Bramio lit et modifie des fichiers dans un projet "
                     "que vous avez déclaré, avec son agent intégré (contenu "
                     "envoyé à Gemini, aucune commande lancée, secrets refusés) "
                     "ou, à défaut, un agent externe (Claude Code, Codex, "
@@ -412,7 +412,7 @@ def definir_activees(cles, mode="avance"):
     Enregistre la sélection. Renvoie (retenues, refusees).
 
     Les capacités obligatoires sont ajoutées d'office : les retirer laisserait
-    JARVIS incapable de répondre. Les capacités avancées sont refusées si le
+    Bramio incapable de répondre. Les capacités avancées sont refusées si le
     mode est simple — sinon l'interdiction ne tiendrait qu'à l'affichage.
     """
     retenues, refusees = set(), []

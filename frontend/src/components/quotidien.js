@@ -1,7 +1,7 @@
 // ── Quotidien : meteo, courses, notes, messagerie (lot 5) ────────────────
 //
 // meteo      NOUVEAU panneau. Jusqu'ici la meteo n'etait que POUSSEE par
-//            JARVIS (action weather_panel) sur demande vocale. Un handler
+//            Bramio (action weather_panel) sur demande vocale. Un handler
 //            get_meteo a ete ajoute cote main2.py pour la rendre
 //            interrogeable, avec asyncio.to_thread — sans quoi le geocodage
 //            et l'appel open-meteo gelaient la boucle async.
@@ -130,7 +130,7 @@ function initCourses(zone) {
 
   async function envoyer(nouveaux) {
     // update_shopping_list rediffuse shopping_list a tous les clients :
-    // on prend la liste que JARVIS confirme, pas celle qu'on a devinee.
+    // on prend la liste que Bramio confirme, pas celle qu'on a devinee.
     const r = await appeler('update_shopping_list', { items: nouveaux });
     articles = r.items || nouveaux;
     dessiner();
@@ -267,7 +267,7 @@ function initMessagerie(zone) {
   // Remplace le simple bouton qui ouvrait mail_server.py sur le port 8090 :
   // ce panneau lit vraiment la boite, la range, et propose une reponse.
   //
-  // AUCUN ENVOI. JARVIS ne sait pas envoyer d'e-mail aujourd'hui, et le jour
+  // AUCUN ENVOI. Bramio ne sait pas envoyer d'e-mail aujourd'hui, et le jour
   // ou il saura, l'envoi sera un message distinct en niveau 7, valide
   // explicitement. Ici le brouillon est AFFICHE, rien de plus : ce panneau
   // ne peut rien expedier a un tiers, meme par erreur.
@@ -391,7 +391,7 @@ function initMessagerie(zone) {
 //
 // Lecture pure (get_agenda_scolaire) + un bouton pour ecrire dans l'agenda
 // Google dedie (agenda_scolaire_sync). Les deux reutilisent EXACTEMENT les
-// fonctions verifiees par _test_agenda_scolaire.py cote JARVIS ; ce panneau
+// fonctions verifiees par _test_agenda_scolaire.py cote Bramio ; ce panneau
 // ne fait qu'afficher ce qu'elles renvoient.
 //
 // Devoirs, evaluations, notes, plan de revision genere : PAS ICI. Aucune de
@@ -413,13 +413,13 @@ function heureLocale(iso) {
   return m ? `${m[1]}h${m[2]}` : '—';
 }
 
-// ── Panneau scolaire : le visuel de la maquette « Panneau Scolaire JARVIS » ──
+// ── Panneau scolaire : le visuel de la maquette « Panneau Scolaire Bramio » ──
 //
 // Mise en page reprise de design/Main.dc.html (artefact) : coins en
 // equerre, lignes de scan, cartes a lisere colore par matiere, barres de
 // charge, bloc date des evaluations. Couleurs et police suivent le HUD
 // (--accent-rgb / --accent-primary, TheGoodMonolith) : le cyan #00e5ff et
-// le Courier de la maquette juraient avec le reste de JARVIS et ignoraient
+// le Courier de la maquette juraient avec le reste de Bramio et ignoraient
 // le theme choisi (24/09/2026).
 //
 // AGRANDIR : le cadre part dans un <dialog> modal (couche superieure) qui
@@ -957,7 +957,7 @@ export function initQuotidien() {
   const montees = new Set();
 
   function afficher(id) {
-    // Le scolaire agrandi est modal, par-dessus tout : si JARVIS bascule
+    // Le scolaire agrandi est modal, par-dessus tout : si Bramio bascule
     // vers un autre sous-onglet (open-panel SSE), le fermer, sinon la
     // bascule se fait derriere, invisible.
     if (id !== 'scolaire') document.querySelector('dialog.sc-dialog[open]')?.close();

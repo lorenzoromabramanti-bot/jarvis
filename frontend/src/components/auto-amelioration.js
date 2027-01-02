@@ -1,11 +1,11 @@
-// ── Onglet JARVIS : auto-diagnostic et propositions ──────────────────────
+// ── Onglet Bramio : auto-diagnostic et propositions ──────────────────────
 //
 // Deux moities :
-//   ETAT        ce que JARVIS constate sur lui-meme (modele ecarte, outil
+//   ETAT        ce que Bramio constate sur lui-meme (modele ecarte, outil
 //               qui leve, module absent). Le HUD surveille la machine ;
-//               personne ne surveillait JARVIS.
+//               personne ne surveillait Bramio.
 //   PROPOSITIONS ce qu'il voudrait voir corrige, sous forme d'un PROMPT
-//               destine a un agent de code. JARVIS n'ecrit pas le code.
+//               destine a un agent de code. Bramio n'ecrit pas le code.
 //
 // LE PROMPT EST AFFICHE EN ENTIER AVANT TOUT ENVOI.
 // C'est le coeur du dispositif, pas un detail d'ergonomie : le texte affiche
@@ -28,7 +28,7 @@ function ech(s) {
 
 function rendreConstats() {
   if (!constats.length) {
-    return '<div class="aa-vide">AUCUN CONSTAT — JARVIS NE VOIT RIEN A SIGNALER</div>';
+    return '<div class="aa-vide">AUCUN CONSTAT — Bramio NE VOIT RIEN A SIGNALER</div>';
   }
   return constats.map((c) => `
     <div class="aa-constat aa-${ech(c.gravite)}">
@@ -80,9 +80,9 @@ function dessiner(conteneur) {
       </span>
       <button class="btn aa-btn" id="aa-rafraichir">RELANCER LE DIAGNOSTIC</button>
     </div>
-    <div class="aa-section">ETAT DE JARVIS</div>
+    <div class="aa-section">ETAT DE Bramio</div>
     ${rendreConstats()}
-    <div class="aa-section">PROPOSITIONS — JARVIS N'ECRIT PAS LE CODE</div>
+    <div class="aa-section">PROPOSITIONS — Bramio N'ECRIT PAS LE CODE</div>
     <div class="aa-note">Chaque proposition produit un prompt pour un agent de
     code. Relis-le avant d'envoyer : il modifiera de vrais fichiers, sur une
     branche git dediee.</div>
@@ -105,7 +105,7 @@ function dessiner(conteneur) {
       // branche, et le fait que des fichiers vont changer.
       const accord = window.confirm(
         `ENVOYER CE PROMPT A ${agent.toUpperCase()} ?\n\n`
-        + `${prop.titre}\n\nL'agent va modifier de vrais fichiers de JARVIS, `
+        + `${prop.titre}\n\nL'agent va modifier de vrais fichiers de Bramio, `
         + `sur la branche ${prop.branche}.\nAnnulable par : git checkout `
         + `<branche precedente> && git branch -D ${prop.branche}\n\nContinuer ?`);
       if (!accord) return;

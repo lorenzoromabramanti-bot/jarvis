@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Réflexion jusqu'à une échéance (mission E)
+Bramio — Réflexion jusqu'à une échéance (mission E)
 ===========================================================
 « Fais cette tâche et termine-la à telle heure » — pas un simple aller-
 retour comme demander_ia_isolee(), mais des passes de critique/amélioration

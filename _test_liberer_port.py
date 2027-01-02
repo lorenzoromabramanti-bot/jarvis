@@ -1,6 +1,6 @@
 """liberer_port ne doit viser que le port exact sur toutes les interfaces. Lancer : venv/Scripts/python.exe _test_liberer_port.py
 
-Lit la fonction dans main2.py sans l'importer (l'import lance tout JARVIS).
+Lit la fonction dans main2.py sans l'importer (l'import lance tout Bramio).
 """
 import ast
 from pathlib import Path
@@ -20,7 +20,7 @@ NETSTAT = """
   TCP    [::]:8765              [::]:0                 LISTENING       7000
 """
 
-assert pid_ecoute(NETSTAT, 8000) == 2868, "l'instance JARVIS sur 0.0.0.0:8000, pas ShadowBroker (127.0.0.1)"
+assert pid_ecoute(NETSTAT, 8000) == 2868, "l'instance Bramio sur 0.0.0.0:8000, pas ShadowBroker (127.0.0.1)"
 assert pid_ecoute(NETSTAT, 80) is None, "« :80 » ne doit plus attraper 8000, 8001 ou 8443"
 assert pid_ecoute(NETSTAT, 8765) == 7000, "IPv6 toutes interfaces, pas une connexion etablie"
 assert pid_ecoute(NETSTAT.replace("0.0.0.0:8000 ", "0.0.0.0:9999 "), 8000) is None, "seul ShadowBroker reste : on n'y touche pas"

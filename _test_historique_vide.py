@@ -1,6 +1,6 @@
 """_retenir_echange : une reponse vide n'entre jamais dans l'historique. Lancer : venv/Scripts/python.exe _test_historique_vide.py
 
-Lit la fonction dans main2.py sans l'importer (l'import lance tout JARVIS). Une reponse None d'OmniRoute
+Lit la fonction dans main2.py sans l'importer (l'import lance tout Bramio). Une reponse None d'OmniRoute
 empoisonnait l'historique : Gemini refusait ensuite toutes les requetes en 400 (22/10/2026).
 """
 import ast

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Serveur MCP « messagerie »
+Bramio — Serveur MCP « messagerie »
 ========================================
-Expose la boîte mail unifiée de JARVIS (Gmail + iCloud + Outlook via email_hub)
+Expose la boîte mail unifiée de Bramio (Gmail + iCloud + Outlook via email_hub)
 comme des OUTILS MCP. Permet à un client MCP (Claude Desktop, ou tout agent
 compatible MCP) de lire/résumer/chercher tes e-mails.
 

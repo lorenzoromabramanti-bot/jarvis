@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Révisions Pronote
+Bramio — Révisions Pronote
 ===============================
 La veille d'une évaluation annoncée sur Pronote, prépare un quiz de 10
 questions avec le modèle LOCAL (Ollama) et le range dans
-revisions/. En conversation, « fais-moi réviser » fait passer JARVIS en mode
+revisions/. En conversation, « fais-moi réviser » fait passer Bramio en mode
 quiz : question, correction et score sont produits ici (demarrer/repondre),
 appelés par main2.py : traiter_reponse_ia, sans passer par le modèle de chat.
 
@@ -322,8 +322,8 @@ _REDIS_COURS = re.compile(r"^(?:tu peux )?(?:repete|repeter|redis|redire|relis|r
 
 
 def _consigne(texte):
-    """« Jarvis, tu peux répéter s'il te plaît ? » -> « tu peux repeter » : la demande, sans politesse."""
-    t = re.sub(r"\b(jarvis|s.il (te|vous) plait|stp|merci)\b", " ", _sans_accents(texte))
+    """« Bramio, tu peux répéter s'il te plaît ? » -> « tu peux repeter » : la demande, sans politesse."""
+    t = re.sub(r"\b(bramio|jarvis|s.il (te|vous) plait|stp|merci)\b", " ", _sans_accents(texte))
     return " ".join(re.sub(r"[^\w' -]", " ", t).split())
 
 
@@ -332,7 +332,7 @@ def _titre(matiere):
 
 
 # Le quiz en cours est gardé sur disque : « reprends la révision » le relance après un « stop »,
-# une extinction de JARVIS ou 1 h 30 sans réponse. Effacé quand le quiz va jusqu'au bout.
+# une extinction de Bramio ou 1 h 30 sans réponse. Effacé quand le quiz va jusqu'au bout.
 def _chemin_en_cours():
     return os.path.join(DOSSIER, "en_cours.json")
 

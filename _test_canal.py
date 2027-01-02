@@ -3,7 +3,7 @@
 Verifie que le canal voix/texte ne fuit pas.
 
 La panne redoutee n'est pas cosmetique : si le canal "texte" contamine le
-chemin vocal, parler() prend son retour anticipe et JARVIS devient MUET,
+chemin vocal, parler() prend son retour anticipe et Bramio devient MUET,
 sans erreur nulle part. Ce test echoue avant que ca n'arrive.
 
     venv\\Scripts\\python.exe _test_canal.py

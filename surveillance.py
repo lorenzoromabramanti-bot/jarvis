@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Surveillance d'intrusion
+Bramio — Surveillance d'intrusion
 ======================================
 Détecte une ouverture pendant que personne n'est là, à partir de Home
 Assistant. Et surtout : dit la vérité sur ce qu'il peut voir.
@@ -17,7 +17,7 @@ ne l'est pas.
 
 LE JOURNAL SÉCURITÉ DE WINDOWS N'EST PAS UTILISÉ
 Les échecs de connexion (event 4625) exigent des droits administrateur, que
-JARVIS n'a pas. Plutôt que de lancer un scan qui échouerait en silence, on
+Bramio n'a pas. Plutôt que de lancer un scan qui échouerait en silence, on
 s'appuie sur ce qui est réellement lisible : Home Assistant.
 
     venv\\Scripts\\python.exe surveillance.py

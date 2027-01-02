@@ -1,4 +1,4 @@
-/* Le site est une pile de cartes géantes, comme les réponses de JARVIS. Police : Archivo (OFL), dans polices/. */
+/* Le site est une pile de cartes géantes, comme les réponses de Bramio. Police : Archivo (OFL), dans polices/. */
 @font-face{font-family:Archivo;src:url(polices/archivo-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Archivo;src:url(polices/archivo-700.woff2) format("woff2");font-weight:500 800;font-display:swap}
 @font-face{font-family:Archivo;src:url(polices/archivo-condense-600.woff2) format("woff2");font-weight:600;font-stretch:75%;font-display:swap}
@@ -29,7 +29,7 @@ select{background:none;color:inherit;border:0;font:inherit;padding:10px 0;cursor
 [data-fond=bougie]{--fond:#0d2b1d}[data-fond=ampoule]{--fond:#f3ead9;--encre:#1d1913}[data-fond=question]{--fond:#ffd94d;--encre:#1c1600}
 [data-fond=code]{--fond:#16233d}[data-fond=crayon]{--fond:#cfe3f7;--encre:#10202f}[data-fond=lune]{--fond:#0c0a18}
 [data-fond=voiture]{--fond:#e9e6df;--encre:#16150f}[data-fond=orage]{--fond:#2b3048}[data-fond=vinyle]{--fond:#ffb995;--encre:#2a0f05}[data-fond=gateau]{--fond:#35162f}
-.accueil h1{position:absolute;inset:0;display:grid;place-items:center;font-size:min(36.5vw,92svh);line-height:.8;letter-spacing:-.035em;padding-bottom:6svh}
+.accueil h1{position:absolute;inset:0;display:grid;place-items:center;font-size:min(31.6vw,92svh);line-height:.8;letter-spacing:-.035em;padding-bottom:6svh}
 .accueil .bas{position:absolute;inset:auto var(--cote) clamp(24px,5svh,54px);display:flex;justify-content:space-between;align-items:flex-end;gap:40px;z-index:1}
 .accueil .bas p{max-width:31ch;font-size:clamp(17px,1.5vw,22px);line-height:1.35}
 .accueil .bas>div{text-align:right}.accueil small{display:block;margin-top:14px;font-size:13px;color:#a5a5a5}
@@ -71,7 +71,7 @@ footer p:last-child{display:flex;gap:22px}
 
 @media(max-width:800px){
   body{font-size:16px}header{gap:14px;padding:10px var(--cote)}nav a:not(:last-child){display:none}
-  .accueil h1{font-size:36.5vw;padding-bottom:14svh}
+  .accueil h1{font-size:31.6vw;padding-bottom:14svh}
   .accueil .bas{display:grid;gap:20px}.accueil .bas>div{text-align:left}.accueil .actions{justify-content:flex-start}.accueil .btn{padding:0 20px}
   .texte{right:var(--cote);width:auto;bottom:clamp(24px,5svh,50px)}h2{font-size:clamp(42px,13vw,64px)}
   .essai,.orbe div,.faq{grid-template-columns:minmax(0,1fr)}.essai iframe{max-width:390px;margin:auto}

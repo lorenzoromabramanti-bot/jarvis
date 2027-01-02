@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Configuration et emplacements, par système
+Bramio — Configuration et emplacements, par système
 ========================================================
 Point unique où l'on décide OÙ vont les choses et CE QUI est disponible selon
 le système. Préalable à un installeur qui vise Windows, macOS et Linux.
@@ -47,11 +47,11 @@ from pathlib import Path
 # ── Version ──────────────────────────────────────────────────────────────
 # Source unique. Il en existait deux, divergentes et toutes deux fausses :
 # l'en-tête du HUD affichait « v0.4.2 » en dur (héritage du gabarit openclaw)
-# et package.json disait « 1.0.3 ». Aucune ne décrivait JARVIS.
+# et package.json disait « 1.0.3 ». Aucune ne décrivait Bramio.
 #
 # Un numéro de version n'est pas décoratif : sans lui, la vérification de
 # mise à jour n'a rien à comparer. Il doit monter à chaque publication.
-VERSION = "1.8.0"
+VERSION = "1.9.0"
 
 # La page ouverte au lancement, sauf « interface_page » dans jarvis_config.json (ou les réglages).
 PAGE_PAR_DEFAUT = "cartes.html"
@@ -71,6 +71,9 @@ def _dossier_donnees():
         Windows  %APPDATA%\\JARVIS
         macOS    ~/Library/Application Support/JARVIS
         Linux    $XDG_CONFIG_HOME/jarvis, sinon ~/.config/jarvis
+
+    Ces dossiers gardent l'ancien nom du projet : les renommer ferait perdre
+    réglages et conversations à ceux qui l'ont déjà installé.
     """
     if EST_WINDOWS:
         base = os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming")
@@ -81,6 +84,12 @@ def _dossier_donnees():
 
 
 DOSSIER_DONNEES = _dossier_donnees()
+
+
+def _existant(parent):
+    """Le dossier « JARVIS » créé avant le changement de nom s'il est là, sinon « Bramio »."""
+    ancien = parent / "JARVIS"
+    return ancien if ancien.is_dir() else parent / "Bramio"
 
 
 def _dossier_documents():
@@ -98,11 +107,9 @@ def _dossier_documents():
         for var in ("OneDrive", "OneDriveConsumer"):
             base = os.environ.get(var)
             if base and (Path(base) / "Documents").is_dir():
-                return Path(base) / "Documents" / "JARVIS"
-        return Path.home() / "Documents" / "JARVIS"
-    if EST_MACOS:
-        return Path.home() / "Documents" / "JARVIS"
-    return Path.home() / "Documents" / "JARVIS"
+                return _existant(Path(base) / "Documents")
+        return _existant(Path.home() / "Documents")
+    return _existant(Path.home() / "Documents")
 
 
 DOSSIER_DOCUMENTS = _dossier_documents()
@@ -133,7 +140,7 @@ class ModuleAbsent:
     Remplace un module qui n'existe pas ici, et DIT pourquoi au premier usage.
 
     Trois fichiers importaient `winreg` sans condition : sur macOS ou Linux,
-    JARVIS s'arrêtait à l'import, avant d'avoir pu afficher quoi que ce soit.
+    Bramio s'arrêtait à l'import, avant d'avoir pu afficher quoi que ce soit.
     Le remplacer par `None` aurait déplacé le problème sans le résoudre —
     `winreg.OpenKey(...)` produit alors « 'NoneType' object has no attribute
     'OpenKey' », qui n'apprend rien à personne.
@@ -200,7 +207,7 @@ def api_windows(nom_dll):
 
 # ── Identité de l'utilisateur ────────────────────────────────────────────
 # Le prénom était écrit EN DUR dans 220 chaînes réparties sur 14 fichiers.
-# JARVIS s'adressait donc à tout le monde sous le même prénom, alors
+# Bramio s'adressait donc à tout le monde sous le même prénom, alors
 # que get_user_name() existait et lisait la vraie valeur — presque personne
 # ne l'appelait. Invisible tant qu'une seule personne l'utilise ; intenable
 # dès qu'il y en a deux.
@@ -240,7 +247,7 @@ def racine_inscriptible():
     Le dossier d'installation accepte-t-il l'écriture ?
 
     Sous Program Files sans élévation, la réponse est non — et c'est là que
-    JARVIS écrit aujourd'hui sa config et ses conversations.
+    Bramio écrit aujourd'hui sa config et ses conversations.
     """
     try:
         temoin = RACINE / ".ecriture_test"
@@ -310,9 +317,9 @@ def ecran_logique(defaut=(1920, 1080)):
 
     Ni screeninfo ni webview.screens ne sont fiables ici : les deux
     renvoient du physique ou du logique SELON la conscience DPI du
-    processus, qui diffère entre un test isolé et JARVIS lancé. Pire,
+    processus, qui diffère entre un test isolé et Bramio lancé. Pire,
     `webview.screens[0].scale` vaut 2,25 dans un test isolé mais 1,0 dans
-    JARVIS lancé — alors que pywebview applique bel et bien 2,25 à la
+    Bramio lancé — alors que pywebview applique bel et bien 2,25 à la
     fenêtre (mesuré : une barre demandée à 720 fait 1620 px réels). Se
     fier à cette échelle-là redonnait exactement le bug d'origine.
 
@@ -376,7 +383,7 @@ def _importable(module):
     Mesuré sur Ubuntu 26.04 sans tkinter, `import pyautogui` lève SystemExit
     — qui n'hérite PAS de Exception. Le processus entier mourait donc en
     silence au milieu de capacites(), et comme cette fonction est appelée par
-    l'installeur, le catalogue et config lui-même, JARVIS ne démarrait pas.
+    l'installeur, le catalogue et config lui-même, Bramio ne démarrait pas.
 
     KeyboardInterrupt reste transmis : interrompre doit toujours interrompre.
     """
@@ -406,7 +413,7 @@ def capacites():
         "powershell": _commande("powershell") or _commande("pwsh"),
         "winget": _commande("winget"),
         # Le Planificateur de tâches : c'est lui qui fait survivre un rappel
-        # à la fermeture de JARVIS (rappels_os.py). Question posée à la
+        # à la fermeture de Bramio (rappels_os.py). Question posée à la
         # commande, pas au système — schtasks peut manquer d'un PATH réduit.
         "planificateur_taches": _commande("schtasks"),
         "registre_windows": _importable("winreg"),
@@ -432,7 +439,7 @@ def capacites():
 
 
 
-# Fonctionnalités JARVIS et ce dont chacune a besoin. Sert à répondre
+# Fonctionnalités Bramio et ce dont chacune a besoin. Sert à répondre
 # « pourquoi ce panneau est-il vide ? » sans faire lire le code à personne.
 BESOINS = {
     "Fenêtre native (HUD)":      ["fenetre_native"],
@@ -452,16 +459,16 @@ BESOINS = {
 # ── Ce qui est CONFIGURÉ (distinct de ce qui est installé) ───────────────
 # capacites() dit quels modules sont présents. Sur une installation neuve il
 # répond « 13 sur 14 », rassurant — alors qu'il n'y a aucune clé d'API et que
-# JARVIS ne peut répondre à rien. Les deux questions sont distinctes et il
+# Bramio ne peut répondre à rien. Les deux questions sont distinctes et il
 # faut les poser toutes les deux.
 #
-# `requis` marque ce sans quoi JARVIS n'a pas de sens. L'installeur demande
+# `requis` marque ce sans quoi Bramio n'a pas de sens. L'installeur demande
 # ceux-là au premier lancement ; les autres attendent qu'on en ait besoin.
 
 REGLAGES = (
     # (variables, requis, à quoi ça sert, où l'obtenir)
     (("GEMINI_API_KEY",), True,
-     "Le modèle principal. Sans lui, JARVIS ne répond qu'avec ses outils locaux.",
+     "Le modèle principal. Sans lui, Bramio ne répond qu'avec ses outils locaux.",
      "https://aistudio.google.com/apikey"),
     (("JARVIS_ACCESS_TOKEN",), True,
      "Protège le WebSocket, qui exécute les commandes système.",
@@ -479,7 +486,7 @@ REGLAGES = (
      "Notification push (tâches nocturnes terminées/échouées).",
      "Discord → Paramètres du salon → Intégrations → Webhooks → Nouveau webhook"),
     (("DISCORD_BOT_TOKEN", "DISCORD_USER_ID"), False,
-     "Bot Discord : discuter avec JARVIS et lui donner des commandes à distance.",
+     "Bot Discord : discuter avec Bramio et lui donner des commandes à distance.",
      "https://discord.com/developers/applications → New Application → Bot → activer "
      "Message Content Intent ; DISCORD_USER_ID = votre ID Discord (mode développeur → "
      "clic droit sur votre pseudo → Copier l'ID)"),
@@ -545,9 +552,9 @@ REGLAGES = (
      "Carte OSINT : secret partagé avec ShadowBroker, s'il en exige un.",
      "la configuration de ShadowBroker"),
     (("SHADOWBROKER_AUTOSTART",), False,
-     "Carte OSINT : 1 = la démarrer avec JARVIS. Vide ou 0 = jamais.", "à saisir"),
+     "Carte OSINT : 1 = la démarrer avec Bramio. Vide ou 0 = jamais.", "à saisir"),
     (("JARVIS_DOSSIERS_AUTORISES",), False,
-     "Dossiers que JARVIS peut lire et écrire, et où il accepte des projets de code, "
+     "Dossiers que Bramio peut lire et écrire, et où il accepte des projets de code, "
      "séparés par « ; ». Vide = Bureau, Documents, Téléchargements... du profil.",
      "chemins sur cette machine"),
     (("JARVIS_OPENCODE_MODELE",), False,
@@ -563,14 +570,14 @@ REGLAGES = (
      "noms acceptés par le WebSocket, séparés par des virgules.",
      "tailscale serve status"),
     (("JARVIS_PC_MAC",), False,
-     "« Allume mon PC » : adresse MAC du PC à réveiller (Wake-on-LAN), quand JARVIS tourne sur une autre machine.",
+     "« Allume mon PC » : adresse MAC du PC à réveiller (Wake-on-LAN), quand Bramio tourne sur une autre machine.",
      "getmac sur ce PC"),
     (("JARVIS_DEPOT",), False,
      "Mises à jour : dépôt GitHub (propriétaire/nom) interrogé au lancement. "
      "Vide = le dépôt officiel ; « non » = aucune vérification.",
      "à saisir"),
     (("JARVIS_INTERFACE_DIR",), False,
-     "Interface : dossier servi. Vide = frontend/ livré avec JARVIS.", "à saisir"),
+     "Interface : dossier servi. Vide = frontend/ livré avec Bramio.", "à saisir"),
     (("JARVIS_INTERFACE_PORT",), False, "Interface : port. Vide = 5173.", "à saisir"),
     (("JARVIS_OLLAMA_BASE_URL",), False,
      "Ollama local : adresse. Vide = http://localhost:11434/v1.", "à saisir"),
@@ -646,7 +653,7 @@ def premier_demarrage():
     Vrai si rien n'a encore été configuré.
 
     Sert à l'installeur et au premier lancement : proposer l'assistant de
-    configuration plutôt que de laisser JARVIS échouer sans expliquer.
+    configuration plutôt que de laisser Bramio échouer sans expliquer.
     """
     return not any(p for _, p, _, _, _ in configuration())
 
@@ -681,7 +688,7 @@ if __name__ == "__main__":
     r = resume()
     print()
     print("=" * 74)
-    print("JARVIS — CONFIGURATION DU SYSTÈME")
+    print("Bramio — CONFIGURATION DU SYSTÈME")
     print("=" * 74)
     print("  système             %s, Python %s" % (r["systeme"], r["python"]))
     print("  installation        %s" % r["racine"])

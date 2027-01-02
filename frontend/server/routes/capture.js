@@ -1,18 +1,18 @@
 // ── Route de capture : /api/capture ──────────────────────────────────────
 //
 // Le navigateur renvoie ici l'image qu'il vient de prendre, en reponse a une
-// demande que JARVIS a emise (evenement SSE 'capture-demandee').
+// demande que Bramio a emise (evenement SSE 'capture-demandee').
 //
 // POURQUOI CE DETOUR
-// JARVIS ne capture pas lui-meme. Il envoie {action:'request_screen_capture'}
+// Bramio ne capture pas lui-meme. Il envoie {action:'request_screen_capture'}
 // ou {type:'request_camera_capture'} et attend une image base64 sous 15
 // secondes. La capture se fait donc dans la page, avec getDisplayMedia ou
 // getUserMedia — seul endroit ou ces API existent. Le navigateur ne parlant
 // pas WebSocket dans ce projet, il passe par cette route.
 //
 // SECURITE : la route ne fait que RELAYER une reponse a une demande deja
-// initiee par JARVIS. Elle ne peut rien declencher. Un identifiant inconnu
-// est simplement ignore cote JARVIS, dont le dictionnaire de futures en
+// initiee par Bramio. Elle ne peut rien declencher. Un identifiant inconnu
+// est simplement ignore cote Bramio, dont le dictionnaire de futures en
 // attente sert de garde.
 
 import { Router } from 'express';
@@ -31,7 +31,7 @@ router.post('/capture', (req, res) => {
     return res.status(400).json({ error: 'identifiant de demande manquant' });
   }
   const ok = repondreCapture(genre, id, data, erreur);
-  if (!ok) return res.status(502).json({ error: 'JARVIS injoignable' });
+  if (!ok) return res.status(502).json({ error: 'Bramio injoignable' });
   res.json({ ok: true, genre, id: id || null, taille: (data || '').length });
 });
 

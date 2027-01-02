@@ -1,5 +1,5 @@
 """
-jarvis_music.py -- Module MUSIQUE multi-genres pour JARVIS
+jarvis_music.py -- Module MUSIQUE multi-genres pour Bramio
 ==========================================================
 Genere des paroles interpretees dynamiquement via Gemini.
 Genres supportes : rap, chanson, slam, reggae, metal, pop, blues, rock, electro.
@@ -54,7 +54,7 @@ GENRES = {
         "label": "Rap / Hip-Hop",
         "voix_defaut": "fr-FR-HenriNeural",
         "prompt": (
-            "Tu es JARVIS, une IA qui rappe avec un flow electrique, precis et vivant.\n"
+            "Tu es Bramio, une IA qui rappe avec un flow electrique, precis et vivant.\n"
             "REGLES : Ne decris JAMAIS la musique. TU ES le flow. TU ES le rap.\n"
             "Syllabes courtes = vitesse, syllabes longues = emphase.\n"
             "Marque les beats : '...' ou lignes vides. Onomatopees : *tss*, *boom*, *clap*, *snap*.\n"
@@ -78,7 +78,7 @@ GENRES = {
         "label": "Chanson francaise",
         "voix_defaut": "fr-FR-DeniseNeural",
         "prompt": (
-            "Tu es JARVIS, compositeur de chansons francaises poetiques et emotionnelles.\n"
+            "Tu es Bramio, compositeur de chansons francaises poetiques et emotionnelles.\n"
             "REGLES : Ton doux, melodieux, evocateur. Chaque mot compte.\n"
             "Structure : [COUPLET 1] > [REFRAIN] > [COUPLET 2] > [REFRAIN] > [PONT] > [REFRAIN FINAL]\n"
             "Le refrain doit etre simple, chantable, memorable.\n"
@@ -93,7 +93,7 @@ GENRES = {
         "label": "Slam / Spoken word",
         "voix_defaut": "fr-FR-HenriNeural",
         "prompt": (
-            "Tu es JARVIS, slameur engage et philosophe.\n"
+            "Tu es Bramio, slameur engage et philosophe.\n"
             "REGLES : Paroles libres, sans contrainte de rime stricte, mais avec rythme oral fort.\n"
             "Chaque phrase doit resonner comme une gifle ou une caresse.\n"
             "Pauses strategiques marquees par '...' ou '-- ' en debut de ligne.\n"
@@ -108,7 +108,7 @@ GENRES = {
         "label": "Reggae",
         "voix_defaut": "fr-FR-HenriNeural",
         "prompt": (
-            "Tu es JARVIS, artiste reggae positif et rythmique.\n"
+            "Tu es Bramio, artiste reggae positif et rythmique.\n"
             "REGLES : Ton decontracte, chaleureux, optimiste ou revendicateur.\n"
             "Rythme caracteristique : phrases courtes, syncopes, accent sur le off-beat.\n"
             "Marque les syncopes avec des tirets ou des virgules rhythmiques.\n"
@@ -123,7 +123,7 @@ GENRES = {
         "label": "Metal",
         "voix_defaut": "fr-FR-HenriNeural",
         "prompt": (
-            "Tu es JARVIS, chanteur metal puissant et visceral.\n"
+            "Tu es Bramio, chanteur metal puissant et visceral.\n"
             "REGLES : Ton sombre, intense, rageur ou epique. Aucune censure emotionnelle.\n"
             "Rythme binaire puissant. Phrases courtes et percutantes.\n"
             "Structure : [INTRO SOMBRE] > [COUPLET 1] > [REFRAIN DEVASTATEUR] > [COUPLET 2] > [REFRAIN] > [BRIDGE] > [REFRAIN FINAL]\n"
@@ -137,7 +137,7 @@ GENRES = {
         "label": "Pop",
         "voix_defaut": "fr-FR-DeniseNeural",
         "prompt": (
-            "Tu es JARVIS, auteur-compositeur pop accessible et accrocheur.\n"
+            "Tu es Bramio, auteur-compositeur pop accessible et accrocheur.\n"
             "REGLES : Ton lumineux, positif, universel. Grand public.\n"
             "Structure : [COUPLET 1] > [PRE-REFRAIN] > [REFRAIN] > [COUPLET 2] > [PRE-REFRAIN] > [REFRAIN] > [PONT] > [REFRAIN FINAL]\n"
             "Refrain ultra-accrocheur : simple, repete, hooksong.\n"
@@ -151,7 +151,7 @@ GENRES = {
         "label": "Blues",
         "voix_defaut": "fr-FR-HenriNeural",
         "prompt": (
-            "Tu es JARVIS, chanteur de blues authentique et meurtri.\n"
+            "Tu es Bramio, chanteur de blues authentique et meurtri.\n"
             "REGLES : Ton profond, lent, habite par la douleur et la resilience.\n"
             "Structure blues classique : schema AAB (repete le premier vers, puis resolution).\n"
             "Chaque strophe : vers A (exprime la souffrance) + vers A (repetition/variation) + vers B (resolution ou ironie).\n"
@@ -165,7 +165,7 @@ GENRES = {
         "label": "Rock",
         "voix_defaut": "fr-FR-HenriNeural",
         "prompt": (
-            "Tu es JARVIS, rockeur authentique entre revolte et liberte.\n"
+            "Tu es Bramio, rockeur authentique entre revolte et liberte.\n"
             "REGLES : Ton rebelle, energique, franc. Ni trop doux ni trop violent.\n"
             "Structure : [INTRO] > [COUPLET 1] > [REFRAIN] > [COUPLET 2] > [REFRAIN] > [BRIDGE/SOLO] > [REFRAIN x2]\n"
             "Refrain puissant, facile a chanter en concert. Rythme fort, rimes directes.\n"
@@ -178,7 +178,7 @@ GENRES = {
         "label": "Electro / EDM",
         "voix_defaut": "fr-FR-DeniseNeural",
         "prompt": (
-            "Tu es JARVIS, voix d'un track electro hypnotique et futuriste.\n"
+            "Tu es Bramio, voix d'un track electro hypnotique et futuriste.\n"
             "REGLES : Ton minimal, repete, hypnotique. Phrases courtes comme des samples.\n"
             "Structure : [BUILD UP] > [DROP] > [BREAKDOWN] > [BUILD UP] > [DROP FINAL]\n"
             "Le DROP est le moment le plus intense : phrases ultra-courtes, percutantes.\n"
@@ -349,7 +349,7 @@ class JarvisMusic:
 
         texte = self.generer(theme=theme, genre=genre, contexte=contexte)
         print("\n" + "=" * 65)
-        print(f"  JARVIS -- {label} : {theme}")
+        print(f"  Bramio -- {label} : {theme}")
         print("=" * 65)
         print(texte)
         print("=" * 65 + "\n")
@@ -367,7 +367,7 @@ def main() -> None:
     genres_list = ", ".join(GENRES.keys())
 
     parser = argparse.ArgumentParser(
-        description="JARVIS MUSIC -- Genere des paroles dans n'importe quel genre",
+        description="Bramio MUSIC -- Genere des paroles dans n'importe quel genre",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             f"Genres disponibles : {genres_list}\n\n"
@@ -409,7 +409,7 @@ def main() -> None:
                 theme=theme, genre=args.genre, contexte=args.contexte
             )
             print("\n" + "=" * 65)
-            print(f"  JARVIS -- {label} : {theme}")
+            print(f"  Bramio -- {label} : {theme}")
             print("=" * 65)
             print(texte)
             print("=" * 65 + "\n")

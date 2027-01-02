@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Propositions d'amélioration
+Bramio — Propositions d'amélioration
 =========================================
-JARVIS regarde son propre état, dit ce qu'il voudrait voir corrigé, et rédige
+Bramio regarde son propre état, dit ce qu'il voudrait voir corrigé, et rédige
 le prompt qui permettra à un agent de code de le faire. **Il n'écrit jamais le
 code lui-même.**
 
@@ -65,10 +65,10 @@ CONTRAINTES = """CONTRAINTES ABSOLUES DE CE PROJET
 def _proposition(constat):
     """Un constat -> une proposition avec son prompt prêt à l'emploi."""
     titre = constat["titre"]
-    prompt = """Tu interviens sur J.A.R.V.I.S., un assistant vocal Python situé
+    prompt = """Tu interviens sur Bramio., un assistant vocal Python situé
 dans "C:\\Program Files\\JARVIS" (dépôt git, branche de travail dédiée).
 
-PROBLÈME CONSTATÉ PAR JARVIS LUI-MÊME
+PROBLÈME CONSTATÉ PAR Bramio LUI-MÊME
 %s
 
 CE QUI A ÉTÉ OBSERVÉ
@@ -119,7 +119,7 @@ def _git(*args, **kw):
 def _depot_pret():
     """(pret, motif). Un dépôt sale rendrait toute annulation ambiguë."""
     if _git("rev-parse", "--is-inside-work-tree").returncode != 0:
-        return False, "le dossier JARVIS n'est pas un dépôt git"
+        return False, "le dossier Bramio n'est pas un dépôt git"
     sales = [l for l in _git("status", "--porcelain").stdout.splitlines()
              if l.strip() and ".claude-flow" not in l]
     if sales:
@@ -201,7 +201,7 @@ if __name__ == "__main__":
 
     print()
     print("=" * 74)
-    print("JARVIS PROPOSE %d AMÉLIORATION(S)" % len(props))
+    print("Bramio PROPOSE %d AMÉLIORATION(S)" % len(props))
     print("=" * 74)
     for i, p in enumerate(props, 1):
         print("  %d. [%s] %s" % (i, p["gravite"].upper()[:4], p["titre"]))

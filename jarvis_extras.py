@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-J.A.R.V.I.S — Module de fonctionnalités locales avancées
+Bramio — Module de fonctionnalités locales avancées
 =========================================================
 Ensemble de commandes 100 % hors-ligne (bibliothèque standard uniquement).
-Chaque fonction renvoie une chaîne de réponse prête à être lue par JARVIS,
+Chaque fonction renvoie une chaîne de réponse prête à être lue par Bramio,
 ou ``None`` si la demande ne correspond pas (afin que la chaîne de résolveurs
 de main2.py continue vers l'IA).
 
