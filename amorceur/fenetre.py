@@ -231,8 +231,8 @@ class Fenetre:
             font=POLICE, highlightthickness=0, bd=0, anchor="w",
             text="Installer aussi la reconnaissance vocale")
         case.pack(anchor="w")
-        self._texte("Plusieurs gigaoctets à télécharger. Sans elle, Bramio fonctionne au "
-                    "clavier et par le raccourci Ctrl+Alt+J ; seule la dictée manque.",
+        self._texte("Plusieurs gigaoctets. Le micro marche déjà sans, avec Google ; "
+                    "elle sert à parler à Bramio quand Internet manque.",
                     police=PETITE, padx=(24, 0))
 
     def _ecran_travail(self):

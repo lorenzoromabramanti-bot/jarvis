@@ -7,7 +7,7 @@
 
 # Bramio
 
-[English](README.md) · [Français](README.fr.md) · **Español** · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
+[English](README.en.md) · [Français](README.md) · **Español** · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md) · [Português](README.pt-BR.md)
 
 Un asistente de voz para el escritorio. Escucha, responde y actúa sobre tu ordenador: Home
 Assistant, correo, actualizaciones de software, VPN, abrir aplicaciones, leer la pantalla.
@@ -254,11 +254,11 @@ El proyecto mantiene dos reglas, que explican la forma del código:
 inventa un valor por defecto. La mayoría de las correcciones de este repositorio vienen de
 haber roto esta regla en algún sitio.
 
-**Lo que se afirma se comprueba.** Los archivos `_test_*.py` se ejecutan directamente, sin
+**Lo que se afirma se comprueba.** Los archivos `tests/` se ejecutan directamente, sin
 marco de pruebas:
 
 ```bash
-venv\Scripts\python.exe _test_machine.py
+venv\Scripts\python.exe banc.py machine
 ```
 
 No comprueban que el código hace lo que hace, sino que no repite errores ya cometidos — una

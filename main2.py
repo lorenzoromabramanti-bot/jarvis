@@ -11839,10 +11839,8 @@ def motif_eveil():
 
 
 def nom_entendu(texte):
-    """La reconnaissance vocale ne connaît pas « Bramio » : Google a écrit « bram pourquoi mon pc rame ». En tête de phrase, on corrige."""
-    if WAKE_WORD not in ("bramio", "jarvis"):
-        return texte
-    return re.sub(r"^bram(?:m?[oe]|i|ie|ia|iot|iau|eau|eaux)?\b", "bramio", texte)
+    """Son nom, même déformé par la reconnaissance vocale (oreille.py) ; un mot d'éveil choisi à la main reste seul."""
+    return oreille.nom_entendu(texte) if WAKE_WORD in ("bramio", "jarvis") else texte
 
 
 def nettoyer_commande(texte):
@@ -12701,7 +12699,9 @@ def ecouter():
                     # en chargement, désactivée (« oreille »: « google ») ou pendant une partie.
                     # Google d'abord (meilleur sur ce micro, mesuré le 23/10) ; sans Internet, Parakeet (oreille.py).
                     try:
-                        texte = r.recognize_google(audio, language="fr-FR")
+                        texte = oreille.choisir_phrase(r.recognize_google(audio, language="fr-FR", show_all=True))
+                        if not texte:
+                            raise sr.UnknownValueError()
                     except sr.RequestError:
                         texte = oreille.transcrire(raw_data)
                         if texte is None:

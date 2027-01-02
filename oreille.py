@@ -84,6 +84,21 @@ def jeu_en_cours():
         return False
 
 
+# Google ne connaît pas « Bramio » : mesuré avec 8 voix, il écrit braggio, bram, brami, brani, bras miau... jamais Bramio.
+NOM_DEFORME = re.compile(r"^(?:bra(?:mio|m(?:m?[oe]|i|ie|ia|iot|iau|eaux?)?|gg?io|nio?|vio|sio|dio)|bras? mi(?:o|au|aou))\b", re.I)
+
+
+def nom_entendu(texte):
+    """« braggio pourquoi mon pc rame » -> « bramio pourquoi mon pc rame ». En tête de phrase seulement."""
+    return NOM_DEFORME.sub("bramio", texte)
+
+
+def choisir_phrase(resultat):
+    """La phrase à garder parmi celles de Google (show_all=True) : la première qui commence par le nom, sinon la première ; "" sans rien."""
+    phrases = [a.get("transcript", "") for a in (resultat.get("alternative", []) if isinstance(resultat, dict) else [])]
+    return next((p for p in phrases if NOM_DEFORME.match(p)), phrases[0] if phrases else "")
+
+
 def est_coupure_seule(texte):
     """« stop », « Bramio, attends ! » : un ordre de se taire, rien à répondre."""
     return bool(COUPURE_SEULE.fullmatch(" ".join(_plat(texte).split())))
@@ -425,7 +440,7 @@ def servir():
         x = np.frombuffer(pcm, dtype=np.int16).astype(np.float32)
         x = (x / max(1.0, float(np.abs(x).max())) * 0.9 * 32767).astype(np.int16).tobytes()
         try:
-            return sr.Recognizer().recognize_google(sr.AudioData(x, 16000, 2), language="fr-FR")
+            return choisir_phrase(sr.Recognizer().recognize_google(sr.AudioData(x, 16000, 2), language="fr-FR", show_all=True))
         except sr.UnknownValueError:
             return ""
         except Exception:

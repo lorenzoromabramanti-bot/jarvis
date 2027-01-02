@@ -11,6 +11,9 @@ because of a browser, Bramio offers to close it, then gives the memory measured 
 
 **No more "Monsieur".** Without a first name in the settings, Bramio simply does not use one.
 
+**Saying "Bramio" works better.** Google's speech recognition does not know the name: with 8 test voices it wrote
+"braggio", "bram" or "brami", never "Bramio". Those spellings now count, and Bramio also reads Google's other guesses.
+
 **Fixed:** the memory of an app is now what closing it really frees (shared memory was counted several times);
 `install.bat` really saves your first name.
 
@@ -26,6 +29,10 @@ navigateur » et « arrête la musique » quand ils fermeraient un navigateur.
 presque pleine à cause d'un navigateur, Bramio propose de le fermer, puis donne la mémoire mesurée avant et après.
 
 **Plus de « Monsieur ».** Sans prénom dans les réglages, Bramio n'en utilise pas.
+
+**Dire « Bramio » marche mieux.** La reconnaissance vocale de Google ne connaît pas ce nom : avec 8 voix d'essai, elle
+a écrit « braggio », « bram » ou « brami », jamais « Bramio ». Ces écritures comptent maintenant, et Bramio lit aussi
+les autres propositions de Google.
 
 **Corrigé :** la mémoire d'une appli est celle qu'elle rend vraiment en se fermant (la mémoire partagée était comptée
 plusieurs fois) ; `install.bat` enregistre vraiment ton prénom.
