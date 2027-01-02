@@ -13197,8 +13197,8 @@ def liberer_port(port):
         stdout = result.stdout.decode(errors='ignore')
         pid = pid_ecoute_toutes_interfaces(stdout, port)
         if pid is not None and pid != os.getpid():
-            subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
-            print(f"[DÉMARRAGE] Port {port} libéré (PID {pid} terminé).")
+            fait = subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True).returncode == 0
+            print(f"[DÉMARRAGE] Port {port} {'libéré' if fait else 'toujours pris'} (PID {pid}).")
     except Exception as e:
         print(f"[DÉMARRAGE] Impossible de libérer le port {port} : {e}")
 
@@ -13345,8 +13345,11 @@ def main():
 
     # Liberer les ports si une instance precedente tourne encore
     liberer_port(8765)
-    liberer_port(8000)
-    liberer_port(80)   # Redirection automatique port 80 → 8000
+    # Ces deux-la ne servent qu'au dossier mobile/ : sans lui, on ne ferme pas le serveur web de quelqu'un d'autre.
+    _mobile = os.path.isdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mobile"))
+    if _mobile:
+        liberer_port(8000)
+        liberer_port(80)   # Redirection automatique port 80 → 8000
 
     # ── Interface principale ──────────────────────────────────────────────
     # Bascule du 2026-08-12 : la fenetre JARVIS affiche desormais le HUD.
@@ -13484,7 +13487,8 @@ def main():
         print("   J.A.R.V.I.S — Systeme En Ligne")
         print("=" * 60)
         print("  Interface PC    : " + FRONTEND_URL)
-        print(f"  Interface Mobile: http://{LOCAL_IP}:8000")
+        if _mobile:
+            print(f"  Interface Mobile: http://{LOCAL_IP}:8000")
         print()
         print("  Commandes vocales actives.")
         print("  Dites 'Jarvis' pour commencer.")

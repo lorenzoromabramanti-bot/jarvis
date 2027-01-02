@@ -8,6 +8,9 @@ version.
 
 **Fixed: JARVIS no longer stops at startup on a PC without speakers or headphones.** It answers on screen.
 
+**JARVIS now tells you when a new version exists.** It asks GitHub at startup and never installs anything by
+itself. To turn this off: `JARVIS_DEPOT=non` in `.env`.
+
 **A new interface: the cards.** One big card per answer, on black, with objects drawn in thousands of fine
 dots: a candle for a timer, a bulb for the lights, the Moon. It fits a phone, and it is now what
 opens when you start JARVIS. The settings are one button away: brain and keys, voice, microphone, city. The
@@ -32,7 +35,7 @@ téléchargements" reads JARVIS's public counter.
 
 **Also fixed:** "météo de demain" gave the current temperature; "annule le minuteur" asked for a duration
 instead of stopping the timer; "ajoute 2 minutes" now really moves the alarm; on Linux, the interface did
-not start.
+not start; JARVIS no longer closes another program that uses port 80 or 8000.
 
 **Good to know:** anyone on your Tailscale network can control JARVIS without a password. Never use
 `tailscale funnel`.
@@ -46,6 +49,9 @@ au démarrage à cause d'un réglage que rien ne créait. Si tu as essayé JARVI
 réessaie avec cette version.
 
 **Corrigé : JARVIS ne s'arrête plus au démarrage sur un PC sans haut-parleur ni casque.** Il répond à l'écran.
+
+**JARVIS te prévient quand une nouvelle version existe.** Il demande à GitHub au démarrage et n'installe jamais
+rien tout seul. Pour couper : `JARVIS_DEPOT=non` dans `.env`.
 
 **Une nouvelle interface : les cartes.** Une grande carte par réponse, sur fond noir, avec des objets
 dessinés en milliers de points fins : une bougie pour un minuteur, une ampoule pour les lumières, la Lune.
@@ -73,7 +79,7 @@ compteur public de JARVIS.
 
 **Aussi corrigé :** « météo de demain » donnait la température du moment ; « annule le minuteur » demandait
 une durée au lieu de l'arrêter ; « ajoute 2 minutes » décale enfin la sonnerie ; sous Linux, l'interface ne
-se lançait pas.
+se lançait pas ; JARVIS ne ferme plus un autre programme qui utilise le port 80 ou 8000.
 
 **À savoir :** tout appareil de ton réseau Tailscale peut piloter JARVIS sans mot de passe. N'utilise jamais
 `tailscale funnel`.

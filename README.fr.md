@@ -244,8 +244,7 @@ explicite et **montrent exactement ce qui va partir** avant de le faire.
 Version actuelle : **1.8.0**. Ce qui change est décrit dans [NOTES-1.8.0.md](NOTES-1.8.0.md).
 
 Au lancement, JARVIS demande à GitHub s'il existe une version plus récente et le signale. Il
-n'installe rien tout seul. Renseignez `JARVIS_DEPOT` dans `.env` pour activer cette
-vérification ; laissez-la vide pour la désactiver.
+n'installe rien tout seul. Pour couper cette vérification, mettez `JARVIS_DEPOT=non` dans `.env`.
 
 ---
 

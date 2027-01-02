@@ -567,7 +567,7 @@ REGLAGES = (
      "getmac sur ce PC"),
     (("JARVIS_DEPOT",), False,
      "Mises à jour : dépôt GitHub (propriétaire/nom) interrogé au lancement. "
-     "Vide = aucune vérification.",
+     "Vide = le dépôt officiel ; « non » = aucune vérification.",
      "à saisir"),
     (("JARVIS_INTERFACE_DIR",), False,
      "Interface : dossier servi. Vide = frontend/ livré avec JARVIS.", "à saisir"),

@@ -34,6 +34,9 @@ import urllib.request
 from config import VERSION, _charger_env
 
 
+DEPOT = "lorenzoromabramanti-bot/jarvis"
+
+
 def depot_configure():
     """
     Le dépôt à interroger, lu AU MOMENT DE L'APPEL.
@@ -45,10 +48,12 @@ def depot_configure():
     d'autre a déjà chargé l'environnement.
 
     Modifiable sans toucher au code : une installation peut suivre un fork,
-    et les essais ne doivent pas viser le vrai dépôt.
+    et les essais ne doivent pas viser le vrai dépôt. Vide = le dépôt
+    officiel ; « non » = aucune vérification, rien n'est demandé à GitHub.
     """
     _charger_env()
-    return os.getenv("JARVIS_DEPOT", "").strip()
+    depot = os.getenv("JARVIS_DEPOT", "").strip()
+    return "" if depot.lower() == "non" else depot or DEPOT
 
 DELAI = 6            # secondes. Court : on démarre, on ne négocie pas.
 UA = "JARVIS/%s (verification de mise a jour)" % VERSION
@@ -84,7 +89,7 @@ def verifier(depot=None, delai=DELAI):
     """
     depot = (depot or depot_configure()).strip()
     if not depot:
-        return {"ok": False, "raison": "aucun dépôt configuré (JARVIS_DEPOT)"}
+        return {"ok": False, "raison": "vérification désactivée (JARVIS_DEPOT=non)"}
 
     url = "https://api.github.com/repos/%s/releases/latest" % depot
     requete = urllib.request.Request(url, headers={

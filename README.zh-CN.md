@@ -214,8 +214,8 @@ config.py
 
 当前版本：**1.8.0**。更新内容见 [NOTES-1.8.0.md](NOTES-1.8.0.md)。
 
-启动时，JARVIS 会询问 GitHub 是否有更新的版本并提示你。它从不自动安装任何东西。在 `.env` 中填写
-`JARVIS_DEPOT` 以启用此检查；留空即可禁用。
+启动时，JARVIS 会询问 GitHub 是否有更新的版本并提示你。它从不自动安装任何东西。要关闭此检查，
+请在 `.env` 中设置 `JARVIS_DEPOT=non`。
 
 ---
 

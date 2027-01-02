@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """« Combien de téléchargements ? » : le compteur public des versions de JARVIS sur GitHub."""
 
-import os
 import re
 
 import requests
+
+import maj
 
 from . import outil, sans_accents
 
@@ -27,7 +28,7 @@ def telechargements(texte):
     t = sans_accents(texte)
     if not _QUESTION.search(t) or re.search(r"\b(?:dossier|fichiers?|chrome|navigateur)\b", t):
         return None
-    depot = os.getenv("JARVIS_DEPOT", "").strip() or "lorenzoromabramanti-bot/jarvis"
+    depot = maj.depot_configure() or maj.DEPOT
     try:
         # shortcut: 100 versions au plus, paginer le jour où il y en a davantage
         r = requests.get(f"https://api.github.com/repos/{depot}/releases", params={"per_page": 100}, timeout=10)
