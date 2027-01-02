@@ -12486,7 +12486,12 @@ def ecouter():
         mic = sr.Microphone(device_index=mic_index)
         print(f"[JARVIS] Microphone sélectionné : index {mic_index}")
     else:
-        mic = sr.Microphone()
+        mic = None
+        while mic is None:
+            try:
+                mic = sr.Microphone()
+            except OSError:   # aucun micro : le clavier marche, on réessaie sans planter l'écoute (vu sur un Windows neuf)
+                time.sleep(30)
         print("[JARVIS] Microphone : périphérique par défaut système")
 
     # -- Réglages de patience (Patience de l'écoute) --
