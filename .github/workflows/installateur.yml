@@ -82,8 +82,15 @@ jobs:
           for ($k = 0; $k -lt 110 -and -not (Test-Path $lien); $k++) { Start-Sleep 5 }
           Start-Sleep 3; Photo fin
           if (-not (Test-Path $lien)) { throw "l'installation ne se termine pas" }
-          Get-Process Installer-Bramio | Stop-Process -Force
+          # « Configurer » a pris la place d'« Installer » : l'assistant doit s'ouvrir avec le Python apporté.
+          [S]::SetForegroundWindow($f) | Out-Null; [S]::mouse_event(2, 0, 0, 0, 0); [S]::mouse_event(4, 0, 0, 0, 0)
+          for ($c = 0; $c -lt 30 -and -not ($assistant = Get-Process python | Where-Object MainWindowTitle -eq 'Configuration de Bramio'); $c++) { Start-Sleep 2 }
+          Start-Sleep 5; Photo configurer
+          if (-not $assistant) { throw "l'assistant de configuration ne s'ouvre pas" }
+          "Assistant ouvert : " + $assistant.MainWindowTitle
+          Get-Process Installer-Bramio, python -ErrorAction SilentlyContinue | Stop-Process -Force
           $b = "$env:LOCALAPPDATA\Bramio"
+          "Place prise : {0:N1} Go" -f ((Get-ChildItem $b -Recurse -Force -File | Measure-Object Length -Sum).Sum / 1GB)
           "Installé en $($k * 5 + 15) s ; Python : $(& $b\venv\Scripts\python.exe -c 'import sys; print(sys.version.split()[0], sys.base_prefix)') ; Node : $(& $b\.node\node.exe --version)"
       - name: Démarrer Bramio avec ce code-ci, et lui parler
         run: |
